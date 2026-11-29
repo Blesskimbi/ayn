@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Responsive refinement.
+
+   Breakpoints match the reference site's (767px and 1024px). Loaded last so
+   it wins over the page and admin sheets without needing !important.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1024px) {
+  :root { --section-y: 70px; }
+
+  .container { padding-inline: 24px; }
+
+  /* Reference h1 is 52px; step it down rather than letting it wrap badly. */
+  .hero { padding-block: 96px; }
+  .hero__title { font-size: clamp(1.9rem, 5.4vw, 40px); }
+  .hero__body { font-size: 16px; }
+
+  .page-head { padding-block: 52px 44px; }
+}
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 767px) {
+  :root { --section-y: 56px; }
+
+  body { font-size: 15px; }
+  .container { padding-inline: 18px; }
+
+  .h2 { font-size: clamp(1.45rem, 6.4vw, 1.75rem); }
+  h3 { font-size: 19px; line-height: 27px; }
+  h4 { font-size: 17px; line-height: 25px; }
+  .eyebrow { font-size: 13px; letter-spacing: 1.2px; }
+
+  /* ---- Buttons: full width, and tall enough to hit accurately ---- */
+  .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 50px;
+    padding: 15px 24px;
+    font-size: 15px;
+  }
+  /* Buttons that sit inline with other controls keep their own width. */
+  .auth__signup,
+  .admin-new,
+  .footer__cta,
+  .vol-chip,
+  .btn--whatsapp { width: auto; }
+
+  .hero { padding-block: 70px; }
+  .hero__actions { gap: 12px; }
+
+  /* ---- Touch targets ---- */
+  .nav__link { padding: 15px 6px; min-height: 48px; }
+  .nav__sub a { padding: 13px 16px; min-height: 46px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
+  .topbar__socials a,
+  .footer__socials a { min-width: 42px; min-height: 42px; }
+
+  /* ---- Forms: 16px prevents iOS zooming the viewport on focus ---- */
+  .auth-form input,
+  .profile-form input,
+  .profile-form textarea,
+  .contact__form input,
+  .contact__form textarea,
+  .contact__form select,
+  .vol-filters__search input,
+  .vol-filters select {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  .profile-form textarea,
+  .contact__form textarea { min-height: 120px; }
+
+  /* ---- Volunteers directory ---- */
+  .vol-filters { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; }
+  .vol-filters__search { flex: none; }
+  .vol-filters select,
+  .vol-chip { width: 100%; justify-content: center; }
+  .vol-filters__clear { width: 100%; padding: 12px; }
+  .vol-grid { grid-template-columns: 1fr; gap: 18px; }
+  .vol__photo { aspect-ratio: 16 / 10; }
+
+  .vol-profile__side { max-width: none; }
+  .vol-profile__facts { padding: 18px; }
+
+  /* ---- Cards: drop the hover lift, it has no meaning on touch ---- */
+  .vol-card:hover,
+  .member:hover,
+  .mission__card:hover,
+  .involve:hover,
+  .quote:hover,
+  .post:hover .post__img { transform: none; }
+
+  /* ---- Carousel arrows large enough to tap ---- */
+  .carousel__btn { width: 48px; height: 48px; }
+  .carousel__nav { gap: 12px; margin-top: 28px; }
+
+  /* ---- Tables scroll rather than squash ---- */
+  .admin-table-wrap { -webkit-overflow-scrolling: touch; }
+  .admin-table th,
+  .admin-table td { padding: 12px 14px; white-space: nowrap; }
+  .admin-table td:first-child { white-space: normal; min-width: 150px; }
+  .admin-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .admin-tab { white-space: nowrap; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 18px 16px; }
+  .stat-card b { font-size: 24px; }
+  .stat-card span { font-size: 13px; }
+
+  /* ---- Sections ---- */
+  .focus { margin-top: -30px; }
+  .cohort__stats { gap: 20px; }
+  .wa { padding-block: 40px; }
+  .wa__icon { width: 54px; height: 54px; }
+}
+
+@media (max-width: 420px) {
+  .container { padding-inline: 15px; }
+  .stat-grid { grid-template-columns: 1fr; }
+  .brand__mark { width: 42px; height: 42px; font-size: 14px; }
+  .brand__text strong { font-size: 15px; }
+  .quote__ribbon { width: 68px; height: 68px; }
+}
+
+/* Nothing should ever scroll sideways. */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, svg, video { max-width: 100%; }
+
+/* ---------------------------------------------------------------- top bar */
+@media (max-width: 767px) {
+  /* Centre the bar and let the CTA sit under the address rather than
+     squeezing both onto one cramped line. */
+  .topbar { font-size: 13px; }
+  .topbar__inner { justify-content: center; gap: 6px 16px; padding-block: 8px; }
+  .topbar__right { gap: 14px; }
+  .topbar__cta span { display: none; }
+  .topbar__cta::after { content: 'WhatsApp community'; font-weight: 600; }
+}
+
+@media (max-width: 420px) {
+  .topbar__link span { font-size: 12.5px; }
+}

@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Admin dashboard. Same tokens as the public site.
+   ========================================================================== */
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--grey);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.admin-tab:hover { color: var(--crimson); }
+.admin-tab.is-on { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+.admin-panel { min-height: 280px; }
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.admin-new { margin-left: auto; padding: 11px 20px; font-size: 14px; }
+
+/* ---------- Stat cards ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+.stat-card {
+  padding: 24px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--navy);
+  box-shadow: var(--sh-1);
+}
+.stat-card b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--navy);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.stat-card span { color: var(--text); font-size: 14px; }
+/* Anything needing attention gets the crimson rule; a clear queue goes gold. */
+.stat-card--warn { border-left-color: var(--crimson); }
+.stat-card--warn b { color: var(--crimson); }
+.stat-card--ok { border-left-color: var(--gold); }
+
+/* ---------- Tables ---------- */
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); box-shadow: var(--sh-1); }
+.admin-table { width: 100%; border-collapse: collapse; background: var(--white); font-size: 14px; }
+.admin-table th {
+  padding: 14px 16px;
+  background: #f7f8fa;
+  border-bottom: 1px solid var(--line);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover { background: #fafbfc; }
+.admin-table strong { color: var(--navy); }
+.admin-dim { color: var(--text); }
+.admin-badge { margin: 0 0 0 8px; padding: 2px 8px; font-size: 11px; vertical-align: middle; }
+
+.admin-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #f7f8fa;
+  border: 1px solid #dfe2e8;
+  color: var(--grey);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.icon-btn:hover { border-color: var(--navy); color: var(--navy); }
+.icon-btn.is-on { background: var(--gold); border-color: var(--gold); color: #5a3a00; }
+.icon-btn--ok:hover { background: #116b3e; border-color: #116b3e; color: var(--white); }
+.icon-btn--bad:hover { background: var(--crimson); border-color: var(--crimson); color: var(--white); }
+
+.admin-table .status-chip { padding: 5px 12px; font-size: 12px; text-transform: capitalize; }
+
+/* ---------- Messages ---------- */
+.msg-list { display: grid; gap: 16px; }
+.msg {
+  padding: 20px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--crimson);
+  box-shadow: var(--sh-1);
+}
+.msg.is-handled { border-left-color: var(--line); opacity: .7; }
+.msg header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.msg header strong { color: var(--navy); }
+.msg__subject {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 10px;
+  background: rgba(160, 2, 59, .07);
+  color: var(--crimson);
+  font-size: 12px;
+  font-weight: 600;
+}
+.msg p { margin: 12px 0; font-size: 15px; }
+.msg footer { font-size: 13px; }
+
+/* ---------- Content form ---------- */
+.admin-form { margin-bottom: 28px; }
+.admin-span { grid-column: 1 / -1; }
+
+@media (max-width: 767px) {
+  .admin-tabs { gap: 0; }
+  .admin-tab { padding: 11px 13px; font-size: 14px; }
+  .admin-new { margin-left: 0; }
+  .admin-actions { justify-content: flex-start; }
+}

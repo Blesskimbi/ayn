@@ -1,0 +1,434 @@
+/**
+ * African Youth Nexus (AYN) — all site copy in one place.
+ *
+ * ┌──────────────────────────────────────────────────────────────────────┐
+ * │  DEMO CONTENT                                                        │
+ * │  Everything tagged `demo: true` is sample data used to populate the  │
+ * │  layout for preview. It is NOT supplied by AYN and must be replaced  │
+ * │  before the site goes live. Search this file for "demo: true".       │
+ * └──────────────────────────────────────────────────────────────────────┘
+ *
+ * Verified facts from AYN (safe to keep):
+ *   - First reading cohort: 3 months, 30 participants, 6 African countries.
+ *   - Five leadership roles, held across different African countries.
+ *   - Mission statement (see `mission`).
+ *   - SDG 4 and SDG 8 focus areas and their sub-points.
+ *   - AYN is NOT yet registered — copy says "working towards registration".
+ */
+
+export const site = {
+  name: 'African Youth Nexus',
+  shortName: 'AYN',
+  tagline: 'Read. Learn. Grow. Together.',
+  email: 'hello@africanyouthnexus.org', // demo: true — replace with AYN's address
+  locations: ['Pan-African — distributed team'],
+  // demo: true — replace with AYN's real WhatsApp invite. Until the
+  // REPLACE_ME marker is gone the button renders disabled rather than
+  // sending people to a dead link.
+  whatsappUrl: 'https://chat.whatsapp.com/REPLACE_ME',
+
+  // Social accounts. A blank `url` means AYN has not opened that account yet,
+  // and the icon is simply not rendered — three dead links pointing at "#"
+  // looked broken and gave visitors nothing to click.
+  socials: [
+    { label: 'LinkedIn', icon: 'Linkedin', url: '' },
+    { label: 'Facebook', icon: 'Facebook', url: '' },
+    { label: 'Instagram', icon: 'Instagram', url: '' },
+  ],
+};
+
+export const nav = [
+  { label: 'Home', href: '/' },
+  {
+    label: 'About Us',
+    href: '/#about',
+    children: [
+      { label: 'Mission & Vision', href: '/#mission' },
+      { label: 'Our Team', href: '/#team' },
+    ],
+  },
+  { label: 'Programmes', href: '/#programmes' },
+  { label: 'Volunteers', href: '/volunteers' },
+  {
+    label: 'Get Involved',
+    href: '/#join',
+    children: [
+      { label: 'Become a Member', href: '/#join' },
+      { label: 'Volunteer with AYN', href: '/#volunteer' },
+      { label: 'Volunteers & Mentors', href: '/volunteers' },
+    ],
+  },
+  { label: 'Blog', href: '/#blog' },
+  { label: 'Contact', href: '/#contact' },
+];
+
+export const hero = {
+  eyebrow: 'A Pan-African Youth Community',
+  title: 'BUILDING A GENERATION THAT READS, LEARNS AND LEADS',
+  body:
+    'African Youth Nexus (AYN) brings young Africans together through reading, learning, ' +
+    'meaningful conversation and skills development — so that every member grows the knowledge ' +
+    'and competencies to contribute to their community and compete in the job market.',
+  primaryCta: { label: 'Join the Community', href: '#join' },
+  secondaryCta: { label: 'Watch Our Story', href: '#cohort' },
+  slides: [
+    '/img/WhatsApp-Image-2024-12-01-at-16.57.43.jpeg',
+    '/img/DSC_9070-scaled.jpg',
+    '/img/istockphoto-1081980266-612x612-1.jpg',
+    '/img/DSC_9274-scaled.jpg',
+    '/img/WhatsApp-Image-2024-11-30-at-15.10.13.jpeg',
+    '/img/istockphoto-1154913526-612x612-1.jpg',
+  ],
+};
+
+/** Three-up panel overlapping the hero — same pattern as the reference. */
+export const pillars = [
+  {
+    icon: 'BookOpen',
+    title: 'Reading & Literacy',
+    body: 'Cohort-based reading challenges that build a lasting reading culture among young Africans',
+  },
+  {
+    icon: 'Briefcase',
+    title: 'Skills & Employability',
+    body: 'Practical training in the competencies that help members compete in the job market',
+  },
+  {
+    icon: 'MessagesSquare',
+    title: 'Dialogue & Community',
+    body: 'Conversations, debates and peer exchange across borders, languages and disciplines',
+  },
+];
+
+export const about = {
+  eyebrow: 'About Us',
+  title: 'A Community Built Around Reading, Learning and Growth',
+  tagline: 'Connecting Young Africans Through Knowledge, Skills and Opportunity',
+  body:
+    'African Youth Nexus is a youth-focused African community created to bring young people ' +
+    'together through reading, learning, meaningful conversations, debates and skills development. ' +
+    'We exist to open up opportunities for personal and professional growth that are often out of ' +
+    'reach for young people across the continent.\n\n' +
+    'AYN recently completed its first three-month reading cohort, which brought together 30 ' +
+    'participants from six African countries. We are now working towards becoming a structured and ' +
+    'legally registered association so that we can serve our members at a greater scale.',
+  stat: { value: 30, suffix: '', label: 'Participants' },
+  caption: {
+    title: 'Our First Reading Cohort',
+    body: '30 participants · 6 African countries · 3 months',
+  },
+  photoTall: '/img/istockphoto-1972368521-612x612-1-e1733109238700.jpg',
+  photoWide: '/img/DSC_9274-scaled.jpg',
+  cta: { label: 'Read More', href: '#mission' },
+};
+
+export const mission = {
+  eyebrow: 'Mission & Vision',
+  title: 'What We Are Working Towards',
+  items: [
+    {
+      icon: 'Target',
+      heading: 'Our Mission',
+      body:
+        'To create opportunities for African youth to develop relevant knowledge, practical skills ' +
+        'and competencies that help them contribute meaningfully to society and compete in the job market.',
+    },
+    {
+      icon: 'Eye',
+      heading: 'Our Vision',
+      demo: true,
+      body:
+        'A continent where every young African has access to the books, mentorship and practical ' +
+        'skills they need to shape their own future and lift those around them.',
+    },
+  ],
+  registrationNote:
+    'AYN is currently in its development phase and is working towards formal registration as an association.',
+};
+
+/**
+ * 2×2 crimson-circle grid — the reference site's "Our Focus Areas" pattern.
+ * Content is AYN's two SDGs, split into their sub-themes.
+ */
+export const focusAreas = {
+  eyebrow: 'Our Focus Areas',
+  title: 'Aligned to the Global Goals',
+  body:
+    'Everything AYN does sits under two United Nations Sustainable Development Goals — SDG 4 ' +
+    '(Quality Education) and SDG 8 (Decent Work and Economic Growth). They shape which programmes ' +
+    'we run and how we measure whether they are working.',
+  items: [
+    {
+      icon: 'BookOpen',
+      tag: 'SDG 4',
+      title: 'Literacy & Reading Culture',
+      body: 'Youth literacy development, reading culture and learning initiatives',
+    },
+    {
+      icon: 'GraduationCap',
+      tag: 'SDG 4',
+      title: 'Education & Exam Preparation',
+      body: 'Educational awareness, study techniques and access to learning opportunities',
+    },
+    {
+      icon: 'Briefcase',
+      tag: 'SDG 8',
+      title: 'Employability & Communication',
+      body: 'CV and professional email writing, interview preparation and simulations',
+    },
+    {
+      icon: 'TrendingUp',
+      tag: 'SDG 8',
+      title: 'Digital & Career Readiness',
+      body: 'Digital marketing, digital skills and remote-work readiness',
+    },
+  ],
+};
+
+export const programmes = {
+  eyebrow: 'Programmes',
+  title: 'Explore Our Programmes',
+  body:
+    'Our programmes are delivered in cohorts so that members learn alongside peers from across ' +
+    'the continent rather than on their own.',
+  items: [
+    {
+      img: '/img/WhatsApp-Image-2024-11-30-at-15.10.07-768x576.jpeg',
+      tag: 'SDG 4',
+      title: 'Reading Cohorts',
+      body:
+        'A structured three-month reading challenge where members read together, discuss what they ' +
+        'read and build a habit that outlasts the cohort.',
+    },
+    {
+      img: '/img/DSC_9307-768x986.jpg',
+      tag: 'SDG 8',
+      title: 'Employability Skills',
+      body:
+        'CV writing, professional email writing, interview preparation and interview simulations to ' +
+        'get members ready for the job market.',
+    },
+    {
+      img: '/img/WhatsApp-Image-2026-02-09-at-19.10.18-1-768x576.jpeg',
+      tag: 'SDG 4',
+      title: 'Study & Exam Preparation',
+      body:
+        'Study techniques, examination preparation and educational awareness sessions for members ' +
+        'still in formal education.',
+    },
+    {
+      img: '/img/WhatsApp-Image-2026-02-09-at-19.28.14-1-768x576.jpeg',
+      tag: 'SDG 8',
+      title: 'Digital & Career Skills',
+      body:
+        'Digital marketing, digital skills and remote-work readiness for members building careers ' +
+        'beyond their immediate location.',
+    },
+  ],
+};
+
+/**
+ * Leadership. Roles are real (supplied by AYN); names, countries and bios are
+ * DEMO placeholders. Portraits are illustrated stand-ins generated for this
+ * project (public/img/team/*.svg) — they depict no real person. Replace each
+ * `img` with a real photograph once AYN supplies them; `initials` is the
+ * fallback if an image is missing.
+ */
+export const team = {
+  eyebrow: 'Meet the team',
+  title: 'Our Team',
+  demo: true,
+  members: [
+    {
+      initials: 'AD',
+      img: '/img/team/amara.svg',
+      name: 'Amara Diallo',
+      role: 'Founder / President',
+      country: 'Senegal',
+      bio: 'Leads AYN’s overall direction, partnerships and cohort design across the community.',
+    },
+    {
+      initials: 'KM',
+      img: '/img/team/kwame.svg',
+      name: 'Kwame Mensah',
+      role: 'Vice President',
+      country: 'Ghana',
+      bio: 'Supports programme delivery and coordinates facilitators across member countries.',
+    },
+    {
+      initials: 'NO',
+      img: '/img/team/ngozi.svg',
+      name: 'Ngozi Okafor',
+      role: 'Secretary General',
+      country: 'Nigeria',
+      bio: 'Keeps records, governance and member administration running as AYN formalises.',
+    },
+    {
+      initials: 'TB',
+      img: '/img/team/thandiwe.svg',
+      name: 'Thandiwe Banda',
+      role: 'Director of Communications',
+      country: 'Zambia',
+      bio: 'Runs AYN’s channels, announcements and storytelling across the community.',
+    },
+    {
+      initials: 'YK',
+      img: '/img/team/yusuf.svg',
+      name: 'Yusuf Kamara',
+      role: 'Graphic Designer',
+      country: 'Sierra Leone',
+      bio: 'Designs AYN’s visual identity, cohort materials and social campaigns.',
+    },
+  ],
+  cta: { label: 'Meet the full team', href: '#team' },
+};
+
+export const cohort = {
+  title: 'Our First Reading Cohort',
+  body:
+    'Over three months, 30 participants from six African countries read together, met for ' +
+    'discussion and completed the challenge as a group. Video feedback recorded by participants ' +
+    'will be published here.',
+  poster: '/img/WhatsApp-Image-2024-12-01-at-16.57.43.jpeg',
+  background: '/img/DSC_9070-1024x684.jpg',
+  stats: [
+    { value: 30, label: 'Participants' },
+    { value: 6, label: 'Countries' },
+    { value: 3, label: 'Months' },
+  ],
+};
+
+/** DEMO — written to exercise the reference's ribbon/stars/pill card. */
+export const testimonials = {
+  eyebrow: 'Testimonials',
+  title: 'What Our Members Say',
+  demo: true,
+  items: [
+    {
+      quote: 'The cohort gave me a reading habit I had wanted for years but never managed on my own.',
+      author: 'Cohort Member',
+    },
+    {
+      quote:
+        'The CV and interview sessions were the first practical career help I had ever received. I walked into my next interview prepared.',
+      author: 'Cohort Member',
+    },
+    {
+      quote:
+        'Meeting young people from five other countries changed how I think about my own work and what is possible.',
+      author: 'Cohort Member',
+    },
+  ],
+};
+
+export const membership = {
+  eyebrow: 'Get Involved',
+  title: 'Become a Member',
+  body:
+    'Membership is open to young Africans who want to read more, build practical skills and be part ' +
+    'of a community that takes their growth seriously. Applications are reviewed before a profile ' +
+    'is published.',
+  points: [
+    'Join cohort-based reading challenges',
+    'Access employability and digital skills sessions',
+    'Take part in debates and conversations',
+    'Appear in the public member directory (optional)',
+  ],
+  cta: { label: 'Apply for Membership', href: '#contact' },
+  note: 'The online application form is wired up in the next development phase.',
+};
+
+export const volunteer = {
+  eyebrow: 'Get Involved',
+  title: 'Volunteer with AYN',
+  body:
+    'AYN is built by volunteers. If you can facilitate sessions, mentor members, design, write or ' +
+    'help run the community, we would like to hear from you.',
+  points: [
+    'Facilitate reading or skills sessions',
+    'Mentor members one-to-one',
+    'Contribute design, writing or communications',
+    'Help coordinate cohorts and events',
+  ],
+  cta: { label: 'Apply as a Volunteer', href: '#contact' },
+  note: 'The volunteer application form is wired up in the next development phase.',
+};
+
+/** DEMO — uses the reference's blog-card pattern. */
+export const events = {
+  eyebrow: 'Events',
+  title: 'Upcoming & Announcements',
+  demo: true,
+  items: [
+    {
+      img: '/img/istockphoto-1973375007-612x612-1.jpg',
+      date: 'Applications open',
+      title: 'Second Reading Cohort — Call for Participants',
+    },
+    {
+      img: '/img/istockphoto-1154913526-612x612-1.jpg',
+      date: 'Monthly',
+      title: 'Employability Clinic: CVs, Cover Letters and Interviews',
+    },
+    {
+      img: '/img/istockphoto-1081980266-612x612-1.jpg',
+      date: 'Quarterly',
+      title: 'AYN Debate Night: Youth Employment Across Africa',
+    },
+  ],
+};
+
+/** DEMO — uses the reference's blog-card pattern. */
+export const blog = {
+  eyebrow: 'Recent Articles',
+  title: 'Stories & Updates',
+  demo: true,
+  posts: [
+    {
+      img: '/img/ca-2.png',
+      date: 'Reading',
+      title: 'What Thirty Young Africans Learned Reading Together for Three Months',
+    },
+    {
+      img: '/img/WhatsApp-Image-2024-11-30-at-15.10.07-768x576.jpeg',
+      date: 'Employability',
+      title: 'Writing a CV That Gets Read: Lessons From Our Skills Sessions',
+    },
+    {
+      img: '/img/DSC_9307-768x986.jpg',
+      date: 'Community',
+      title: 'Why Reading Culture Matters for Youth Employability',
+    },
+  ],
+};
+
+export const contact = {
+  eyebrow: 'Get in Touch',
+  title: 'Join Hands With Us',
+  panelEyebrow: 'Contact',
+  panelTitle: 'Talk to our team',
+  panelBody:
+    'Whether you want to join AYN, volunteer your skills, or explore a partnership, send us a ' +
+    'message and the team will come back to you.',
+  subjects: ['Membership enquiry', 'Volunteering', 'Partnership or sponsorship', 'General enquiry'],
+};
+
+export const footer = {
+  blurb:
+    'African Youth Nexus is a youth-focused African community built around reading, learning, ' +
+    'conversation and skills development. We are working towards formal registration as an association.',
+  explore: [
+    { label: 'Home', href: '/' },
+    { label: 'About Us', href: '/#about' },
+    { label: 'Mission & Vision', href: '/#mission' },
+    { label: 'Our Focus Areas', href: '/#focus-areas' },
+    { label: 'Our Team', href: '/#team' },
+  ],
+  involve: [
+    { label: 'Programmes', href: '/#programmes' },
+    { label: 'Volunteers & Mentors', href: '/volunteers' },
+    { label: 'Become a Member', href: '/#join' },
+    { label: 'Volunteer', href: '/#volunteer' },
+    { label: 'Blog', href: '/#blog' },
+  ],
+};

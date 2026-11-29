@@ -1,0 +1,572 @@
+import { useState, useEffect } from 'react';
+import {
+  ArrowRight,
+  Play,
+  BookOpen,
+  Briefcase,
+  MessagesSquare,
+  Target,
+  Eye,
+  GraduationCap,
+  TrendingUp,
+  Check,
+  Users,
+  HandHeart,
+  Star,
+  Quote,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  MapPin,
+} from 'lucide-react';
+import {
+  hero,
+  pillars,
+  about,
+  mission,
+  focusAreas,
+  programmes,
+  team,
+  cohort,
+  testimonials,
+  membership,
+  volunteer,
+  events,
+  blog,
+  contact,
+  site,
+} from '../data/content.js';
+import { useReveal, useCountUp, useInterval } from '../hooks.js';
+
+/** Icon names used in content.js → real lucide components. */
+const icons = {
+  BookOpen,
+  Briefcase,
+  MessagesSquare,
+  Target,
+  Eye,
+  GraduationCap,
+  TrendingUp,
+};
+
+/* ------------------------------------------------------------------- Hero */
+export function Hero() {
+  const active = useInterval(hero.slides.length, 4000);
+
+  return (
+    <section className="hero" id="home">
+      <div className="hero__slides">
+        {hero.slides.map((src, i) => (
+          <div
+            key={src}
+            className={`hero__slide${i === active ? ' is-active' : ''}`}
+            style={{ backgroundImage: `url('${src}')` }}
+          />
+        ))}
+      </div>
+
+      <div className="container hero__inner">
+        <p className="eyebrow">{hero.eyebrow}</p>
+        <h1 className="hero__title">{hero.title}</h1>
+        <p className="hero__body">{hero.body}</p>
+        <div className="hero__actions">
+          <a className="btn btn--crimson" href={hero.primaryCta.href}>
+            {hero.primaryCta.label} <ArrowRight size={18} />
+          </a>
+          <a className="btn btn--outline" href={hero.secondaryCta.href}>
+            <Play size={16} fill="currentColor" /> {hero.secondaryCta.label}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- Pillars */
+export function Pillars() {
+  const ref = useReveal();
+
+  return (
+    <section className="focus">
+      <div className="container">
+        <div className="focus__panel reveal" ref={ref}>
+          {pillars.map((p) => {
+            const Icon = icons[p.icon];
+            return (
+              <article className="focus__item" key={p.title}>
+                <div className="focus__head">
+                  <Icon className="focus__icon" size={40} strokeWidth={1.5} />
+                  <h3>{p.title}</h3>
+                </div>
+                <p>{p.body}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ About */
+export function About() {
+  const ref = useReveal();
+  const [statRef, statValue] = useCountUp(about.stat.value);
+
+  return (
+    <section className="section" id="about">
+      <div className="container about__grid">
+        <div className="about__media reveal" ref={ref}>
+          <img className="about__tall" src={about.photoTall} alt="" loading="lazy" />
+
+          <div className="about__stat" ref={statRef}>
+            <Users size={40} strokeWidth={1.5} />
+            <span>
+              <b className="about__stat-num">
+                {statValue}
+                {about.stat.suffix}
+              </b>
+              <span className="about__stat-label">{about.stat.label}</span>
+            </span>
+          </div>
+
+          <img className="about__wide" src={about.photoWide} alt="" loading="lazy" />
+
+          <div className="about__caption">
+            <h3>{about.caption.title}</h3>
+            <p>{about.caption.body}</p>
+          </div>
+        </div>
+
+        <div className="about__body">
+          <p className="eyebrow">{about.eyebrow}</p>
+          <h2 className="h2">{about.title}</h2>
+          <p className="about__tagline">{about.tagline}</p>
+          {about.body.split('\n\n').map((para) => (
+            <p key={para.slice(0, 32)}>{para}</p>
+          ))}
+          <a className="btn btn--navy" href={about.cta.href}>
+            {about.cta.label} <ArrowRight size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------- Mission & Vision */
+export function Mission() {
+  return (
+    <section className="section section--tint" id="mission">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{mission.eyebrow}</p>
+          <h2 className="h2">{mission.title}</h2>
+        </div>
+
+        <div className="mission__grid">
+          {mission.items.map((item) => {
+            const Icon = icons[item.icon];
+            return (
+              <article className="mission__card" key={item.heading}>
+                <span className="area__icon">
+                  <Icon size={28} strokeWidth={1.75} />
+                </span>
+                <h3>{item.heading}</h3>
+                <p>{item.body}</p>
+              </article>
+            );
+          })}
+        </div>
+
+        <p className="mission__note">{mission.registrationNote}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------- Focus areas — reference's 2×2 grid */
+export function FocusAreas() {
+  return (
+    <section className="section" id="focus-areas">
+      <div className="container">
+        <div className="areas__intro center">
+          <p className="eyebrow">{focusAreas.eyebrow}</p>
+          <h2 className="h2">{focusAreas.title}</h2>
+          <p style={{ marginBottom: 0 }}>{focusAreas.body}</p>
+        </div>
+
+        <div className="areas__grid">
+          {focusAreas.items.map((item) => {
+            const Icon = icons[item.icon];
+            return (
+              <article className="area" key={item.title}>
+                <span className="area__icon">
+                  <Icon size={30} strokeWidth={1.75} />
+                </span>
+                <div>
+                  <span className="area__tag">{item.tag}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------- Programmes (carousel) */
+export function Programmes() {
+  const [index, setIndex] = useState(0);
+  const perView = usePerView();
+  const maxIndex = Math.max(0, programmes.items.length - perView);
+  const clamped = Math.min(index, maxIndex);
+
+  return (
+    <section className="section section--tint" id="programmes">
+      <div className="container">
+        <div className="projects__head">
+          <div>
+            <p className="eyebrow">{programmes.eyebrow}</p>
+            <h2 className="h2">{programmes.title}</h2>
+          </div>
+          <p>{programmes.body}</p>
+        </div>
+
+        <div className="carousel">
+          <div
+            className="carousel__track"
+            style={{ transform: `translateX(calc(-${clamped} * (100% + 26px) / ${perView}))` }}
+          >
+            {programmes.items.map((p) => (
+              <article className="carousel__cell" key={p.title}>
+                <img className="project__img" src={p.img} alt="" loading="lazy" />
+                <div className="project__body">
+                  <h3>{p.title}</h3>
+                  <p>{p.body}</p>
+                  <div className="project__foot">
+                    <span className="project__amount">
+                      <b>{p.tag}</b>
+                    </span>
+                    <span className="project__go" aria-hidden="true">
+                      <ArrowRight size={18} />
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="carousel__nav">
+          <button
+            className="carousel__btn"
+            aria-label="Previous programmes"
+            disabled={clamped === 0}
+            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button
+            className="carousel__btn"
+            aria-label="Next programmes"
+            disabled={clamped >= maxIndex}
+            onClick={() => setIndex((i) => Math.min(maxIndex, i + 1))}
+          >
+            <ChevronRight size={22} />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Cards visible at once, matching the CSS breakpoints. */
+function usePerView() {
+  const [n, setN] = useState(perViewFor);
+
+  useEffect(() => {
+    const onResize = () => setN(perViewFor());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return n;
+}
+
+function perViewFor() {
+  if (typeof window === 'undefined') return 3;
+  if (window.innerWidth <= 760) return 1;
+  if (window.innerWidth <= 1024) return 2;
+  return 3;
+}
+
+/* ------------------------------------------------------------------- Team */
+export function Team() {
+  return (
+    <section className="section" id="team">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{team.eyebrow}</p>
+          <h2 className="h2">{team.title}</h2>
+        </div>
+
+        <div className="team__grid team__grid--five">
+          {team.members.map((m) => (
+            <article className="member" key={m.role}>
+              {/* Illustrated demo portraits — depict no real person. Swap in
+                  real photographs when AYN supplies them. */}
+              {m.img ? (
+                <img className="member__img" src={m.img} alt="" loading="lazy" />
+              ) : (
+                <div className="member__avatar" aria-hidden="true">
+                  <span>{m.initials}</span>
+                </div>
+              )}
+              <div className="member__body">
+                <h3>{m.name}</h3>
+                <p className="member__role">{m.role}</p>
+                <p className="member__country">
+                  <MapPin size={13} /> {m.country}
+                </p>
+                <p className="member__bio">{m.bio}</p>
+                <a className="member__more" href="#team">
+                  Read more
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="team__foot">
+          <a className="btn btn--navy" href={team.cta.href}>
+            {team.cta.label} <ArrowRight size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------- Cohort */
+export function Cohort() {
+  return (
+    <section className="help" id="cohort" style={{ backgroundImage: `url('${cohort.background}')` }}>
+      <div className="container help__grid">
+        <div className="help__media">
+          <img src={cohort.poster} alt="" loading="lazy" />
+          <button className="help__play" aria-label="Play our story">
+            <Play size={26} fill="currentColor" />
+          </button>
+        </div>
+
+        <div className="help__body">
+          <h2 className="h2">{cohort.title}</h2>
+          <p>{cohort.body}</p>
+
+          <ul className="cohort__stats">
+            {cohort.stats.map((s) => (
+              <li key={s.label}>
+                <b>{s.value}</b>
+                <span>{s.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------- Get involved */
+export function GetInvolved() {
+  const blocks = [
+    { data: membership, id: 'join', icon: Users },
+    { data: volunteer, id: 'volunteer', icon: HandHeart },
+  ];
+
+  return (
+    <section className="section section--tint">
+      <div className="container involve__grid">
+        {blocks.map(({ data, id, icon: Icon }) => (
+          <article className="involve" id={id} key={id}>
+            <span className="area__icon">
+              <Icon size={30} strokeWidth={1.75} />
+            </span>
+            <p className="eyebrow">{data.eyebrow}</p>
+            <h2 className="h2">{data.title}</h2>
+            <p>{data.body}</p>
+
+            <ul className="involve__list">
+              {data.points.map((pt) => (
+                <li key={pt}>
+                  <Check size={17} strokeWidth={2.5} /> {pt}
+                </li>
+              ))}
+            </ul>
+
+            <a className="btn btn--crimson" href={data.cta.href}>
+              {data.cta.label} <ArrowRight size={18} />
+            </a>
+            <p className="involve__note">{data.note}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------- Testimonials — reference ribbon cards */
+export function Testimonials() {
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{testimonials.eyebrow}</p>
+          <h2 className="h2">{testimonials.title}</h2>
+        </div>
+
+        <div className="quotes__grid">
+          {testimonials.items.map((t) => (
+            <figure className="quote" key={t.quote.slice(0, 40)} style={{ margin: 0 }}>
+              <span className="quote__ribbon">
+                <Quote size={34} fill="currentColor" strokeWidth={0} />
+              </span>
+              <div className="quote__stars">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+                ))}
+              </div>
+              {/* Spacing comes from .quote__text — no inline margin, or the
+                  first line slides up under the ribbon. */}
+              <blockquote className="quote__text">{t.quote}</blockquote>
+              <figcaption className="quote__author">{t.author}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Shared card used by both Events and Blog — the reference's post pattern. */
+function PostGrid({ items }) {
+  return (
+    <div className="posts__grid">
+      {items.map((p) => (
+        <article className="post" key={p.title}>
+          <img className="post__img" src={p.img} alt="" loading="lazy" />
+          <div className="post__meta">
+            <span className="post__rule" />
+            <span className="post__dot" />
+            <span className="post__date">{p.date}</span>
+          </div>
+          <h3>
+            <a href="#blog">{p.title}</a>
+          </h3>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- Events */
+export function Events() {
+  return (
+    <section className="section section--tint" id="events">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{events.eyebrow}</p>
+          <h2 className="h2">{events.title}</h2>
+        </div>
+        <PostGrid items={events.items} />
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------- Blog */
+export function Blog() {
+  return (
+    <section className="section" id="blog">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{blog.eyebrow}</p>
+          <h2 className="h2">{blog.title}</h2>
+        </div>
+        <PostGrid items={blog.posts} />
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- Contact */
+export function Contact() {
+  const [note, setNote] = useState('');
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    // No endpoint yet — Supabase wiring lands in Phase 3. Say so rather than
+    // pretend the message was delivered.
+    setNote('This form is not connected yet — message delivery is wired up in the next phase.');
+  };
+
+  return (
+    <section className="section section--tint" id="contact">
+      <div className="container">
+        <div className="contact__panel">
+          <form className="contact__form" onSubmit={onSubmit}>
+            <p className="eyebrow">{contact.eyebrow}</p>
+            <h2 className="h2">{contact.title}</h2>
+
+            <div className="contact__row">
+              <input type="text" name="name" placeholder="Name" aria-label="Name" required />
+              <input type="email" name="email" placeholder="Email" aria-label="Email" required />
+            </div>
+            <div className="contact__row">
+              <input type="text" name="country" placeholder="Country" aria-label="Country" />
+              <select name="subject" aria-label="Subject" defaultValue="">
+                <option value="" disabled>
+                  Subject
+                </option>
+                {contact.subjects.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <textarea name="message" placeholder="Message" aria-label="Message" required />
+
+            <button className="btn btn--crimson" type="submit">
+              Send Message
+            </button>
+            {note && (
+              <p className="contact__note" role="status">
+                {note}
+              </p>
+            )}
+          </form>
+
+          <div className="contact__info">
+            <p className="eyebrow">{contact.panelEyebrow}</p>
+            <h3>{contact.panelTitle}</h3>
+            <p>{contact.panelBody}</p>
+
+            <ul className="contact__list">
+              <li>
+                <Mail size={17} /> {site.email}
+              </li>
+              <li>
+                <MapPin size={17} /> {site.locations[0]}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

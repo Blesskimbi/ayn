@@ -1,0 +1,390 @@
+import { requireClient, supabase } from './supabase.js';
+
+/**
+ * Data access for AYN.
+ *
+ * Every function returns `{ data, error }` — never throws — so components can
+ * render a real error state instead of a blank screen. None of these bypass
+ * RLS: the policies in supabase/migrations decide what each caller may see.
+ */
+
+const fail = (error) => ({ data: null, error });
+
+/* ------------------------------------------------------------ public reads */
+
+export async function getLeadership() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('leadership')
+    .select('id, full_name, role_title, country, bio, photo_path, initials')
+    .eq('is_published', true)
+    .order('sort_order', { ascending: true });
+
+  return { data, error: error?.message ?? null };
+}
+
+export async function getEvents({ limit = 6 } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('events')
+    .select('id, title, slug, summary, image_path, location, starts_at')
+    .eq('status', 'published')
+    .order('starts_at', { ascending: true })
+    .limit(limit);
+
+  return { data, error: error?.message ?? null };
+}
+
+export async function getPosts({ limit = 3 } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('posts')
+    .select('id, title, slug, excerpt, image_path, category, published_at')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(limit);
+
+  return { data, error: error?.message ?? null };
+}
+
+export async function getTestimonials() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('testimonials')
+    .select('id, author_name, author_role, quote, media_type, video_url, rating')
+    .eq('is_published', true)
+    .order('sort_order', { ascending: true });
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * Public member directory. Reads the view, which exposes only consented
+ * columns, with keyset-friendly ordering and a server-side range for paging.
+ */
+export async function getMemberDirectory({ search = '', country = '', page = 0, perPage = 12 } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  let query = guard.client
+    .from('member_directory')
+    .select('id, full_name, country, field_of_study, bio, photo_path', { count: 'exact' });
+
+  if (search.trim()) {
+    const term = `%${search.trim()}%`;
+    query = query.or(`full_name.ilike.${term},field_of_study.ilike.${term}`);
+  }
+  if (country) query = query.eq('country', country);
+
+  const from = page * perPage;
+  const { data, error, count } = await query
+    .order('full_name', { ascending: true })
+    .range(from, from + perPage - 1);
+
+  return { data, count, error: error?.message ?? null };
+}
+
+/* ------------------------------------------------------------ submissions */
+
+/** Membership application. Always lands as `pending`; RLS enforces that too. */
+export async function submitMembership(form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('members')
+    .insert({
+      full_name: form.fullName,
+      email: form.email,
+      country: form.country,
+      phone: form.phone || null,
+      photo_path: form.photoPath || null,
+      institution: form.institution || null,
+      field_of_study: form.fieldOfStudy || null,
+      bio: form.bio || null,
+      interests: form.interests ?? [],
+      consent_public: Boolean(form.consentPublic),
+      status: 'pending',
+    })
+    .select('id')
+    .single();
+
+  return { data, error: error?.message ?? null };
+}
+
+export async function submitVolunteer(form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('volunteers')
+    .insert({
+      full_name: form.fullName,
+      email: form.email,
+      country: form.country,
+      photo_path: form.photoPath || null,
+      skills: form.skills ?? [],
+      interests: form.interests ?? [],
+      motivation: form.motivation || null,
+      availability: form.availability || null,
+      status: 'pending',
+    })
+    .select('id')
+    .single();
+
+  return { data, error: error?.message ?? null };
+}
+
+export async function submitContact(form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('contact_messages')
+    .insert({
+      name: form.name,
+      email: form.email,
+      country: form.country || null,
+      subject: form.subject || null,
+      message: form.message,
+      handled: false,
+    })
+    .select('id')
+    .single();
+
+  return { data, error: error?.message ?? null };
+}
+
+/* ---------------------------------------------------------------- uploads */
+
+/**
+ * Applicant photo upload. The bucket is private; admins read it and the
+ * directory serves approved photos through signed URLs.
+ */
+export async function uploadApplicantPhoto(file) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const path = `${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await guard.client.storage
+    .from('member-photos')
+    .upload(path, file, { cacheControl: '3600', upsert: false });
+
+  return { data: error ? null : { path }, error: error?.message ?? null };
+}
+
+/** Signed URL for a private object. Expires; do not cache the result long. */
+export async function signedPhotoUrl(path, expiresIn = 3600) {
+  const guard = requireClient();
+  if (!guard.ok || !path) return fail(guard.ok ? 'No path' : guard.error);
+
+  const { data, error } = await guard.client.storage
+    .from('member-photos')
+    .createSignedUrl(path, expiresIn);
+
+  return { data: data?.signedUrl ?? null, error: error?.message ?? null };
+}
+
+/** Public bucket needs no signing. */
+export function publicMediaUrl(path) {
+  if (!supabase || !path) return null;
+  return supabase.storage.from('public-media').getPublicUrl(path).data.publicUrl;
+}
+
+/* ------------------------------------------------------------------- auth */
+
+export async function signIn(email, password) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.auth.signInWithPassword({ email, password });
+  return { data, error: error?.message ?? null };
+}
+
+export async function signUp(email, password, fullName) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.auth.signUp({
+    email,
+    password,
+    // Stored on the user record for convenience only — never read for
+    // authorisation. The role in public.profiles is the source of truth.
+    options: { data: { full_name: fullName } },
+  });
+  return { data, error: error?.message ?? null };
+}
+
+export async function signOut() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { error } = await guard.client.auth.signOut();
+  return { data: null, error: error?.message ?? null };
+}
+
+/**
+ * Current user plus their authorisation role, read from public.profiles.
+ * Deliberately not from user_metadata, which the user can edit themselves.
+ */
+export async function getCurrentUser() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data: userData, error: userError } = await guard.client.auth.getUser();
+  if (userError || !userData?.user) return { data: null, error: userError?.message ?? null };
+
+  const { data: profile, error: profileError } = await guard.client
+    .from('profiles')
+    .select('id, email, full_name, role')
+    .eq('id', userData.user.id)
+    .single();
+
+  if (profileError) return { data: null, error: profileError.message };
+
+  return {
+    data: { ...userData.user, profile, isAdmin: profile?.role === 'admin' },
+    error: null,
+  };
+}
+
+/* ------------------------------------------------------- volunteer profiles */
+
+/** Public volunteer directory, with server-side filtering and paging. */
+export async function getVolunteers({ search = '', country = '', mentorsOnly = false, page = 0, perPage = 12 } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  let query = guard.client
+    .from('volunteer_directory')
+    .select(
+      'id, full_name, country, institution, occupation, field_of_study, bio, skills, interests, links, photo_path, is_mentor',
+      { count: 'exact' }
+    );
+
+  if (search.trim()) {
+    const term = `%${search.trim()}%`;
+    query = query.or(
+      `full_name.ilike.${term},field_of_study.ilike.${term},institution.ilike.${term},occupation.ilike.${term}`
+    );
+  }
+  if (country) query = query.eq('country', country);
+  if (mentorsOnly) query = query.eq('is_mentor', true);
+
+  const from = page * perPage;
+  const { data, error, count } = await query
+    .order('is_mentor', { ascending: false })
+    .order('full_name', { ascending: true })
+    .range(from, from + perPage - 1);
+
+  return { data, count, error: error?.message ?? null };
+}
+
+/** Distinct countries present in the directory, for the filter control. */
+export async function getVolunteerCountries() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('volunteer_directory')
+    .select('country')
+    .order('country', { ascending: true });
+
+  if (error) return { data: null, error: error.message };
+  return { data: [...new Set((data ?? []).map((r) => r.country).filter(Boolean))], error: null };
+}
+
+export async function getVolunteer(id) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('volunteer_directory')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * The signed-in user's own volunteer profile. Goes through the RPC because
+ * `user_id` is not a granted column — a client cannot filter on it.
+ */
+export async function getMyVolunteerProfile() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.rpc('my_volunteer_application');
+  return { data: data?.[0] ?? null, error: error?.message ?? null };
+}
+
+/** Create the profile on first save; status is forced to pending by RLS. */
+export async function createMyVolunteerProfile(form, userId) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('volunteers')
+    .insert({
+      user_id: userId,
+      full_name: form.fullName,
+      email: form.email,
+      country: form.country,
+      institution: form.institution || null,
+      occupation: form.occupation || null,
+      field_of_study: form.fieldOfStudy || null,
+      bio: form.bio || null,
+      skills: form.skills ?? [],
+      interests: form.interests ?? [],
+      links: form.links ?? {},
+      motivation: form.motivation || null,
+      availability: form.availability || null,
+      consent_public: Boolean(form.consentPublic),
+      status: 'pending',
+      is_mentor: false,
+    })
+    .select('id')
+    .single();
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * Update own profile. status and is_mentor are deliberately absent — the
+ * database trigger rejects any attempt to change them from a non-admin.
+ */
+export async function updateMyVolunteerProfile(id, form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { error } = await guard.client
+    .from('volunteers')
+    .update({
+      full_name: form.fullName,
+      country: form.country,
+      institution: form.institution || null,
+      occupation: form.occupation || null,
+      field_of_study: form.fieldOfStudy || null,
+      bio: form.bio || null,
+      skills: form.skills ?? [],
+      interests: form.interests ?? [],
+      links: form.links ?? {},
+      motivation: form.motivation || null,
+      availability: form.availability || null,
+      consent_public: Boolean(form.consentPublic),
+    })
+    .eq('id', id);
+
+  return { data: null, error: error?.message ?? null };
+}
