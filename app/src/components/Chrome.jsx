@@ -190,13 +190,14 @@ export function Header() {
           <button
             className="nav-toggle"
             aria-expanded={open}
-            aria-label="Toggle navigation"
+            aria-controls="primary-nav"
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Primary">
+          <nav id="primary-nav" className={`nav${open ? ' is-open' : ''}`} aria-label="Primary">
             {nav.map((item, i) => (
               <div
                 key={item.label}
@@ -212,6 +213,9 @@ export function Header() {
                 <Link
                   className="nav__link"
                   to={item.href}
+                  // In the drawer this link is a disclosure, not a destination,
+                  // so say which state it is in rather than leaving it silent.
+                  aria-expanded={item.children ? openSub === item.label : undefined}
                   onClick={(e) => {
                     if (item.children) handleParent(e, item.label);
                     else setOpen(false);
@@ -239,9 +243,15 @@ export function Header() {
 
           <AuthButtons />
         </div>
-      </header>
 
-      <div className={`nav-backdrop${open ? ' is-open' : ''}`} onClick={() => setOpen(false)} />
+        {/*
+          Inside .header on purpose. .header is position: sticky with a z-index,
+          so it opens a stacking context; a backdrop outside it would paint over
+          the whole header — drawer included — and eat every tap on a nav link.
+          As a sibling of .nav it just sits under the drawer, as intended.
+        */}
+        <div className={`nav-backdrop${open ? ' is-open' : ''}`} onClick={() => setOpen(false)} />
+      </header>
     </>
   );
 }

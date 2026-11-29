@@ -652,7 +652,9 @@ h4 { font-size: 18px; line-height: 26px; }
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: 70;
+  /* Under the header (60) so it does not float above the open drawer's
+     backdrop; still well clear of anything in the page flow. */
+  z-index: 50;
   display: grid;
   place-items: center;
   width: 46px;
@@ -690,6 +692,17 @@ h4 { font-size: 18px; line-height: 26px; }
 
 @media (max-width: 900px) {
   .nav-toggle { display: grid; }
+
+  /* .header is position: sticky with a z-index, so it opens a stacking context
+     and the z-indexes below are resolved inside it, not against the page. That
+     is why .nav-backdrop is rendered inside .header (see Chrome.jsx): from out
+     there it would paint over the drawer and swallow every tap on a nav link.
+     Order within the header is backdrop (70) < drawer (80) < toggle (90). */
+
+  /* The drawer panel covers the toggle, so lift the close button over it —
+     otherwise the only way out of the menu is the backdrop. */
+  .nav-toggle { position: relative; z-index: 90; }
+
   .nav {
     position: fixed;
     inset: 0 0 0 auto;
@@ -700,10 +713,14 @@ h4 { font-size: 18px; line-height: 26px; }
     padding: 88px 20px 30px;
     background: var(--white);
     overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateX(100%);
-    transition: transform .34s ease;
+    /* Hidden, not merely off-screen: an off-screen drawer still takes tab
+       focus and is announced, so keyboard users land on invisible links. */
+    visibility: hidden;
+    transition: transform .34s ease, visibility .34s ease;
   }
-  .nav.is-open { transform: none; }
+  .nav.is-open { transform: none; visibility: visible; }
   .nav__link { padding: 14px 6px; border-bottom: 1px solid var(--line); }
   .nav__item--has-sub > .nav__link { justify-content: space-between; }
   .nav__sub {
