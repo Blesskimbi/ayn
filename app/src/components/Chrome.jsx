@@ -1,0 +1,341 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Mail,
+  MapPin,
+  Linkedin,
+  Facebook,
+  Instagram,
+  ChevronDown,
+  ArrowRight,
+  Menu,
+  X,
+  ChevronUp,
+  UserRound,
+  LogOut,
+  LayoutDashboard,
+  MessageCircle,
+  ArrowUpRight,
+} from 'lucide-react';
+import { site, nav, footer } from '../data/content.js';
+import { useAuth } from '../lib/auth.jsx';
+import { signOut } from '../lib/api.js';
+
+/* ---------------------------------------------------------------- Top bar */
+const ICONS = { Linkedin, Facebook, Instagram };
+
+/** Only accounts that actually exist. A blank url means the icon is skipped. */
+function liveSocials() {
+  return (site.socials ?? []).filter((x) => x.url && ICONS[x.icon]);
+}
+
+/**
+ * Utility bar. Carries the two things a visitor can act on — email us, or
+ * join the community — rather than padding the row with a map pin labelled
+ * "distributed team" and three links pointing at "#".
+ */
+export function TopBar() {
+  const socials = liveSocials();
+  const wa = site.whatsappUrl;
+  const waReady = Boolean(wa) && !wa.includes('REPLACE_ME');
+
+  // With no WhatsApp link and no live accounts there is nothing to put on the
+  // right, so centre the address instead of leaving it stranded at one edge.
+  const solo = !waReady && socials.length === 0;
+
+  return (
+    <div className="topbar">
+      <div className={`container topbar__inner${solo ? ' topbar__inner--solo' : ''}`}>
+        <a className="topbar__link" href={`mailto:${site.email}`}>
+          <Mail size={15} />
+          <span>{site.email}</span>
+        </a>
+
+        {!solo && (
+        <div className="topbar__right">
+          {waReady && (
+            <a className="topbar__cta" href={wa} target="_blank" rel="noreferrer noopener">
+              <MessageCircle size={15} />
+              <span>Join our WhatsApp community</span>
+              <ArrowUpRight size={14} />
+            </a>
+          )}
+
+          {socials.length > 0 && (
+            <div className="topbar__socials">
+              {socials.map(({ label, icon, url }) => {
+                const Icon = ICONS[icon];
+                return (
+                  <a key={label} href={url} target="_blank" rel="noreferrer noopener" aria-label={label}>
+                    <Icon size={16} />
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- Brand mark */
+function Wordmark({ footer: isFooter = false }) {
+  const inner = (
+    <>
+      <span className="brand__mark">AYN</span>
+      <span className="brand__text">
+        <strong>African Youth Nexus</strong>
+        <em>{site.tagline}</em>
+      </span>
+    </>
+  );
+
+  if (isFooter) return <div className="brand brand--footer">{inner}</div>;
+
+  return (
+    <Link className="brand" to="/" aria-label={`${site.name} — home`}>
+      {inner}
+    </Link>
+  );
+}
+
+/* ----------------------------------------------------- Log in / Sign up */
+/**
+ * Signed out: links to the real sign-in and sign-up routes.
+ * Signed in: a link to the profile plus sign-out. Role comes from
+ * public.profiles, never from user metadata.
+ */
+function AuthButtons({ onNavigate }) {
+  const { user, profile, isAdmin, loading } = useAuth();
+  const navigate = useNavigate();
+
+  if (loading) return <div className="auth" aria-hidden="true" />;
+
+  if (user) {
+    const label = profile?.full_name?.split(' ')[0] || 'My profile';
+    return (
+      <div className="auth">
+        {isAdmin && (
+          <Link className="auth__login" to="/admin" onClick={onNavigate} title="Admin dashboard">
+            <LayoutDashboard size={16} /> Admin
+          </Link>
+        )}
+        <Link className="auth__login" to="/profile" onClick={onNavigate}>
+          <UserRound size={16} /> {label}
+        </Link>
+        <button
+          className="btn btn--crimson auth__signup"
+          onClick={async () => {
+            await signOut();
+            onNavigate?.();
+            navigate('/');
+          }}
+        >
+          <LogOut size={16} /> Sign out
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="auth">
+      <Link className="auth__login" to="/signin" onClick={onNavigate}>
+        Log in
+      </Link>
+      <Link className="btn btn--crimson auth__signup" to="/signup" onClick={onNavigate}>
+        Sign Up
+      </Link>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- Header */
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const [openSub, setOpenSub] = useState(null);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  // On mobile a parent link opens its submenu instead of navigating.
+  const handleParent = (e, label) => {
+    if (window.innerWidth > 900) return;
+    e.preventDefault();
+    setOpenSub((cur) => (cur === label ? null : label));
+  };
+
+  return (
+    <>
+      <header className="header">
+        <div className="container header__inner">
+          <Wordmark />
+
+          <button
+            className="nav-toggle"
+            aria-expanded={open}
+            aria-label="Toggle navigation"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+
+          <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Primary">
+            {nav.map((item, i) => (
+              <div
+                key={item.label}
+                className={[
+                  'nav__item',
+                  i === 0 ? 'nav__item--active' : '',
+                  item.children ? 'nav__item--has-sub' : '',
+                  openSub === item.label ? 'is-open' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                <Link
+                  className="nav__link"
+                  to={item.href}
+                  onClick={(e) => {
+                    if (item.children) handleParent(e, item.label);
+                    else setOpen(false);
+                  }}
+                >
+                  {item.label}
+                  {item.children && <ChevronDown className="nav__chev" size={15} />}
+                </Link>
+
+                {item.children && (
+                  <div className="nav__sub">
+                    {item.children.map((child) => (
+                      <Link key={child.label} to={child.href} onClick={() => setOpen(false)}>
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Inside the drawer on mobile; the desktop copy sits beside it. */}
+            <AuthButtons onNavigate={() => setOpen(false)} />
+          </nav>
+
+          <AuthButtons />
+        </div>
+      </header>
+
+      <div className={`nav-backdrop${open ? ' is-open' : ''}`} onClick={() => setOpen(false)} />
+    </>
+  );
+}
+
+/* ----------------------------------------------------------------- Footer */
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container">
+        <div className="footer__top">
+          <div className="footer__col footer__about">
+            <Wordmark footer />
+            <p>{footer.blurb}</p>
+            {liveSocials().length > 0 && (
+              <div className="footer__socials">
+                {liveSocials().map(({ label, icon, url }) => {
+                  const Icon = ICONS[icon];
+                  return (
+                    <a key={label} href={url} target="_blank" rel="noreferrer noopener" aria-label={label}>
+                      <Icon size={17} />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="footer__col">
+            <h4>Explore</h4>
+            <ul className="footer__links">
+              {footer.explore.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer__col">
+            <h4>Get Involved</h4>
+            <ul className="footer__links">
+              {footer.involve.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer__col">
+            <h4>Contact</h4>
+            <ul className="footer__contact">
+              <li>
+                <Mail size={16} />
+                <a href={`mailto:${site.email}`}>{site.email}</a>
+              </li>
+              <li>
+                <MapPin size={16} />
+                <span>{site.locations[0]}</span>
+              </li>
+            </ul>
+            <Link className="btn btn--crimson footer__cta" to="/signup">
+              Join AYN <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="footer__bottom">
+          <p>© {new Date().getFullYear()} African Youth Nexus. All rights reserved.</p>
+          <p className="footer__note">Working towards registration as an association.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ------------------------------------------------------------- Back to top */
+export function ToTop() {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 500);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <button
+      className={`to-top${show ? ' is-visible' : ''}`}
+      aria-label="Back to top"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <ChevronUp size={20} />
+    </button>
+  );
+}
