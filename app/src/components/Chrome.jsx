@@ -21,6 +21,14 @@ import { site, nav, footer } from '../data/content.js';
 import { useAuth } from '../lib/auth.jsx';
 import { signOut } from '../lib/api.js';
 
+/**
+ * Width at which the nav collapses into the drawer. Must match the
+ * `@media (max-width: 1024px)` blocks in styles.css: below this the submenu
+ * parents become disclosures instead of links, and that behaviour is decided
+ * in JS while the layout is decided in CSS.
+ */
+const DRAWER_BREAKPOINT = 1024;
+
 /* ---------------------------------------------------------------- Top bar */
 const ICONS = { Linkedin, Facebook, Instagram };
 
@@ -115,25 +123,45 @@ function AuthButtons({ onNavigate }) {
 
   if (user) {
     const label = profile?.full_name?.split(' ')[0] || 'My profile';
+    // Labels sit in their own span so narrow screens can drop them and leave
+    // the icon. The title and aria-label stay either way, so the control
+    // keeps its accessible name when the text is hidden.
     return (
       <div className="auth">
         {isStaff && (
-          <Link className="auth__login" to="/admin" onClick={onNavigate} title="Admin dashboard">
-            <LayoutDashboard size={16} /> Admin
+          <Link
+            className="auth__login"
+            to="/admin"
+            onClick={onNavigate}
+            title="Admin dashboard"
+            aria-label="Admin dashboard"
+          >
+            <LayoutDashboard size={16} />
+            <span className="auth__label">Admin</span>
           </Link>
         )}
-        <Link className="auth__login" to="/profile" onClick={onNavigate}>
-          <UserRound size={16} /> {label}
+        <Link
+          className="auth__login"
+          to="/profile"
+          onClick={onNavigate}
+          title={`Signed in as ${profile?.full_name || label}`}
+          aria-label="My profile"
+        >
+          <UserRound size={16} />
+          <span className="auth__label">{label}</span>
         </Link>
         <button
           className="btn btn--crimson auth__signup"
+          title="Sign out"
+          aria-label="Sign out"
           onClick={async () => {
             await signOut();
             onNavigate?.();
             navigate('/');
           }}
         >
-          <LogOut size={16} /> Sign out
+          <LogOut size={16} />
+          <span className="auth__label">Sign out</span>
         </button>
       </div>
     );
@@ -165,7 +193,7 @@ export function Header() {
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    const onResize = () => window.innerWidth > DRAWER_BREAKPOINT && setOpen(false);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     return () => {
@@ -176,7 +204,7 @@ export function Header() {
 
   // On mobile a parent link opens its submenu instead of navigating.
   const handleParent = (e, label) => {
-    if (window.innerWidth > 900) return;
+    if (window.innerWidth > DRAWER_BREAKPOINT) return;
     e.preventDefault();
     setOpenSub((cur) => (cur === label ? null : label));
   };

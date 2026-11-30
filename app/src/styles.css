@@ -2,7 +2,8 @@
    Dorothy & Cecilia Memorial Foundation
    Values below were read off the live site's computed styles, not guessed:
      navy #000435 · crimson #A0023B · gold #FFA809 · amber #F9B524 · pill #FFD974
-     Poppins 400/500/600/700 · container 1140px · buttons have square corners
+     Poppins 400/500/600/700 · container 1140px
+   Corner rounding is a deliberate departure from the reference — see --radius.
    ========================================================================== */
 
 @font-face {
@@ -47,7 +48,16 @@
   --white: #fff;
 
   --container: 1140px;
+  /* The header carries the nav and the signed-in controls side by side, which
+     needs more room than a text column does. */
+  --container-wide: 1280px;
   --section-y: 100px;
+
+  /* Corner rounding, as tokens so buttons, inputs and chips round together.
+     The original reference site used square corners throughout; these are a
+     deliberate departure, so changing them here changes them everywhere. */
+  --radius: 8px;
+  --radius-sm: 6px;
 
   /* One elevation scale, so depth reads consistently across every card. */
   --sh-1: 0 1px 2px rgba(0, 4, 53, .04), 0 4px 16px rgba(0, 4, 53, .06);
@@ -112,19 +122,36 @@ h4 { font-size: 18px; line-height: 26px; }
 .center .eyebrow { text-align: center; }
 .center .h2 + p { margin: 16px 0 0; }
 
-/* ---------- Buttons: square corners, icon on the right ---------- */
+/* ---------- Buttons: rounded, roomy, icon on the right ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 16px 30px;
+  /* Generous horizontal padding so the label never sits against the edge,
+     and a min-height that clears the 44px touch target on its own. */
+  padding: 15px 32px;
+  min-height: 48px;
   border: 1.6px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius);
   color: var(--white);
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: all var(--dur) var(--ease);
+}
+/* Lift slightly on hover — with rounded corners a flat colour swap reads as
+   a repaint rather than a press. */
+.btn:hover { transform: translateY(-1px); box-shadow: var(--sh-1); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover { transform: none; }
 }
 .btn--crimson { background: var(--crimson); border-color: var(--crimson); }
 .btn--crimson:hover { background: #7d012e; border-color: #7d012e; }
@@ -587,7 +614,7 @@ h4 { font-size: 18px; line-height: 26px; }
   padding: 14px 16px;
   background: var(--white);
   border: 1px solid #dfe2e8;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 15px;
   color: var(--navy);
@@ -690,7 +717,7 @@ h4 { font-size: 18px; line-height: 26px; }
   .footer__top { grid-template-columns: 1fr 1fr; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .nav-toggle { display: grid; }
 
   /* .header is position: sticky with a z-index, so it opens a stacking context
@@ -927,7 +954,7 @@ h4 { font-size: 18px; line-height: 26px; }
   padding: 14px 16px;
   background: var(--white);
   border: 1px solid #dfe2e8;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 15px;
   color: var(--navy);
@@ -1030,16 +1057,31 @@ h4 { font-size: 18px; line-height: 26px; }
 .nav .auth { display: none; }  /* drawer copy — mobile only */
 .auth__wrap { position: relative; }
 .auth__login {
-  padding: 11px 18px;
+  /* inline-flex with a gap, because the label is its own span now — a JSX
+     space no longer separates the icon from the text, and an icon-only
+     version has to centre rather than sit left. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  min-height: 44px;
   background: none;
-  border: 0;
+  border: 1.6px solid transparent;
+  border-radius: var(--radius);
   color: var(--navy);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: color var(--dur) var(--ease);
+  transition: all var(--dur) var(--ease);
 }
-.auth__login:hover { color: var(--crimson); }
+.auth__login svg { flex: none; }
+.auth__login:hover { color: var(--crimson); background: rgba(160, 2, 59, .06); }
+.auth__login:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+
+/* The profile link is icon-only on desktop (see the note above), so it keeps
+   square padding instead of being stretched by the wider label padding. */
+.header__inner > .auth > [aria-label='My profile'] { padding-inline: 12px; }
 .auth__signup { padding: 11px 24px; font-size: 14px; }
 
 .auth__pop {
@@ -1120,7 +1162,7 @@ h4 { font-size: 18px; line-height: 26px; }
   height: 40px;
   background: rgba(255, 255, 255, .07);
   border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 0;
+  border-radius: 50%;
   color: rgba(255, 255, 255, .85);
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
               color var(--dur) var(--ease), transform var(--dur) var(--ease);
@@ -1150,7 +1192,7 @@ h4 { font-size: 18px; line-height: 26px; }
   .footer__about { grid-column: 1 / -1; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .header__inner > .auth { display: none; }
   .nav .auth { display: flex; margin-top: 20px; flex-direction: column; align-items: stretch; gap: 10px; }
   .nav .auth__login { border: 1px solid var(--line); text-align: center; }
@@ -1167,16 +1209,55 @@ h4 { font-size: 18px; line-height: 26px; }
   .footer__bottom { justify-content: center; text-align: center; }
 }
 
-/* Between the drawer breakpoint and full width the bar is tight: tighten the
-   nav and drop the tagline rather than letting the menu wrap to two rows. */
-@media (max-width: 1260px) {
-  .nav__link { padding: 12px 11px; font-size: 15px; }
-  .auth__login { padding: 11px 12px; font-size: 14px; }
-  .auth__signup { padding: 11px 18px; }
+/* ==========================================================================
+   Fitting the header
+   --------------------------------------------------------------------------
+   Signing in adds three controls to a row that already holds the wordmark
+   and seven nav items. Measured at 1280px before this block existed, the
+   content came to 1278px against a 1140px container: the profile link was
+   clipped and "Sign out" sat entirely outside the viewport. Because
+   html/body carry overflow-x: hidden, nothing scrolled and nothing warned —
+   the controls simply vanished once you signed in.
+
+   Three things keep it on one row: a wider container for the header only,
+   labels that drop to icons as space runs out, and nav padding that tightens
+   before the drawer takes over at 1024px.
+   ========================================================================== */
+.header .container { max-width: var(--container-wide); }
+
+/* The icon carries the meaning once the label goes; title and aria-label on
+   the control keep its accessible name. */
+.auth__login,
+.auth__signup { white-space: nowrap; }
+
+/* The container is capped at --container-wide, so a wider viewport buys no
+   extra room: full labels overflow at 1920 exactly as they do at 1280. The
+   profile name is therefore dropped at every desktop width — it is the
+   longest label and the least informative, since the person already knows
+   who they are signed in as. The full name stays in the title attribute. */
+.header__inner > .auth > [aria-label='My profile'] .auth__label { display: none; }
+
+@media (max-width: 1400px) {
+  .nav__link { padding: 12px 12px; font-size: 15px; }
 }
+
+@media (max-width: 1260px) {
+  .nav__link { padding: 12px 10px; font-size: 14.5px; }
+  .auth__login { padding: 11px 10px; font-size: 14px; }
+  .auth__signup { padding: 11px 14px; }
+  .auth__signup .auth__label { display: none; }
+}
+
 @media (max-width: 1120px) {
   .brand__text em { display: none; }
   .brand__mark { width: 46px; height: 46px; font-size: 15px; }
   .brand__text strong { font-size: 17px; }
-  .nav__link { padding: 12px 9px; font-size: 14px; }
+  .nav__link { padding: 12px 8px; font-size: 14px; }
+  .auth__login .auth__label { display: none; }
+}
+
+/* Below the drawer breakpoint the labels come back: the drawer is a column
+   with room to spare, and icon-only buttons there would be worse. */
+@media (max-width: 1024px) {
+  .nav .auth__label { display: inline !important; }
 }

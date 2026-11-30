@@ -249,7 +249,7 @@
   padding: 13px 16px;
   background: #f7f8fa;
   border: 1px solid #dfe2e8;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 15px;
   color: var(--navy);
