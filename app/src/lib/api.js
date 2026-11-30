@@ -208,9 +208,56 @@ export async function signedPhotoUrl(path, expiresIn = 3600) {
   return { data: data?.signedUrl ?? null, error: error?.message ?? null };
 }
 
-/** Public bucket needs no signing. */
+/**
+ * Turn a page of directory rows into `{ photo_path: displayable-url }`.
+ *
+ * member-photos is a private bucket, so a stored key is not a URL and
+ * rendering it directly gives a broken image — which is what the directory
+ * was doing. It only looked right because seeded rows hold app-relative
+ * paths like /img/volunteers/x.svg rather than storage keys.
+ *
+ * App-relative and absolute paths pass through; real keys are signed in one
+ * batch rather than one request per card. Signing succeeds only for objects
+ * the storage policy admits, so an unapproved photo resolves to null and the
+ * card falls back to its monogram.
+ */
+export async function resolvePhotoUrls(paths, expiresIn = 3600) {
+  const unique = [...new Set((paths ?? []).filter(Boolean))];
+  const map = {};
+
+  const keys = [];
+  for (const p of unique) {
+    if (/^https?:\/\//i.test(p) || p.startsWith('/')) map[p] = p;
+    else keys.push(p);
+  }
+
+  const guard = requireClient();
+  if (!guard.ok || keys.length === 0) return map;
+
+  const { data } = await guard.client.storage
+    .from('member-photos')
+    .createSignedUrls(keys, expiresIn);
+
+  for (const row of data ?? []) {
+    if (row.signedUrl && !row.error) map[row.path] = row.signedUrl;
+  }
+  return map;
+}
+
+/**
+ * Resolve an image reference for display. The public-media bucket needs no
+ * signing, so this is a plain URL build.
+ *
+ * Three shapes reach this: a bare storage key from an admin upload, an
+ * app-relative path like /img/… for artwork that ships with the bundle, and
+ * an absolute URL. Only the first is resolved against the bucket — passing
+ * the other two through means seeded content keeps its imagery without
+ * every file having to be re-uploaded to storage first.
+ */
 export function publicMediaUrl(path) {
-  if (!supabase || !path) return null;
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path) || path.startsWith('/')) return path;
+  if (!supabase) return null;
   return supabase.storage.from('public-media').getPublicUrl(path).data.publicUrl;
 }
 

@@ -12,7 +12,12 @@ import {
   Users,
   Inbox,
 } from 'lucide-react';
-import { getVolunteers, getVolunteerCountries, getVolunteer } from '../lib/api.js';
+import {
+  getVolunteers,
+  getVolunteerCountries,
+  getVolunteer,
+  resolvePhotoUrls,
+} from '../lib/api.js';
 import { WhatsAppCta } from '../components/WhatsApp.jsx';
 
 const PER_PAGE = 12;
@@ -38,6 +43,9 @@ function Avatar({ name, photo, size = 'md' }) {
 /* ------------------------------------------------------------- directory -- */
 export function VolunteersDirectory() {
   const [rows, setRows] = useState([]);
+  // photo_path -> displayable URL. member-photos is private, so a stored key
+  // has to be signed before it can go in an <img src>.
+  const [photos, setPhotos] = useState({});
   const [count, setCount] = useState(0);
   const [countries, setCountries] = useState([]);
   const [filters, setFilters] = useState({ search: '', country: '', mentorsOnly: false });
@@ -59,9 +67,11 @@ export function VolunteersDirectory() {
         setState('error');
         return;
       }
-      setRows(data ?? []);
+      const list = data ?? [];
+      setRows(list);
       setCount(total ?? 0);
       setState('ready');
+      setPhotos(await resolvePhotoUrls(list.map((r) => r.photo_path)));
     }, 250);
     return () => clearTimeout(id);
   }, [filters, page]);
@@ -161,7 +171,7 @@ export function VolunteersDirectory() {
             <div className="vol-grid">
               {rows.map((v) => (
                 <Link className="vol-card" key={v.id} to={`/volunteers/${v.id}`}>
-                  <Avatar name={v.full_name} photo={v.photo_path} />
+                  <Avatar name={v.full_name} photo={photos[v.photo_path]} />
                   <div className="vol-card__body">
                     {v.is_mentor && (
                       <span className="vol-badge">
@@ -225,16 +235,20 @@ export function VolunteersDirectory() {
 export function VolunteerProfile() {
   const { id } = useParams();
   const [v, setV] = useState(null);
+  const [photo, setPhoto] = useState(null);
   const [state, setState] = useState('loading');
 
   useEffect(() => {
-    getVolunteer(id).then(({ data, error }) => {
+    getVolunteer(id).then(async ({ data, error }) => {
       if (error || !data) {
         setState('missing');
         return;
       }
       setV(data);
       setState('ready');
+      // Same reason as the directory: a private storage key needs signing.
+      const map = await resolvePhotoUrls([data.photo_path]);
+      setPhoto(map[data.photo_path] ?? null);
     });
   }, [id]);
 
@@ -276,7 +290,7 @@ export function VolunteerProfile() {
 
           <div className="vol-profile">
             <aside className="vol-profile__side">
-              <Avatar name={v.full_name} photo={v.photo_path} size="lg" />
+              <Avatar name={v.full_name} photo={photo} size="lg" />
               {v.is_mentor && (
                 <span className="vol-badge">
                   <Award size={13} /> Mentor
