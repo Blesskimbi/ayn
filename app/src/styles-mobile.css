@@ -141,3 +141,61 @@ img, svg, video { max-width: 100%; }
 @media (max-width: 420px) {
   .topbar__link span { font-size: 12.5px; }
 }
+
+/* ==========================================================================
+   Phone polish
+   --------------------------------------------------------------------------
+   Measured at 390px before this block: 13 interactive elements were under
+   the 44px minimum touch target, most of them footer links at 23px tall.
+   A 23px link between two other 23px links is a coin toss to tap.
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* ---- Footer: real targets, not just text ---- */
+  .footer__links { gap: 2px; }
+  .footer__links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  /* The hover nudge is a pointer affordance; on touch it just causes a jump. */
+  .footer__links a:hover { transform: none; }
+
+  .footer__contact { gap: 6px; }
+  .footer__contact li { min-height: 44px; }
+  .footer__contact a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .brand { min-height: 44px; }
+  .topbar__link { min-height: 44px; }
+  .topbar__cta { min-height: 44px; }
+
+  /* ---- Breathing room ----
+     The hero sat directly under the sticky header with no gap, so the
+     eyebrow read as part of the nav bar rather than the start of the page. */
+  .hero { padding-block: 56px 64px; }
+  .hero__actions { gap: 12px; margin-top: 28px; }
+
+  /* Stacked cards need space between them, not just inside them. */
+  .involve + .involve { margin-top: 22px; }
+  .quotes__grid, .posts__grid, .team__grid, .areas__grid { gap: 22px; }
+
+  /* ---- Cards pick up the same rounding as buttons ---- */
+  .involve, .quote, .post__img, .post__img--blank, .member__img,
+  .vol-card, .admin-card, .auth-card, .profile-form, .contact__form,
+  .contact__info, .placeholder, .focus__panel {
+    border-radius: var(--radius);
+  }
+
+  /* An image inside a rounded card must clip to it, or the corners show
+     through the photo. */
+  .post, .vol-card, .member { overflow: hidden; border-radius: var(--radius); }
+}
+
+/* Rounded corners apply at every width, not only on phones. */
+.involve, .quote, .vol-card, .admin-card, .auth-card, .profile-form,
+.contact__form, .contact__info, .placeholder, .stat-card, .msg {
+  border-radius: var(--radius);
+}
+.post__img, .post__img--blank, .member__img, .vol__photo { border-radius: var(--radius); }
+.vol-chip, .status-chip, .admin-tab, .admin-search { border-radius: 100px; }
+.admin-table-wrap { border-radius: var(--radius); overflow: hidden; }
