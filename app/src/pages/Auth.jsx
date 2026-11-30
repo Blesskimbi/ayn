@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowRight, Loader2 } from 'lucide-react';
-import { signIn, signUp } from '../lib/api.js';
+import { ArrowRight, Loader2, MailCheck, ShieldAlert } from 'lucide-react';
+import {
+  signIn,
+  signUp,
+  resendConfirmation,
+  requestPasswordReset,
+  updatePassword,
+} from '../lib/api.js';
+import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { site } from '../data/content.js';
 
@@ -20,6 +27,15 @@ function AuthShell({ title, lead, children, footer }) {
       </div>
     </section>
   );
+}
+
+/**
+ * Only ever follow a relative in-app path. `next` arrives from the URL, so an
+ * absolute one would turn this route into an open redirect.
+ */
+function safeNext(raw, fallback = '/profile') {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
+  return raw;
 }
 
 export function SignIn() {
@@ -52,6 +68,8 @@ export function SignIn() {
       footer={
         <>
           New here? <Link to="/signup">Create an account</Link>
+          <br />
+          <Link to="/forgot-password">Forgot your password?</Link>
         </>
       }
     >
@@ -124,10 +142,19 @@ export function SignUp() {
     // With email confirmation switched on, Supabase returns a user but no
     // session. Say so rather than bouncing to a page that will be empty.
     if (!data?.session) {
-      setNotice('Account created. Check your email to confirm it, then sign in.');
+      setNotice(`Account created. We sent a confirmation link to ${form.email} — open it to finish signing up.`);
       return;
     }
     navigate('/profile', { replace: true });
+  };
+
+  const onResend = async () => {
+    setError('');
+    setBusy(true);
+    const { error: err } = await resendConfirmation(form.email);
+    setBusy(false);
+    setNotice(err ? '' : `New confirmation link sent to ${form.email}.`);
+    if (err) setError(err);
   };
 
   return (
@@ -183,9 +210,229 @@ export function SignUp() {
         {error && <p className="auth-card__error">{error}</p>}
         {notice && <p className="auth-card__notice">{notice}</p>}
 
+        {notice ? (
+          <button className="btn btn--outline-navy" type="button" disabled={busy} onClick={onResend}>
+            {busy ? <Loader2 size={18} className="spin" /> : <MailCheck size={18} />}
+            Didn’t get it? Send again
+          </button>
+        ) : (
+          <button className="btn btn--crimson" type="submit" disabled={busy || !configured}>
+            {busy ? <Loader2 size={18} className="spin" /> : <ArrowRight size={18} />}
+            {busy ? 'Creating account…' : 'Create account'}
+          </button>
+        )}
+      </form>
+    </AuthShell>
+  );
+}
+
+/* ------------------------------------------------------------ email links */
+/**
+ * Landing page for every link Supabase emails (confirmation and recovery).
+ *
+ * The client is configured with detectSessionInUrl, so by the time this
+ * mounts supabase-js may already have consumed the `#access_token=…` fragment
+ * and established a session. When the link has expired or was already used,
+ * no session appears and Supabase leaves `#error=…&error_description=…`
+ * behind instead — this reads whichever turned up and explains it, rather
+ * than stranding the visitor on a blank screen.
+ */
+export function AuthCallback() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [state, setState] = useState('working');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    // Capture both before supabase-js or the router can rewrite the URL.
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const query = new URLSearchParams(window.location.search);
+    const next = safeNext(query.get('next'));
+
+    const describedError =
+      hash.get('error_description') ||
+      query.get('error_description') ||
+      hash.get('error') ||
+      query.get('error');
+
+    if (!supabase) {
+      setState('error');
+      setMessage('Supabase is not configured for this deployment.');
+      return;
+    }
+
+    let done = false;
+    const settle = (ok, text) => {
+      if (done) return;
+      done = true;
+      if (ok) {
+        navigate(next, { replace: true });
+      } else {
+        setState('error');
+        setMessage(text);
+      }
+    };
+
+    // A session may land either before or after this effect runs, so watch
+    // for both.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) settle(true);
+    });
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) settle(true);
+      else if (describedError) settle(false, describedError.replace(/\+/g, ' '));
+      else {
+        // Give detectSessionInUrl a moment before declaring the link dead.
+        setTimeout(
+          () =>
+            settle(
+              false,
+              'That link has expired or has already been used. Request a new one below.'
+            ),
+          2500
+        );
+      }
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, [navigate, location]);
+
+  if (state === 'working') {
+    return (
+      <AuthShell title="Confirming…" lead="One moment while we verify your link." footer={null}>
+        <div className="vol-loading">
+          <Loader2 size={26} className="spin" />
+        </div>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      title="That link didn’t work"
+      lead={message}
+      footer={
+        <>
+          <Link to="/signin">Back to sign in</Link>
+          {' · '}
+          <Link to="/forgot-password">Send a new link</Link>
+        </>
+      }
+    >
+      <p className="auth-card__error">
+        <ShieldAlert size={16} /> Confirmation links can only be used once, and expire after a
+        short time.
+      </p>
+    </AuthShell>
+  );
+}
+
+/* --------------------------------------------------------- password reset */
+export function ForgotPassword() {
+  const { configured } = useAuth();
+  const [email, setEmail] = useState('');
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    const { error: err } = await requestPasswordReset(email);
+    setBusy(false);
+    if (err) setError(err);
+    // Deliberately the same message either way: revealing whether an address
+    // has an account lets anyone enumerate members.
+    else setNotice(`If ${email} has an account, a reset link is on its way.`);
+  };
+
+  return (
+    <AuthShell
+      title="Reset your password"
+      lead="We’ll email you a link to choose a new one."
+      footer={<Link to="/signin">Back to sign in</Link>}
+    >
+      <form onSubmit={onSubmit} className="auth-form">
+        <label>
+          Email
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+
+        {error && <p className="auth-card__error">{error}</p>}
+        {notice && <p className="auth-card__notice">{notice}</p>}
+
         <button className="btn btn--crimson" type="submit" disabled={busy || !configured}>
           {busy ? <Loader2 size={18} className="spin" /> : <ArrowRight size={18} />}
-          {busy ? 'Creating account…' : 'Create account'}
+          {busy ? 'Sending…' : 'Send reset link'}
+        </button>
+      </form>
+    </AuthShell>
+  );
+}
+
+/** Reached from the recovery email, which has already created a session. */
+export function UpdatePassword() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 8) {
+      setError('Use at least 8 characters for your password.');
+      return;
+    }
+    setBusy(true);
+    const { error: err } = await updatePassword(password);
+    setBusy(false);
+    if (err) setError(err);
+    else navigate('/profile', { replace: true });
+  };
+
+  if (!loading && !user) {
+    return (
+      <AuthShell
+        title="Link required"
+        lead="Open the reset link from your email to set a new password."
+        footer={<Link to="/forgot-password">Send a reset link</Link>}
+      >
+        <p className="auth-card__error">This page needs an active recovery link.</p>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell title="Choose a new password" lead="Then you’ll be signed in." footer={null}>
+      <form onSubmit={onSubmit} className="auth-form">
+        <label>
+          New password
+          <input
+            type="password"
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <small>At least 8 characters.</small>
+        </label>
+
+        {error && <p className="auth-card__error">{error}</p>}
+
+        <button className="btn btn--crimson" type="submit" disabled={busy}>
+          {busy ? <Loader2 size={18} className="spin" /> : <ArrowRight size={18} />}
+          {busy ? 'Saving…' : 'Save password'}
         </button>
       </form>
     </AuthShell>

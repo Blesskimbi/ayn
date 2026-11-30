@@ -211,6 +211,22 @@ export async function signIn(email, password) {
   return { data, error: error?.message ?? null };
 }
 
+/**
+ * Where Supabase should send the user after they click a link in an email.
+ *
+ * Built from the live origin rather than a build-time constant, so the same
+ * bundle works on localhost, on Vercel preview deployments and in production.
+ * Without this, Supabase falls back to the project's Site URL in the
+ * dashboard — which is what sent confirmation emails to localhost:3000.
+ *
+ * Every origin used here must also be listed under Authentication → URL
+ * Configuration → Redirect URLs, or Supabase silently redirects to Site URL.
+ */
+export function authRedirectTo(next = '') {
+  const base = `${window.location.origin}/auth/callback`;
+  return next ? `${base}?next=${encodeURIComponent(next)}` : base;
+}
+
 export async function signUp(email, password, fullName) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
@@ -218,11 +234,47 @@ export async function signUp(email, password, fullName) {
   const { data, error } = await guard.client.auth.signUp({
     email,
     password,
-    // Stored on the user record for convenience only — never read for
-    // authorisation. The role in public.profiles is the source of truth.
-    options: { data: { full_name: fullName } },
+    options: {
+      // Stored on the user record for convenience only — never read for
+      // authorisation. The role in public.profiles is the source of truth.
+      data: { full_name: fullName },
+      emailRedirectTo: authRedirectTo('/profile'),
+    },
   });
   return { data, error: error?.message ?? null };
+}
+
+/** Re-send the confirmation email, for a link that expired or never arrived. */
+export async function resendConfirmation(email) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { error } = await guard.client.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: authRedirectTo('/profile') },
+  });
+  return { data: null, error: error?.message ?? null };
+}
+
+/** Step 1 of password reset: email a recovery link. */
+export async function requestPasswordReset(email) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { error } = await guard.client.auth.resetPasswordForEmail(email, {
+    redirectTo: authRedirectTo('/update-password'),
+  });
+  return { data: null, error: error?.message ?? null };
+}
+
+/** Step 2: runs once the recovery link has established a session. */
+export async function updatePassword(password) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { error } = await guard.client.auth.updateUser({ password });
+  return { data: null, error: error?.message ?? null };
 }
 
 export async function signOut() {
