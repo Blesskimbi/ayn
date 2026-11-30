@@ -83,6 +83,58 @@ Unrelated to the redirect, also check **Authentication → Providers → Email**
 if *Confirm email* is on (the default), sign-up returns no session until the
 link is opened — which is what the sign-up screen now says.
 
+Finally, turn on **Authentication → Providers → Email → Leaked password
+protection**. It checks new passwords against HaveIBeenPwned and is off by
+default; `supabase db advisors --type security` reports it until you do.
+
+## Administration
+
+### Roles
+
+| Role | Can do |
+|---|---|
+| `super_admin` | Everything, and the only role that may assign roles |
+| `admin` | Every section except assigning roles |
+| `content_manager` | Events, posts, testimonials, team, ambassadors, moderation |
+| `membership_manager` | Member and volunteer applications, photos, messages |
+
+`member`, `volunteer` and `mentor` have no dashboard access.
+
+Two rules are enforced by a trigger on `public.profiles`, not by the UI:
+**only a super admin may assign or remove a staff role**, and **nobody may
+change their own role**, a super admin included — so a single compromised
+session cannot entrench itself.
+
+Every admin RPC re-checks its own predicate in its body, so hiding a tab is
+never the control. Hiding tabs is only there to avoid showing someone a
+section that would refuse them.
+
+### Promoting the first super admin
+
+Because no session can grant itself a staff role, the first one is set out of
+band. In the SQL editor:
+
+```sql
+alter table public.profiles disable trigger profiles_guard_role;
+update public.profiles set role = 'super_admin' where email = 'you@example.org';
+alter table public.profiles enable trigger profiles_guard_role;
+```
+
+After that, every role change goes through **Staff & roles** in the dashboard.
+
+### Before going live
+
+Delete the development accounts seeded by `supabase/seed.sql` — one admin and
+six members on `@ayn.test`, all sharing a password committed in this repo:
+
+```sql
+delete from auth.users where email like '%@ayn.test';
+```
+
+That cascades to their profiles, applications and volunteer rows. The twenty
+demo volunteer profiles and their DiceBear avatars under
+`app/public/img/volunteers/` go with them.
+
 ### Why the SPA rewrite matters
 
 `app/src/App.jsx` uses `BrowserRouter`, so `/volunteers` and `/admin` are
