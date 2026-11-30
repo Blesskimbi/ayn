@@ -24,6 +24,116 @@ export async function getDashboardStats() {
   return unwrap(await guard.client.rpc('admin_dashboard_stats'));
 }
 
+/** Merged feed across members, volunteers, messages and registrations. */
+export async function getRecentActivity(limit = 20) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(await guard.client.rpc('admin_recent_activity', { p_limit: limit }));
+}
+
+/* ------------------------------------------------------------------ staff */
+
+/**
+ * Staff and roles. Both RPCs are super_admin only, in the database — the UI
+ * hiding this tab is a convenience, not the control.
+ */
+export async function listStaff() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(await guard.client.rpc('admin_list_staff'));
+}
+
+export async function setRole(userId, role) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(await guard.client.rpc('admin_set_role', { p_user_id: userId, p_role: role }));
+}
+
+export const ROLES = [
+  { id: 'super_admin', label: 'Super admin', blurb: 'Everything, including assigning roles' },
+  { id: 'admin', label: 'Admin', blurb: 'Every section except assigning roles' },
+  { id: 'content_manager', label: 'Content manager', blurb: 'Events, posts, testimonials, people' },
+  { id: 'membership_manager', label: 'Membership manager', blurb: 'Applications and messages' },
+  { id: 'mentor', label: 'Mentor', blurb: 'Volunteer with mentor standing' },
+  { id: 'volunteer', label: 'Volunteer', blurb: 'Default for a new account' },
+  { id: 'member', label: 'Member', blurb: 'No staff access' },
+];
+
+export const STAFF_ROLES = ['super_admin', 'admin', 'content_manager', 'membership_manager'];
+
+/* ----------------------------------------------------------- member edit */
+
+export async function updateMember(id, form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(
+    await guard.client.rpc('admin_update_member', {
+      p_id: id,
+      p_full_name: form.full_name,
+      p_email: form.email,
+      p_country: form.country,
+      p_phone: form.phone || null,
+      p_institution: form.institution || null,
+      p_field_of_study: form.field_of_study || null,
+      p_bio: form.bio || null,
+      p_interests: form.interests ?? null,
+      p_consent_public: form.consent_public ?? null,
+    })
+  );
+}
+
+export async function setMemberVisibility(id, isPublic) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(
+    await guard.client.rpc('admin_set_member_visibility', { p_id: id, p_public: isPublic })
+  );
+}
+
+/* ---------------------------------------------------- event registrations */
+
+export async function listEventRegistrations(eventId = null) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(
+    await guard.client.rpc('admin_list_event_registrations', { p_event_id: eventId })
+  );
+}
+
+/* ------------------------------------------------------------- media ---- */
+
+/**
+ * Image for an event, post or published profile. Goes to public-media, which
+ * is a public bucket — only put things here that are meant to be seen. An
+ * applicant's photo belongs in member-photos and is handled by api.js.
+ */
+export async function uploadPublicMedia(file) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const path = `${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await guard.client.storage
+    .from('public-media')
+    .upload(path, file, { cacheControl: '31536000', upsert: false });
+
+  return { data: error ? null : { path }, error: error?.message ?? null };
+}
+
+/** Signed URL for a private applicant photo, so staff can review it. */
+export async function reviewPhotoUrl(path, expiresIn = 600) {
+  const guard = requireClient();
+  if (!guard.ok || !path) return { data: null, error: null };
+  if (/^https?:\/\//i.test(path) || path.startsWith('/')) return { data: path, error: null };
+
+  const { data, error } = await guard.client.storage
+    .from('member-photos')
+    .createSignedUrl(path, expiresIn);
+
+  return { data: data?.signedUrl ?? null, error: error?.message ?? null };
+}
+
 /* ------------------------------------------------------------ applications */
 
 export async function listMembers(status = null) {
@@ -91,12 +201,15 @@ export const CONTENT = {
     publishOn: 'published',
     publishOff: 'draft',
     order: 'created_at',
+    imageField: 'image_path',
     fields: [
       { key: 'title', label: 'Title', required: true },
-      { key: 'slug', label: 'Slug', required: true },
+      { key: 'slug', label: 'Slug', required: true, slugFrom: 'title' },
       { key: 'summary', label: 'Summary', type: 'textarea' },
+      { key: 'body', label: 'Full description', type: 'textarea' },
       { key: 'location', label: 'Location' },
       { key: 'starts_at', label: 'Starts at', type: 'datetime-local' },
+      { key: 'ends_at', label: 'Ends at', type: 'datetime-local' },
     ],
   },
   posts: {
@@ -106,10 +219,12 @@ export const CONTENT = {
     publishOn: 'published',
     publishOff: 'draft',
     order: 'created_at',
+    imageField: 'image_path',
     fields: [
       { key: 'title', label: 'Title', required: true },
-      { key: 'slug', label: 'Slug', required: true },
+      { key: 'slug', label: 'Slug', required: true, slugFrom: 'title' },
       { key: 'excerpt', label: 'Excerpt', type: 'textarea' },
+      { key: 'body', label: 'Article', type: 'textarea', rows: 8 },
       { key: 'category', label: 'Category' },
       { key: 'published_at', label: 'Published at', type: 'datetime-local' },
     ],
@@ -125,7 +240,9 @@ export const CONTENT = {
       { key: 'author_name', label: 'Author', required: true },
       { key: 'author_role', label: 'Role' },
       { key: 'quote', label: 'Quote', type: 'textarea' },
+      { key: 'rating', label: 'Stars (1–5)', type: 'number' },
       { key: 'video_url', label: 'Video URL' },
+      { key: 'sort_order', label: 'Sort order', type: 'number' },
     ],
   },
   leadership: {
@@ -135,11 +252,40 @@ export const CONTENT = {
     publishOn: true,
     publishOff: false,
     order: 'sort_order',
+    imageField: 'photo_path',
+    // Both leadership and ambassadors live in one table, separated by `kind`.
+    // Pinning it here means a row created from this tab can never appear in
+    // the other list by accident.
+    fixed: { kind: 'leadership' },
+    filter: { column: 'kind', value: 'leadership' },
     fields: [
       { key: 'full_name', label: 'Name', required: true },
       { key: 'role_title', label: 'Role', required: true },
       { key: 'country', label: 'Country' },
+      { key: 'email', label: 'Email' },
       { key: 'bio', label: 'Bio', type: 'textarea' },
+      { key: 'responsibilities', label: 'Responsibilities', type: 'textarea' },
+      { key: 'initials', label: 'Initials' },
+      { key: 'sort_order', label: 'Sort order', type: 'number' },
+    ],
+  },
+  ambassadors: {
+    table: 'leadership',
+    label: 'Ambassadors',
+    publishField: 'is_published',
+    publishOn: true,
+    publishOff: false,
+    order: 'sort_order',
+    imageField: 'photo_path',
+    fixed: { kind: 'ambassador' },
+    filter: { column: 'kind', value: 'ambassador' },
+    fields: [
+      { key: 'full_name', label: 'Name', required: true },
+      { key: 'role_title', label: 'Title', required: true },
+      { key: 'country', label: 'Country', required: true },
+      { key: 'email', label: 'Email' },
+      { key: 'bio', label: 'Bio', type: 'textarea' },
+      { key: 'responsibilities', label: 'Responsibilities', type: 'textarea' },
       { key: 'initials', label: 'Initials' },
       { key: 'sort_order', label: 'Sort order', type: 'number' },
     ],
@@ -151,12 +297,10 @@ export async function listContent(kind) {
   if (!guard.ok) return fail(guard.error);
   const cfg = CONTENT[kind];
 
-  return unwrap(
-    await guard.client
-      .from(cfg.table)
-      .select('*')
-      .order(cfg.order, { ascending: cfg.order === 'sort_order' })
-  );
+  let q = guard.client.from(cfg.table).select('*');
+  if (cfg.filter) q = q.eq(cfg.filter.column, cfg.filter.value);
+
+  return unwrap(await q.order(cfg.order, { ascending: cfg.order === 'sort_order' }));
 }
 
 export async function saveContent(kind, row) {
@@ -164,12 +308,25 @@ export async function saveContent(kind, row) {
   if (!guard.ok) return fail(guard.error);
   const cfg = CONTENT[kind];
 
-  // Blank optional fields should land as null, not empty string.
-  const payload = {};
+  const payload = { ...(cfg.fixed ?? {}) };
   for (const f of cfg.fields) {
     const v = row[f.key];
-    payload[f.key] = v === '' || v === undefined ? null : v;
+    const blank = v === '' || v === undefined || v === null;
+
+    if (!blank) {
+      payload[f.key] = v;
+    } else if (f.type === 'number') {
+      // Omit rather than null. sort_order is NOT NULL DEFAULT 0, and sending
+      // an explicit null overrides the default instead of falling back to it
+      // — which fails the constraint on insert and wipes the value on update.
+      continue;
+    } else {
+      // Everything else lands as null rather than an empty string, which
+      // would read as real data downstream.
+      payload[f.key] = null;
+    }
   }
+  if (cfg.imageField) payload[cfg.imageField] = row[cfg.imageField] || null;
   if (row.id == null) payload[cfg.publishField] = cfg.publishOff;
 
   const q =
@@ -179,6 +336,16 @@ export async function saveContent(kind, row) {
 
   return unwrap(await q);
 }
+
+/** URL-safe slug from a title, so the field can fill itself. */
+export const slugify = (s) =>
+  (s ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // strip accents left by NFD
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
 
 export async function setPublished(kind, id, published) {
   const guard = requireClient();
