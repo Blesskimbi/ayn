@@ -53,7 +53,7 @@ export const nav = [
     label: 'Get Involved',
     href: '/#join',
     children: [
-      { label: 'Become a Member', href: '/#join' },
+      { label: 'Become a Member', href: '/join' },
       { label: 'Volunteer with AYN', href: '/#volunteer' },
       { label: 'Volunteers & Mentors', href: '/volunteers' },
     ],
@@ -334,8 +334,8 @@ export const membership = {
     'Take part in debates and conversations',
     'Appear in the public member directory (optional)',
   ],
-  cta: { label: 'Apply for Membership', href: '#contact' },
-  note: 'The online application form is wired up in the next development phase.',
+  cta: { label: 'Apply for Membership', href: '/join' },
+  note: 'No account needed. The membership team reviews every application.',
 };
 
 export const volunteer = {
@@ -350,8 +350,8 @@ export const volunteer = {
     'Contribute design, writing or communications',
     'Help coordinate cohorts and events',
   ],
-  cta: { label: 'Apply as a Volunteer', href: '#contact' },
-  note: 'The volunteer application form is wired up in the next development phase.',
+  cta: { label: 'Apply as a Volunteer', href: '/signup' },
+  note: 'Create an account, then build your volunteer profile. An administrator reviews it before it appears in the directory.',
 };
 
 /** DEMO — uses the reference's blog-card pattern. */
@@ -427,8 +427,8 @@ export const footer = {
   involve: [
     { label: 'Programmes', href: '/#programmes' },
     { label: 'Volunteers & Mentors', href: '/volunteers' },
-    { label: 'Become a Member', href: '/#join' },
-    { label: 'Volunteer', href: '/#volunteer' },
+    { label: 'Become a Member', href: '/join' },
+    { label: 'Volunteer', href: '/signup' },
     { label: 'Blog', href: '/#blog' },
   ],
 };

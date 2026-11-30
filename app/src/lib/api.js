@@ -12,14 +12,19 @@ const fail = (error) => ({ data: null, error });
 
 /* ------------------------------------------------------------ public reads */
 
-export async function getLeadership() {
+/**
+ * Published leadership or ambassadors. They share a table and a publication
+ * workflow and are separated by `kind`.
+ */
+export async function getLeadership({ kind = 'leadership' } = {}) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
   const { data, error } = await guard.client
     .from('leadership')
-    .select('id, full_name, role_title, country, bio, photo_path, initials')
+    .select('id, full_name, role_title, country, bio, photo_path, initials, kind, responsibilities')
     .eq('is_published', true)
+    .eq('kind', kind)
     .order('sort_order', { ascending: true });
 
   return { data, error: error?.message ?? null };
@@ -94,12 +99,20 @@ export async function getMemberDirectory({ search = '', country = '', page = 0, 
 
 /* ------------------------------------------------------------ submissions */
 
-/** Membership application. Always lands as `pending`; RLS enforces that too. */
+/**
+ * Membership application. Always lands as `pending`; RLS enforces that too.
+ *
+ * No .select() here either, for a subtler reason than contact_messages: anon
+ * does hold a column grant on members, but the SELECT policy only matches
+ * `status = 'approved' and consent_public`. A row that has just been inserted
+ * is pending, so RETURNING matches zero rows and .single() fails — the
+ * application is saved and the caller still sees an error.
+ */
 export async function submitMembership(form) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client
+  const { error } = await guard.client
     .from('members')
     .insert({
       full_name: form.fullName,
@@ -113,18 +126,17 @@ export async function submitMembership(form) {
       interests: form.interests ?? [],
       consent_public: Boolean(form.consentPublic),
       status: 'pending',
-    })
-    .select('id')
-    .single();
+    });
 
-  return { data, error: error?.message ?? null };
+  return { data: null, error: error?.message ?? null };
 }
 
+/** Same RETURNING caveat as submitMembership — see the note there. */
 export async function submitVolunteer(form) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client
+  const { error } = await guard.client
     .from('volunteers')
     .insert({
       full_name: form.fullName,
@@ -136,31 +148,32 @@ export async function submitVolunteer(form) {
       motivation: form.motivation || null,
       availability: form.availability || null,
       status: 'pending',
-    })
-    .select('id')
-    .single();
+    });
 
-  return { data, error: error?.message ?? null };
+  return { data: null, error: error?.message ?? null };
 }
 
+/**
+ * Contact message. Deliberately does NOT chain .select() — these tables are
+ * write-only for the public, so anon holds INSERT but no SELECT. Asking for
+ * the inserted row back adds a RETURNING clause, which needs SELECT, and the
+ * whole statement fails with "permission denied for table contact_messages"
+ * even though the insert itself is allowed.
+ */
 export async function submitContact(form) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client
-    .from('contact_messages')
-    .insert({
-      name: form.name,
-      email: form.email,
-      country: form.country || null,
-      subject: form.subject || null,
-      message: form.message,
-      handled: false,
-    })
-    .select('id')
-    .single();
+  const { error } = await guard.client.from('contact_messages').insert({
+    name: form.name,
+    email: form.email,
+    country: form.country || null,
+    subject: form.subject || null,
+    message: form.message,
+    handled: false,
+  });
 
-  return { data, error: error?.message ?? null };
+  return { data: null, error: error?.message ?? null };
 }
 
 /* ---------------------------------------------------------------- uploads */

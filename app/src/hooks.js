@@ -1,4 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+/**
+ * Run a `{ data, error }` loader and track the four states a section can be
+ * in. Sections render from the database, so each needs to distinguish "still
+ * loading" from "loaded and genuinely empty" — otherwise an empty table and a
+ * failed request look identical.
+ *
+ * `reload` re-runs it, for a retry button or after a write.
+ */
+export function useRemote(loader, deps = []) {
+  const [state, setState] = useState('loading');
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  // The loader is usually an inline arrow, so pin it to the caller's deps
+  // rather than its own identity or this re-runs on every render.
+  const run = useCallback(loader, deps); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const load = useCallback(async () => {
+    setState('loading');
+    const { data: rows, error: err } = await run();
+    if (err) {
+      setError(err);
+      setState('error');
+      return;
+    }
+    setData(rows);
+    setState(Array.isArray(rows) && rows.length === 0 ? 'empty' : 'ready');
+  }, [run]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setState('loading');
+      const { data: rows, error: err } = await run();
+      if (!active) return;
+      if (err) {
+        setError(err);
+        setState('error');
+        return;
+      }
+      setData(rows);
+      setState(Array.isArray(rows) && rows.length === 0 ? 'empty' : 'ready');
+    })();
+    return () => {
+      active = false;
+    };
+  }, [run]);
+
+  return { state, data, error, reload: load };
+}
 
 const reduceMotion = () =>
   typeof window !== 'undefined' &&
