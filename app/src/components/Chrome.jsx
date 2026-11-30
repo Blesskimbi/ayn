@@ -108,7 +108,7 @@ function Wordmark({ footer: isFooter = false }) {
  * public.profiles, never from user metadata.
  */
 function AuthButtons({ onNavigate }) {
-  const { user, profile, isAdmin, loading } = useAuth();
+  const { user, profile, isStaff, loading } = useAuth();
   const navigate = useNavigate();
 
   if (loading) return <div className="auth" aria-hidden="true" />;
@@ -117,7 +117,7 @@ function AuthButtons({ onNavigate }) {
     const label = profile?.full_name?.split(' ')[0] || 'My profile';
     return (
       <div className="auth">
-        {isAdmin && (
+        {isStaff && (
           <Link className="auth__login" to="/admin" onClick={onNavigate} title="Admin dashboard">
             <LayoutDashboard size={16} /> Admin
           </Link>

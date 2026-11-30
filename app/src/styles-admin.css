@@ -139,3 +139,176 @@
   .admin-new { margin-left: 0; }
   .admin-actions { justify-content: flex-start; }
 }
+
+/* ==========================================================================
+   Dashboard — overview, drawer, staff
+   ========================================================================== */
+
+.admin-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.admin-card {
+  padding: 20px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  margin-top: 18px;
+}
+.admin-cols .admin-card { margin-top: 0; }
+.admin-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--navy);
+}
+
+/* ---- country distribution ---- */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(80px, 28%) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.bars__label { color: var(--navy); font-weight: 500; }
+.bars__track { height: 9px; background: #eceef3; }
+.bars__fill { display: block; height: 100%; background: var(--crimson); }
+.bars__value { color: var(--grey); font-variant-numeric: tabular-nums; }
+
+/* ---- six-month sparkline ---- */
+.spark {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: end;
+  gap: 10px;
+  height: 130px;
+}
+.spark li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  justify-items: center;
+  height: 100%;
+  gap: 6px;
+}
+.spark__bar { width: 100%; min-height: 2px; background: var(--navy); }
+.spark__label { font-size: 12px; color: var(--grey); }
+
+/* ---- activity feed ---- */
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.feed li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.feed li:last-child { border-bottom: 0; }
+.feed__kind {
+  min-width: 86px;
+  padding: 3px 9px;
+  background: #eceef3;
+  color: var(--navy);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  text-align: center;
+}
+.feed__kind--member { background: #e7edff; }
+.feed__kind--volunteer { background: #e3f4ea; }
+.feed__kind--message { background: #fdf0d8; }
+.feed__kind--registration { background: #f3e7f7; }
+.feed time { margin-left: auto; font-size: 13px; }
+
+/* ---- search box ---- */
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  padding: 0 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--grey);
+}
+.admin-search input {
+  flex: 1;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14.5px;
+}
+.admin-search input:focus { outline: none; }
+
+/* ---- review drawer ---- */
+.drawer { display: grid; gap: 18px; }
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.drawer__grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.drawer__actions { display: grid; gap: 8px; margin-top: 16px; }
+.drawer__actions .btn { width: 100%; justify-content: flex-start; }
+
+.review-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+.review-photo--none {
+  display: grid;
+  place-items: center;
+  background: #f2f4f8;
+  color: var(--grey);
+  font-size: 14px;
+}
+
+/* ---- inline delete confirmation ---- */
+.confirm { display: inline-flex; gap: 6px; }
+.confirm button {
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.confirm__yes { background: #b3123f; color: #fff; }
+.confirm__no { background: none; border-color: var(--line); color: var(--grey); }
+
+/* ---- role key ---- */
+.role-key { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.role-key li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-size: 14px; }
+.role-key strong { color: var(--navy); }
+
+.admin-badge { margin-left: 8px; }
+
+@media (max-width: 900px) {
+  .admin-cols { grid-template-columns: 1fr; }
+  .drawer__grid { grid-template-columns: 1fr; }
+  .role-key li { grid-template-columns: 1fr; gap: 2px; }
+  .feed li { font-size: 13.5px; }
+  .feed time { margin-left: 0; width: 100%; }
+}

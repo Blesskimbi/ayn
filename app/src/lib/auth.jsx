@@ -62,19 +62,30 @@ export function AuthProvider({ children }) {
     };
   }, [session?.user?.id]);
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo(() => {
+    const role = profile?.role ?? null;
+
+    // These mirror the predicates in the database one for one. They decide
+    // what the UI offers; the database decides what actually happens, and
+    // every admin RPC re-checks its own predicate regardless of what is
+    // rendered here.
+    const is = (...roles) => roles.includes(role);
+
+    return {
       session,
       user: session?.user ?? null,
       profile,
-      role: profile?.role ?? null,
-      isAdmin: profile?.role === 'admin',
-      isMentor: profile?.role === 'mentor',
+      role,
+      isSuperAdmin: is('super_admin'),
+      isAdmin: is('admin', 'super_admin'),
+      canManageMembers: is('membership_manager', 'admin', 'super_admin'),
+      canManageContent: is('content_manager', 'admin', 'super_admin'),
+      isStaff: is('membership_manager', 'content_manager', 'admin', 'super_admin'),
+      isMentor: is('mentor'),
       loading,
       configured: isSupabaseConfigured,
-    }),
-    [session, profile, loading]
-  );
+    };
+  }, [session, profile, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
