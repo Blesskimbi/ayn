@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Play,
@@ -18,6 +19,10 @@ import {
   ChevronRight,
   Mail,
   MapPin,
+  Loader2,
+  CalendarDays,
+  Newspaper,
+  UsersRound,
 } from 'lucide-react';
 import {
   hero,
@@ -36,7 +41,15 @@ import {
   contact,
   site,
 } from '../data/content.js';
-import { useReveal, useCountUp, useInterval } from '../hooks.js';
+import { useReveal, useCountUp, useInterval, useRemote } from '../hooks.js';
+import {
+  getLeadership,
+  getTestimonials,
+  getEvents,
+  getPosts,
+  submitContact,
+  publicMediaUrl,
+} from '../lib/api.js';
 
 /** Icon names used in content.js → real lucide components. */
 const icons = {
@@ -305,7 +318,49 @@ function perViewFor() {
 }
 
 /* ------------------------------------------------------------------- Team */
+/**
+ * Shared loading / error / empty furniture for the database-backed sections.
+ *
+ * An empty table and a failed request are different things and must not look
+ * the same: a visitor seeing nothing should know whether there is nothing to
+ * show or whether the site is broken.
+ */
+function SectionState({ state, error, empty, onRetry }) {
+  if (state === 'loading') {
+    return (
+      <div className="vol-loading" role="status" aria-live="polite">
+        <Loader2 size={26} className="spin" />
+        <span className="sr-only">Loading…</span>
+      </div>
+    );
+  }
+  if (state === 'error') {
+    return (
+      <div className="placeholder">
+        <p>That didn’t load. {error}</p>
+        {onRetry && (
+          <button className="btn btn--outline-navy" type="button" onClick={onRetry}>
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  }
+  return <div className="placeholder">{empty}</div>;
+}
+
+/** Initials for someone with no photo, so a card never renders a broken image. */
+const initialsOf = (name = '') =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
 export function Team() {
+  const { state, data, error, reload } = useRemote(() => getLeadership({ kind: 'leadership' }), []);
+
   return (
     <section className="section" id="team">
       <div className="container">
@@ -314,38 +369,46 @@ export function Team() {
           <h2 className="h2">{team.title}</h2>
         </div>
 
-        <div className="team__grid team__grid--five">
-          {team.members.map((m) => (
-            <article className="member" key={m.role}>
-              {/* Illustrated demo portraits — depict no real person. Swap in
-                  real photographs when AYN supplies them. */}
-              {m.img ? (
-                <img className="member__img" src={m.img} alt="" loading="lazy" />
-              ) : (
-                <div className="member__avatar" aria-hidden="true">
-                  <span>{m.initials}</span>
-                </div>
-              )}
-              <div className="member__body">
-                <h3>{m.name}</h3>
-                <p className="member__role">{m.role}</p>
-                <p className="member__country">
-                  <MapPin size={13} /> {m.country}
-                </p>
-                <p className="member__bio">{m.bio}</p>
-                <a className="member__more" href="#team">
-                  Read more
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="team__foot">
-          <a className="btn btn--navy" href={team.cta.href}>
-            {team.cta.label} <ArrowRight size={18} />
-          </a>
-        </div>
+        {state !== 'ready' ? (
+          <SectionState
+            state={state}
+            error={error}
+            onRetry={reload}
+            empty={
+              <>
+                <UsersRound size={30} strokeWidth={1.5} />
+                <p>Team profiles will appear here once they are published.</p>
+              </>
+            }
+          />
+        ) : (
+          <div className="team__grid team__grid--five">
+            {data.map((m) => {
+              const photo = publicMediaUrl(m.photo_path);
+              return (
+                <article className="member" key={m.id}>
+                  {photo ? (
+                    <img className="member__img" src={photo} alt="" loading="lazy" />
+                  ) : (
+                    <div className="member__avatar" aria-hidden="true">
+                      <span>{m.initials || initialsOf(m.full_name)}</span>
+                    </div>
+                  )}
+                  <div className="member__body">
+                    <h3>{m.full_name}</h3>
+                    <p className="member__role">{m.role_title}</p>
+                    {m.country && (
+                      <p className="member__country">
+                        <MapPin size={13} /> {m.country}
+                      </p>
+                    )}
+                    {m.bio && <p className="member__bio">{m.bio}</p>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -408,9 +471,17 @@ export function GetInvolved() {
               ))}
             </ul>
 
-            <a className="btn btn--crimson" href={data.cta.href}>
-              {data.cta.label} <ArrowRight size={18} />
-            </a>
+            {/* An in-app route must go through the router, or the CTA costs
+                a full page reload — on a slow connection that is seconds. */}
+            {data.cta.href.startsWith('/') && !data.cta.href.startsWith('/#') ? (
+              <Link className="btn btn--crimson" to={data.cta.href}>
+                {data.cta.label} <ArrowRight size={18} />
+              </Link>
+            ) : (
+              <a className="btn btn--crimson" href={data.cta.href}>
+                {data.cta.label} <ArrowRight size={18} />
+              </a>
+            )}
             <p className="involve__note">{data.note}</p>
           </article>
         ))}
@@ -421,6 +492,12 @@ export function GetInvolved() {
 
 /* --------------------------------- Testimonials — reference ribbon cards */
 export function Testimonials() {
+  const { state, data, error, reload } = useRemote(() => getTestimonials(), []);
+
+  // A section with nothing published has nothing to say — drop it rather than
+  // leaving an empty heading on the homepage.
+  if (state === 'empty') return null;
+
   return (
     <section className="section">
       <div className="container">
@@ -429,52 +506,78 @@ export function Testimonials() {
           <h2 className="h2">{testimonials.title}</h2>
         </div>
 
-        <div className="quotes__grid">
-          {testimonials.items.map((t) => (
-            <figure className="quote" key={t.quote.slice(0, 40)} style={{ margin: 0 }}>
-              <span className="quote__ribbon">
-                <Quote size={34} fill="currentColor" strokeWidth={0} />
-              </span>
-              <div className="quote__stars">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-                ))}
-              </div>
-              {/* Spacing comes from .quote__text — no inline margin, or the
-                  first line slides up under the ribbon. */}
-              <blockquote className="quote__text">{t.quote}</blockquote>
-              <figcaption className="quote__author">{t.author}</figcaption>
-            </figure>
-          ))}
-        </div>
+        {state !== 'ready' ? (
+          <SectionState state={state} error={error} onRetry={reload} empty={null} />
+        ) : (
+          <div className="quotes__grid">
+            {data.map((t) => (
+              <figure className="quote" key={t.id} style={{ margin: 0 }}>
+                <span className="quote__ribbon">
+                  <Quote size={34} fill="currentColor" strokeWidth={0} />
+                </span>
+                {t.rating > 0 && (
+                  <div className="quote__stars">
+                    {Array.from({ length: t.rating }, (_, i) => (
+                      <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+                    ))}
+                  </div>
+                )}
+                {/* Spacing comes from .quote__text — no inline margin, or the
+                    first line slides up under the ribbon. */}
+                <blockquote className="quote__text">{t.quote}</blockquote>
+                <figcaption className="quote__author">
+                  {t.author_name}
+                  {t.author_role ? `, ${t.author_role}` : ''}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
+const prettyDate = (value) =>
+  value
+    ? new Date(value).toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '';
+
 /** Shared card used by both Events and Blog — the reference's post pattern. */
 function PostGrid({ items }) {
   return (
     <div className="posts__grid">
-      {items.map((p) => (
-        <article className="post" key={p.title}>
-          <img className="post__img" src={p.img} alt="" loading="lazy" />
-          <div className="post__meta">
-            <span className="post__rule" />
-            <span className="post__dot" />
-            <span className="post__date">{p.date}</span>
-          </div>
-          <h3>
-            <a href="#blog">{p.title}</a>
-          </h3>
-        </article>
-      ))}
+      {items.map((p) => {
+        const img = publicMediaUrl(p.image_path);
+        return (
+          <article className="post" key={p.id}>
+            {img ? (
+              <img className="post__img" src={img} alt="" loading="lazy" />
+            ) : (
+              <div className="post__img post__img--blank" aria-hidden="true" />
+            )}
+            <div className="post__meta">
+              <span className="post__rule" />
+              <span className="post__dot" />
+              <span className="post__date">{p.date}</span>
+            </div>
+            <h3>{p.title}</h3>
+            {p.summary && <p className="post__excerpt">{p.summary}</p>}
+          </article>
+        );
+      })}
     </div>
   );
 }
 
 /* ----------------------------------------------------------------- Events */
 export function Events() {
+  const { state, data, error, reload } = useRemote(() => getEvents({ limit: 6 }), []);
+
   return (
     <section className="section section--tint" id="events">
       <div className="container">
@@ -482,7 +585,30 @@ export function Events() {
           <p className="eyebrow">{events.eyebrow}</p>
           <h2 className="h2">{events.title}</h2>
         </div>
-        <PostGrid items={events.items} />
+
+        {state !== 'ready' ? (
+          <SectionState
+            state={state}
+            error={error}
+            onRetry={reload}
+            empty={
+              <>
+                <CalendarDays size={30} strokeWidth={1.5} />
+                <p>No events are scheduled right now — check back soon.</p>
+              </>
+            }
+          />
+        ) : (
+          <PostGrid
+            items={data.map((e) => ({
+              id: e.id,
+              title: e.title,
+              image_path: e.image_path,
+              summary: e.summary,
+              date: [prettyDate(e.starts_at), e.location].filter(Boolean).join(' · '),
+            }))}
+          />
+        )}
       </div>
     </section>
   );
@@ -490,6 +616,8 @@ export function Events() {
 
 /* ------------------------------------------------------------------- Blog */
 export function Blog() {
+  const { state, data, error, reload } = useRemote(() => getPosts({ limit: 3 }), []);
+
   return (
     <section className="section" id="blog">
       <div className="container">
@@ -497,21 +625,61 @@ export function Blog() {
           <p className="eyebrow">{blog.eyebrow}</p>
           <h2 className="h2">{blog.title}</h2>
         </div>
-        <PostGrid items={blog.posts} />
+
+        {state !== 'ready' ? (
+          <SectionState
+            state={state}
+            error={error}
+            onRetry={reload}
+            empty={
+              <>
+                <Newspaper size={30} strokeWidth={1.5} />
+                <p>No articles have been published yet.</p>
+              </>
+            }
+          />
+        ) : (
+          <PostGrid
+            items={data.map((p) => ({
+              id: p.id,
+              title: p.title,
+              image_path: p.image_path,
+              summary: p.excerpt,
+              date: [prettyDate(p.published_at), p.category].filter(Boolean).join(' · '),
+            }))}
+          />
+        )}
       </div>
     </section>
   );
 }
 
 /* ---------------------------------------------------------------- Contact */
-export function Contact() {
-  const [note, setNote] = useState('');
+const EMPTY_CONTACT = { name: '', email: '', country: '', subject: '', message: '' };
 
-  const onSubmit = (e) => {
+export function Contact() {
+  const [form, setForm] = useState(EMPTY_CONTACT);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const onSubmit = async (e) => {
     e.preventDefault();
-    // No endpoint yet — Supabase wiring lands in Phase 3. Say so rather than
-    // pretend the message was delivered.
-    setNote('This form is not connected yet — message delivery is wired up in the next phase.');
+    setError('');
+    setNote('');
+    setBusy(true);
+
+    const { error: err } = await submitContact(form);
+    setBusy(false);
+
+    if (err) {
+      setError(`We couldn’t send that: ${err}`);
+      return;
+    }
+    setForm(EMPTY_CONTACT);
+    setNote('Thank you — your message is with the team. We reply by email.');
   };
 
   return (
@@ -523,12 +691,21 @@ export function Contact() {
             <h2 className="h2">{contact.title}</h2>
 
             <div className="contact__row">
-              <input type="text" name="name" placeholder="Name" aria-label="Name" required />
-              <input type="email" name="email" placeholder="Email" aria-label="Email" required />
+              <input
+                type="text" name="name" placeholder="Name" aria-label="Name" required
+                value={form.name} onChange={set('name')}
+              />
+              <input
+                type="email" name="email" placeholder="Email" aria-label="Email" required
+                value={form.email} onChange={set('email')}
+              />
             </div>
             <div className="contact__row">
-              <input type="text" name="country" placeholder="Country" aria-label="Country" />
-              <select name="subject" aria-label="Subject" defaultValue="">
+              <input
+                type="text" name="country" placeholder="Country" aria-label="Country"
+                value={form.country} onChange={set('country')}
+              />
+              <select name="subject" aria-label="Subject" value={form.subject} onChange={set('subject')}>
                 <option value="" disabled>
                   Subject
                 </option>
@@ -539,11 +716,20 @@ export function Contact() {
                 ))}
               </select>
             </div>
-            <textarea name="message" placeholder="Message" aria-label="Message" required />
+            <textarea
+              name="message" placeholder="Message" aria-label="Message" required
+              value={form.message} onChange={set('message')}
+            />
 
-            <button className="btn btn--crimson" type="submit">
-              Send Message
+            <button className="btn btn--crimson" type="submit" disabled={busy}>
+              {busy && <Loader2 size={18} className="spin" />}
+              {busy ? 'Sending…' : 'Send Message'}
             </button>
+            {error && (
+              <p className="auth-card__error" role="alert">
+                {error}
+              </p>
+            )}
             {note && (
               <p className="contact__note" role="status">
                 {note}

@@ -12,6 +12,7 @@ import {
   UpdatePassword,
 } from './pages/Auth.jsx';
 import MyProfile from './pages/MyProfile.jsx';
+import Join from './pages/Join.jsx';
 import Admin from './pages/Admin.jsx';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/volunteers" element={<VolunteersDirectory />} />
             <Route path="/volunteers/:id" element={<VolunteerProfile />} />
+            <Route path="/join" element={<Join />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
             {/* Where every link Supabase emails lands. Must also be listed
