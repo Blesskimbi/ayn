@@ -48,14 +48,29 @@ export function AuthProvider({ children }) {
     }
 
     let active = true;
-    supabase
-      .from('profiles')
-      .select('id, email, full_name, role')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (active) setProfile(data ?? null);
-      });
+
+    (async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, role')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!active) return;
+      if (data) {
+        setProfile(data);
+        return;
+      }
+
+      // Signed in with no profile row. public.profiles is the only source of
+      // truth for authorisation, so without one the account has no role at
+      // all and the site half-works with nothing to explain why. This has
+      // happened once in production — the on_auth_user_created trigger did
+      // not fire for one signup. Repair it rather than render a broken
+      // session; the RPC keys on auth.uid() and cannot set a role.
+      const { data: healed } = await supabase.rpc('ensure_my_profile');
+      if (active) setProfile(healed ?? null);
+    })();
 
     return () => {
       active = false;
