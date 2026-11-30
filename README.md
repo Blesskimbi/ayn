@@ -50,13 +50,38 @@ The repo root is **not** the app root, so everything Vercel needs is declared in
    UI reports that Supabase is not configured instead of crashing
    (`app/src/lib/supabase.js`).
 
-### Supabase settings to update after the first deploy
+### Supabase settings you must update by hand
 
-Add the Vercel URL in the Supabase dashboard, or sign-in redirects will fail:
+**This is the fix for confirmation emails pointing at `localhost:3000`.**
 
-- **Authentication → URL Configuration → Site URL**: the production URL
-- **Redirect URLs**: the production URL plus `https://*-<your-team>.vercel.app/**`
-  to cover preview deployments
+The app now asks Supabase to return users to `<current origin>/auth/callback`
+(`authRedirectTo()` in `app/src/lib/api.js`). Supabase only honours that if the
+URL is on the allow-list — otherwise it silently falls back to **Site URL**,
+which is what produced `ERR_CONNECTION_REFUSED` on `localhost:3000`.
+
+In **Authentication → URL Configuration**:
+
+| Field | Set to |
+|---|---|
+| **Site URL** | `https://<your-project>.vercel.app` — the production URL, nothing else |
+| **Redirect URLs** | `https://<your-project>.vercel.app/auth/callback`<br>`https://<your-project>-*.vercel.app/auth/callback` (preview deploys)<br>`http://localhost:5173/auth/callback` (local dev) |
+
+Notes:
+
+- The redirect carries a `?next=` parameter, so entries need to tolerate a
+  query string. Supabase matches these as globs — if a link still lands on the
+  wrong place, widen the entry to `.../auth/callback**`.
+- Changing Site URL affects **new** emails only. A confirmation link already
+  sitting in someone's inbox still points at the old host; they need a fresh
+  one. The sign-up screen has a "Send again" button, and `/forgot-password`
+  issues a recovery link.
+- Supabase's default confirmation-email template links to `{{ .ConfirmationURL }}`,
+  which already honours the redirect. Only edit the template under
+  **Authentication → Email Templates** if you have customised it.
+
+Unrelated to the redirect, also check **Authentication → Providers → Email**:
+if *Confirm email* is on (the default), sign-up returns no session until the
+link is opened — which is what the sign-up screen now says.
 
 ### Why the SPA rewrite matters
 
