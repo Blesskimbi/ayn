@@ -64,7 +64,7 @@ export function SignIn() {
   return (
     <AuthShell
       title="Welcome back"
-      lead="Sign in to manage your volunteer profile."
+      lead="Sign in to manage your ambassador profile."
       footer={
         <>
           New here? <Link to="/signup">Create an account</Link>
@@ -160,7 +160,7 @@ export function SignUp() {
   return (
     <AuthShell
       title="Join the community"
-      lead="Create an account to build your volunteer profile. An administrator reviews new profiles before they appear in the directory."
+      lead="Create an account to build your ambassador profile. An administrator reviews new profiles before they appear in the directory."
       footer={
         <>
           Already have an account? <Link to="/signin">Sign in</Link>

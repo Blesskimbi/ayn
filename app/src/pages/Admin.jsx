@@ -144,7 +144,7 @@ const prettyDate = (v) => (v ? new Date(v).toLocaleDateString() : '—');
 
 function CountryBars({ countries }) {
   if (!countries?.length) {
-    return <p className="admin-dim">No approved members or volunteers yet.</p>;
+    return <p className="admin-dim">No approved members or ambassadors yet.</p>;
   }
   const max = Math.max(...countries.map((c) => c.total));
 
@@ -156,7 +156,7 @@ function CountryBars({ countries }) {
           <span className="bars__track">
             <span className="bars__fill" style={{ width: `${(c.total / max) * 100}%` }} />
           </span>
-          <span className="bars__value" title={`${c.members} members · ${c.volunteers} volunteers`}>
+          <span className="bars__value" title={`${c.members} members · ${c.volunteers} ambassadors`}>
             {c.total}
           </span>
         </li>
@@ -191,7 +191,7 @@ function Overview() {
     { label: 'Registered members', value: stats.members.total },
     { label: 'Approved members', value: stats.members.approved },
     { label: 'Pending applications', value: stats.members.pending, tone: stats.members.pending ? 'warn' : null },
-    { label: 'Pending volunteers', value: stats.volunteers.pending, tone: stats.volunteers.pending ? 'warn' : null },
+    { label: 'Pending ambassadors', value: stats.volunteers.pending, tone: stats.volunteers.pending ? 'warn' : null },
     { label: 'Ambassadors', value: stats.ambassadors.total },
     { label: 'Upcoming events', value: stats.events.upcoming },
     { label: 'Event registrations', value: stats.events.registrations },
@@ -228,7 +228,7 @@ function Overview() {
           <h3>Applications per month</h3>
           <ul className="spark">
             {months.map((m) => (
-              <li key={m.month} title={`${m.members} members · ${m.volunteers} volunteers`}>
+              <li key={m.month} title={`${m.members} members · ${m.volunteers} ambassadors`}>
                 <span
                   className="spark__bar"
                   style={{ height: `${((m.members + m.volunteers) / peak) * 100}%` }}
@@ -237,7 +237,7 @@ function Overview() {
               </li>
             ))}
           </ul>
-          <p className="admin-dim">Members and volunteers combined, last six months.</p>
+          <p className="admin-dim">Members and ambassadors combined, last six months.</p>
         </section>
       </div>
 
@@ -470,8 +470,8 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
                 </>
               )}
               <p className="admin-dim">
-                Volunteers maintain their own profile, so these fields are edited by the
-                volunteer rather than here.
+                Ambassadors maintain their own profile, so these fields are edited by the
+                ambassador rather than here.
               </p>
             </>
           ) : (
@@ -586,7 +586,7 @@ function Applications({ kind }) {
           <Search size={16} />
           <input
             type="search"
-            placeholder={`Search ${kind} by name, email, country…`}
+            placeholder={`Search ${kind === 'volunteers' ? 'ambassadors' : kind} by name, email, country…`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -613,7 +613,7 @@ function Applications({ kind }) {
       {state === 'ready' && shown.length === 0 && (
         <Empty icon={Users}>
           {rows.length === 0
-            ? `No ${status === 'all' ? '' : status} ${kind}.`
+            ? `No ${status === 'all' ? '' : status} ${kind === 'volunteers' ? 'ambassadors' : kind}.`
             : 'No records match those filters.'}
         </Empty>
       )}
@@ -1112,7 +1112,7 @@ export default function Admin() {
     const t = [{ id: 'overview', label: 'Overview', Icon: LayoutDashboard }];
     if (canManageMembers) {
       t.push({ id: 'members', label: 'Members', Icon: Users });
-      t.push({ id: 'volunteers', label: 'Volunteers', Icon: HandHeart });
+      t.push({ id: 'volunteers', label: 'Ambassadors', Icon: HandHeart });
       t.push({ id: 'messages', label: 'Messages', Icon: Mail });
     }
     if (canManageContent) {

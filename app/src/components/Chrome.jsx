@@ -90,21 +90,16 @@ export function TopBar() {
 
 /* ------------------------------------------------------------- Brand mark */
 function Wordmark({ footer: isFooter = false }) {
-  const inner = (
-    <>
-      <span className="brand__mark">AYN</span>
-      <span className="brand__text">
-        <strong>African Youth Nexus</strong>
-        <em>{site.tagline}</em>
-      </span>
-    </>
-  );
-
-  if (isFooter) return <div className="brand brand--footer">{inner}</div>;
-
+  if (isFooter) {
+    return (
+      <div className="brand brand--footer">
+        <img className="brand__logo" src="/img/ayn-logo.jpeg" alt="African Youth Nexus" />
+      </div>
+    );
+  }
   return (
-    <Link className="brand" to="/" aria-label={`${site.name} — home`}>
-      {inner}
+    <Link className="brand" to="/" aria-label="African Youth Nexus — home">
+      <img className="brand__logo" src="/img/ayn-logo.jpeg" alt="African Youth Nexus" />
     </Link>
   );
 }
@@ -349,7 +344,12 @@ export function Footer() {
 
         <div className="footer__bottom">
           <p>© {new Date().getFullYear()} African Youth Nexus. All rights reserved.</p>
-          <p className="footer__note">Working towards registration as an association.</p>
+          <p className="footer__credit">
+            Designed by{' '}
+            <a href="https://blesskimbi.com" target="_blank" rel="noreferrer noopener">
+              blesskimbi
+            </a>
+          </p>
         </div>
       </div>
     </footer>

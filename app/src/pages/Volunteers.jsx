@@ -89,7 +89,7 @@ export function VolunteersDirectory() {
       <section className="page-head">
         <div className="container">
           <p className="eyebrow">Our Community</p>
-          <h1 className="h2">Volunteers &amp; Mentors</h1>
+          <h1 className="h2">Ambassadors &amp; Mentors</h1>
           <p>
             The people who facilitate cohorts, mentor members and keep AYN running — across the
             continent. Profiles appear here once their owner opts in and an administrator approves them.
@@ -155,8 +155,8 @@ export function VolunteersDirectory() {
               <Inbox size={30} strokeWidth={1.5} />
               <p>
                 {active
-                  ? 'No volunteers match those filters yet.'
-                  : 'No volunteer profiles have been published yet.'}
+                  ? 'No ambassadors match those filters yet.'
+                  : 'No ambassador profiles have been published yet.'}
               </p>
             </div>
           )}
@@ -272,7 +272,7 @@ export function VolunteerProfile() {
             <Users size={30} strokeWidth={1.5} />
             <p>That profile isn’t published, or doesn’t exist.</p>
             <Link className="btn btn--navy" to="/volunteers">
-              <ArrowLeft size={18} /> Back to volunteers
+              <ArrowLeft size={18} /> Back to ambassadors
             </Link>
           </div>
         </div>
@@ -285,7 +285,7 @@ export function VolunteerProfile() {
       <section className="section">
         <div className="container">
           <Link className="vol-back" to="/volunteers">
-            <ArrowLeft size={16} /> All volunteers
+            <ArrowLeft size={16} /> All ambassadors
           </Link>
 
           <div className="vol-profile">

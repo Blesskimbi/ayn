@@ -25,7 +25,7 @@ export const site = {
   // demo: true — replace with AYN's real WhatsApp invite. Until the
   // REPLACE_ME marker is gone the button renders disabled rather than
   // sending people to a dead link.
-  whatsappUrl: 'https://chat.whatsapp.com/REPLACE_ME',
+  whatsappUrl: 'https://chat.whatsapp.com/JNYpLYzfNDjBXjylvTg8V6?s=cl&p=i&iam=2',
 
   // Social accounts. A blank `url` means AYN has not opened that account yet,
   // and the icon is simply not rendered — three dead links pointing at "#"
@@ -45,17 +45,18 @@ export const nav = [
     children: [
       { label: 'Mission & Vision', href: '/#mission' },
       { label: 'Our Team', href: '/#team' },
+      { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
   { label: 'Programmes', href: '/#programmes' },
-  { label: 'Volunteers', href: '/volunteers' },
+  { label: 'Board of Directors', href: '/#ambassadors' },
   {
     label: 'Get Involved',
     href: '/#join',
     children: [
       { label: 'Become a Member', href: '/join' },
-      { label: 'Volunteer with AYN', href: '/#volunteer' },
-      { label: 'Volunteers & Mentors', href: '/volunteers' },
+      { label: 'Apply as an Ambassador', href: '/#volunteer' },
+      { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
   { label: 'Blog', href: '/#blog' },
@@ -72,12 +73,12 @@ export const hero = {
   primaryCta: { label: 'Join the Community', href: '#join' },
   secondaryCta: { label: 'Watch Our Story', href: '#cohort' },
   slides: [
-    '/img/WhatsApp-Image-2024-12-01-at-16.57.43.jpeg',
-    '/img/DSC_9070-scaled.jpg',
-    '/img/istockphoto-1081980266-612x612-1.jpg',
-    '/img/DSC_9274-scaled.jpg',
-    '/img/WhatsApp-Image-2024-11-30-at-15.10.13.jpeg',
-    '/img/istockphoto-1154913526-612x612-1.jpg',
+    '/img/team/students-laptops.jpg',
+    '/img/team/reading-circle.jpg',
+    '/img/team/youth-gathering.jpg',
+    '/img/team/lecture-hall.jpg',
+    '/img/team/community-gathering.jpg',
+    '/img/team/evening-group.jpg',
   ],
 };
 
@@ -117,8 +118,8 @@ export const about = {
     title: 'Our First Reading Cohort',
     body: '30 participants · 6 African countries · 3 months',
   },
-  photoTall: '/img/istockphoto-1972368521-612x612-1-e1733109238700.jpg',
-  photoWide: '/img/DSC_9274-scaled.jpg',
+  photoTall: '/img/team/reading-circle.jpg',
+  photoWide: '/img/team/books-cohort.jpg',
   cta: { label: 'Read More', href: '#mission' },
 };
 
@@ -142,8 +143,7 @@ export const mission = {
         'skills they need to shape their own future and lift those around them.',
     },
   ],
-  registrationNote:
-    'AYN is currently in its development phase and is working towards formal registration as an association.',
+  registrationNote: '',
 };
 
 /**
@@ -193,7 +193,7 @@ export const programmes = {
     'the continent rather than on their own.',
   items: [
     {
-      img: '/img/WhatsApp-Image-2024-11-30-at-15.10.07-768x576.jpeg',
+      img: '/img/team/books-cohort.jpg',
       tag: 'SDG 4',
       title: 'Reading Cohorts',
       body:
@@ -201,7 +201,7 @@ export const programmes = {
         'read and build a habit that outlasts the cohort.',
     },
     {
-      img: '/img/DSC_9307-768x986.jpg',
+      img: '/img/team/computer-lab.jpg',
       tag: 'SDG 8',
       title: 'Employability Skills',
       body:
@@ -209,7 +209,7 @@ export const programmes = {
         'get members ready for the job market.',
     },
     {
-      img: '/img/WhatsApp-Image-2026-02-09-at-19.10.18-1-768x576.jpeg',
+      img: '/img/team/lecture-hall.jpg',
       tag: 'SDG 4',
       title: 'Study & Exam Preparation',
       body:
@@ -217,7 +217,7 @@ export const programmes = {
         'still in formal education.',
     },
     {
-      img: '/img/WhatsApp-Image-2026-02-09-at-19.28.14-1-768x576.jpeg',
+      img: '/img/team/ai-classroom.jpg',
       tag: 'SDG 8',
       title: 'Digital & Career Skills',
       body:
@@ -283,14 +283,114 @@ export const team = {
   cta: { label: 'Meet the full team', href: '#team' },
 };
 
+export const ambassadors = {
+  eyebrow: 'Board of Directors',
+  title: 'Meet Our Board of Directors',
+  body:
+    'Our Board of Directors leads AYN with vision, dedication and a deep commitment to ' +
+    'connecting and empowering African youth across the continent.',
+  members: [
+    {
+      initials: 'SG',
+      img: '/img/ambassadors/ambassador-1.jpeg',
+      name: 'Shey Courage Gooh',
+      role: 'President & Founder',
+      country: 'Cameroon',
+      flag: '🇨🇲',
+      bio: 'Leads AYN\'s overall direction, vision and growth across the continent.',
+    },
+    {
+      initials: 'NK',
+      img: '/img/ambassadors/ambassador-2.jpeg',
+      name: 'Ngina Kasiva Faith',
+      role: 'Vice Secretary General',
+      country: 'Kenya',
+      flag: '🇰🇪',
+      bio: 'Supports governance, coordination and administrative operations of AYN.',
+    },
+    {
+      initials: 'AB',
+      img: '/img/ambassadors/ambassador-3.jpeg',
+      name: 'Adamu Bertilla',
+      role: 'Human Resource Manager',
+      country: 'Cameroon',
+      flag: '🇨🇲',
+      bio: 'Manages AYN\'s people, volunteer welfare and team development.',
+    },
+    {
+      initials: 'ST',
+      img: '/img/ambassadors/ambassador-4.jpeg',
+      name: 'Showunmi Tomilola Blessing',
+      role: 'Director of Communications',
+      country: 'Nigeria',
+      flag: '🇳🇬',
+      bio: 'Leads AYN\'s messaging, channels and storytelling across all platforms.',
+    },
+    {
+      initials: 'YA',
+      img: '/img/ambassadors/ambassador-5.jpeg',
+      name: 'Yusuf Abdulfatai',
+      role: 'Director of Programmes',
+      country: 'Nigeria',
+      flag: '🇳🇬',
+      bio: 'Oversees the design and delivery of AYN\'s cohorts and skills programmes.',
+    },
+    {
+      initials: 'EO',
+      img: '/img/ambassadors/ambassador-6.jpeg',
+      name: 'Evans Otima',
+      role: 'Vice President',
+      country: 'Kenya',
+      flag: '🇰🇪',
+      bio: 'Partners with the President to drive AYN\'s strategy and member engagement.',
+    },
+    {
+      initials: 'PN',
+      img: '/img/ambassadors/ambassador-7.jpeg',
+      name: 'Prudence Nemalili',
+      role: 'Secretary General',
+      country: 'Zimbabwe',
+      flag: '🇿🇼',
+      bio: 'Maintains AYN\'s records, governance and official correspondence.',
+    },
+    {
+      initials: 'PM',
+      img: '/img/ambassadors/ambassador-8.jpeg',
+      name: 'Pauline Mbouen',
+      role: 'Ambassador — Cameroon',
+      country: 'Cameroon',
+      flag: '🇨🇲',
+      bio: 'Represents AYN in Cameroon, championing youth literacy and community growth.',
+    },
+    {
+      initials: 'NM',
+      img: '/img/ambassadors/ambassador-9.jpeg',
+      name: 'Njeri Mercy',
+      role: 'Ambassador — Kenya',
+      country: 'Kenya',
+      flag: '🇰🇪',
+      bio: 'Connecting young Kenyans through reading culture and community engagement.',
+    },
+    {
+      initials: 'CN',
+      img: '/img/ambassadors/ambassador-10.jpeg',
+      name: 'Conqueror Nkemakolam Ogbonnaya',
+      role: 'Ambassador — Nigeria',
+      country: 'Nigeria',
+      flag: '🇳🇬',
+      bio: 'Championing youth empowerment and literacy across Nigeria.',
+    },
+  ],
+};
+
 export const cohort = {
   title: 'Our First Reading Cohort',
   body:
     'Over three months, 30 participants from six African countries read together, met for ' +
     'discussion and completed the challenge as a group. Video feedback recorded by participants ' +
     'will be published here.',
-  poster: '/img/WhatsApp-Image-2024-12-01-at-16.57.43.jpeg',
-  background: '/img/DSC_9070-1024x684.jpg',
+  poster: '/img/team/reading-circle.jpg',
+  background: '/img/team/youth-gathering.jpg',
   stats: [
     { value: 30, label: 'Participants' },
     { value: 6, label: 'Countries' },
@@ -340,9 +440,9 @@ export const membership = {
 
 export const volunteer = {
   eyebrow: 'Get Involved',
-  title: 'Volunteer with AYN',
+  title: 'Become an Ambassador',
   body:
-    'AYN is built by volunteers. If you can facilitate sessions, mentor members, design, write or ' +
+    'AYN is built by ambassadors. If you can facilitate sessions, mentor members, design, write or ' +
     'help run the community, we would like to hear from you.',
   points: [
     'Facilitate reading or skills sessions',
@@ -350,8 +450,8 @@ export const volunteer = {
     'Contribute design, writing or communications',
     'Help coordinate cohorts and events',
   ],
-  cta: { label: 'Apply as a Volunteer', href: '/signup' },
-  note: 'Create an account, then build your volunteer profile. An administrator reviews it before it appears in the directory.',
+  cta: { label: 'Apply as an Ambassador', href: '/signup' },
+  note: 'Create an account, then build your ambassador profile. An administrator reviews it before it appears in the directory.',
 };
 
 /** DEMO — uses the reference's blog-card pattern. */
@@ -361,17 +461,17 @@ export const events = {
   demo: true,
   items: [
     {
-      img: '/img/istockphoto-1973375007-612x612-1.jpg',
+      img: '/img/team/books-cohort.jpg',
       date: 'Applications open',
       title: 'Second Reading Cohort — Call for Participants',
     },
     {
-      img: '/img/istockphoto-1154913526-612x612-1.jpg',
+      img: '/img/team/evening-group.jpg',
       date: 'Monthly',
       title: 'Employability Clinic: CVs, Cover Letters and Interviews',
     },
     {
-      img: '/img/istockphoto-1081980266-612x612-1.jpg',
+      img: '/img/team/youth-gathering.jpg',
       date: 'Quarterly',
       title: 'AYN Debate Night: Youth Employment Across Africa',
     },
@@ -385,17 +485,17 @@ export const blog = {
   demo: true,
   posts: [
     {
-      img: '/img/ca-2.png',
+      img: '/img/team/students-laptops.jpg',
       date: 'Reading',
       title: 'What Thirty Young Africans Learned Reading Together for Three Months',
     },
     {
-      img: '/img/WhatsApp-Image-2024-11-30-at-15.10.07-768x576.jpeg',
+      img: '/img/team/community-gathering.jpg',
       date: 'Employability',
       title: 'Writing a CV That Gets Read: Lessons From Our Skills Sessions',
     },
     {
-      img: '/img/DSC_9307-768x986.jpg',
+      img: '/img/team/art-session.jpg',
       date: 'Community',
       title: 'Why Reading Culture Matters for Youth Employability',
     },
@@ -416,7 +516,7 @@ export const contact = {
 export const footer = {
   blurb:
     'African Youth Nexus is a youth-focused African community built around reading, learning, ' +
-    'conversation and skills development. We are working towards formal registration as an association.',
+    'conversation and skills development.',
   explore: [
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/#about' },
@@ -426,9 +526,9 @@ export const footer = {
   ],
   involve: [
     { label: 'Programmes', href: '/#programmes' },
-    { label: 'Volunteers & Mentors', href: '/volunteers' },
+    { label: 'Board of Directors', href: '/#ambassadors' },
     { label: 'Become a Member', href: '/join' },
-    { label: 'Volunteer', href: '/signup' },
+    { label: 'Become an Ambassador', href: '/signup' },
     { label: 'Blog', href: '/#blog' },
   ],
 };

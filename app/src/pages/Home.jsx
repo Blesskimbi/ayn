@@ -5,7 +5,7 @@ import {
   Mission,
   FocusAreas,
   Programmes,
-  Team,
+  Ambassadors,
   Cohort,
   Testimonials,
   Events,
@@ -25,7 +25,7 @@ export default function Home() {
       <Mission />
       <FocusAreas />
       <Programmes />
-      <Team />
+      <Ambassadors />
       <Cohort />
       <Testimonials />
       <Events />

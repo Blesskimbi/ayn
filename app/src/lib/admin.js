@@ -55,7 +55,7 @@ export const ROLES = [
   { id: 'content_manager', label: 'Content manager', blurb: 'Events, posts, testimonials, people' },
   { id: 'membership_manager', label: 'Membership manager', blurb: 'Applications and messages' },
   { id: 'mentor', label: 'Mentor', blurb: 'Volunteer with mentor standing' },
-  { id: 'volunteer', label: 'Volunteer', blurb: 'Default for a new account' },
+  { id: 'volunteer', label: 'Ambassador', blurb: 'Default for a new account' },
   { id: 'member', label: 'Member', blurb: 'No staff access' },
 ];
 

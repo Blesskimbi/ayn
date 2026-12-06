@@ -135,7 +135,7 @@ export default function MyProfile() {
       kind: 'ok',
       text: row
         ? 'Profile saved.'
-        : 'Profile submitted. An administrator will review it before it appears in the directory.',
+        : 'Profile submitted. An administrator will review it before it appears in the ambassador directory.',
     });
   };
 
@@ -144,7 +144,7 @@ export default function MyProfile() {
       <section className="page-head">
         <div className="container">
           <p className="eyebrow">Your account</p>
-          <h1 className="h2">Volunteer profile</h1>
+          <h1 className="h2">Ambassador profile</h1>
           <p>
             This is what appears on your public profile — but only once you opt in below and an
             administrator approves it.
@@ -238,7 +238,7 @@ export default function MyProfile() {
             </div>
 
             <label>
-              Why you volunteer
+              Why you serve as an ambassador
               <textarea rows={3} value={form.motivation} onChange={(e) => set({ motivation: e.target.value })} />
               <small>Only administrators see this — it is not published.</small>
             </label>
@@ -250,7 +250,7 @@ export default function MyProfile() {
                 onChange={(e) => set({ consentPublic: e.target.checked })}
               />
               <span>
-                Show my profile in the public Volunteers directory. Your email, motivation and
+                Show my profile in the public Ambassadors directory. Your email, motivation and
                 availability are never published.
               </span>
             </label>
@@ -279,7 +279,7 @@ export default function MyProfile() {
 
           <p className="profile-note">
             Approval status and mentor standing are set by administrators — the database rejects any
-            attempt to change them here. <Link to="/volunteers">See the directory</Link>
+            attempt to change them here. <Link to="/volunteers">See the ambassador directory</Link>
           </p>
         </div>
       </section>

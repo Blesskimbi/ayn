@@ -32,6 +32,7 @@ import {
   focusAreas,
   programmes,
   team,
+  ambassadors,
   cohort,
   testimonials,
   membership,
@@ -191,8 +192,6 @@ export function Mission() {
             );
           })}
         </div>
-
-        <p className="mission__note">{mission.registrationNote}</p>
       </div>
     </section>
   );
@@ -414,21 +413,117 @@ export function Team() {
   );
 }
 
+export function Ambassadors() {
+  const { state, data, error, reload } = useRemote(() => getLeadership({ kind: 'ambassador' }), []);
+  const members = (state === 'ready' && data.length > 0) ? data : null;
+  const list = members ?? ambassadors.members;
+  const [showAll, setShowAll] = useState(false);
+
+  const INITIAL_COUNT = 8;
+  const hasMore = list.length > INITIAL_COUNT;
+  const visibleList = showAll ? list : list.slice(0, INITIAL_COUNT);
+
+  const renderCard = (m, i) => {
+    const photo = members ? publicMediaUrl(m.photo_path) : m.img;
+    const name = members ? m.full_name : m.name;
+    const role = members ? m.role_title : m.role;
+    const country = m.country;
+    const flag = m.flag ?? null;
+    const bio = m.bio;
+    const initials = members
+      ? (m.initials || name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]?.toUpperCase() ?? '').join(''))
+      : m.initials;
+
+    return (
+      <article className="amb-card" key={members ? m.id : i}>
+        <div className="amb-card__img-wrap">
+          {photo ? (
+            <img className="amb-card__img" src={photo} alt={name} loading="lazy" />
+          ) : (
+            <div className="amb-card__fallback" aria-hidden="true">
+              <span>{initials}</span>
+            </div>
+          )}
+        </div>
+        <div className="amb-card__body">
+          <span className="amb-card__role">{role}</span>
+          <h3 className="amb-card__name">{name}</h3>
+          {(flag || country) && (
+            <p className="amb-card__country">
+              {flag && <span className="amb-card__flag">{flag}</span>}
+              {country}
+            </p>
+          )}
+          {bio && <p className="amb-card__bio">{bio}</p>}
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <section className="section section--tint" id="ambassadors">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{ambassadors.eyebrow}</p>
+          <h2 className="h2">{ambassadors.title}</h2>
+          <p style={{ marginBottom: 0 }}>{ambassadors.body}</p>
+        </div>
+
+        {state === 'loading' && (
+          <div className="vol-loading" role="status" aria-live="polite">
+            <Loader2 size={26} className="spin" />
+            <span className="sr-only">Loading…</span>
+          </div>
+        )}
+
+        {state === 'error' && (
+          <SectionState state={state} error={error} onRetry={reload} empty={null} />
+        )}
+
+        {state !== 'loading' && (
+          <>
+            {/* Desktop grid — with see more */}
+            <div className="ambassadors__grid ambassadors__grid--desktop" style={{ marginTop: '2.5rem' }}>
+              {visibleList.map((m, i) => renderCard(m, i))}
+            </div>
+
+            {/* Desktop see more / see less */}
+            {hasMore && (
+              <div className="amb-see-more ambassadors__grid--desktop">
+                <button
+                  className="btn btn--outline-navy"
+                  onClick={() => setShowAll(v => !v)}
+                >
+                  {showAll
+                    ? 'See less'
+                    : `See ${list.length - INITIAL_COUNT} more member${list.length - INITIAL_COUNT > 1 ? 's' : ''}`}
+                </button>
+              </div>
+            )}
+
+            {/* Mobile horizontal scroll carousel — always shows all */}
+            <div className="amb-scroll" aria-label="Board of Directors">
+              {list.map((m, i) => renderCard(m, i))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /* ----------------------------------------------------------------- Cohort */
 export function Cohort() {
   return (
     <section className="help" id="cohort" style={{ backgroundImage: `url('${cohort.background}')` }}>
-      <div className="container help__grid">
-        <div className="help__media">
-          <img src={cohort.poster} alt="" loading="lazy" />
-          <button className="help__play" aria-label="Play our story">
-            <Play size={26} fill="currentColor" />
-          </button>
-        </div>
-
-        <div className="help__body">
-          <h2 className="h2">{cohort.title}</h2>
-          <p>{cohort.body}</p>
+      <div className="container">
+        <div className="cohort__inner">
+          <h2 className="h2" style={{ color: 'var(--white)', marginBottom: '12px' }}>
+            {cohort.title}
+          </h2>
+          <p style={{ color: 'rgba(255,255,255,.88)', margin: '0 0 0', maxWidth: '580px' }}>
+            {cohort.body}
+          </p>
 
           <ul className="cohort__stats">
             {cohort.stats.map((s) => (
@@ -493,10 +588,36 @@ export function GetInvolved() {
 /* --------------------------------- Testimonials — reference ribbon cards */
 export function Testimonials() {
   const { state, data, error, reload } = useRemote(() => getTestimonials(), []);
+  const [showAll, setShowAll] = useState(false);
 
-  // A section with nothing published has nothing to say — drop it rather than
-  // leaving an empty heading on the homepage.
   if (state === 'empty') return null;
+
+  const renderCard = (t) => (
+    <figure className="quote" key={t.id} style={{ margin: 0 }}>
+      <span className="quote__ribbon">
+        <Quote size={34} fill="currentColor" strokeWidth={0} />
+      </span>
+      {t.rating > 0 && (
+        <div className="quote__stars">
+          {Array.from({ length: t.rating }, (_, i) => (
+            <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+          ))}
+        </div>
+      )}
+      <blockquote className="quote__text">{t.quote}</blockquote>
+      <figcaption className="quote__author">
+        <span className="quote__id">
+          <span className="quote__id-avatar">
+            {t.author_name ? t.author_name.split(' ').map(w => w[0]).slice(0,2).join('') : 'AYN'}
+          </span>
+          <span className="quote__id-info">
+            <strong>{t.author_name}</strong>
+            <span>{t.author_role || 'AYN Cohort Member'}</span>
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
 
   return (
     <section className="section">
@@ -509,29 +630,27 @@ export function Testimonials() {
         {state !== 'ready' ? (
           <SectionState state={state} error={error} onRetry={reload} empty={null} />
         ) : (
-          <div className="quotes__grid">
-            {data.map((t) => (
-              <figure className="quote" key={t.id} style={{ margin: 0 }}>
-                <span className="quote__ribbon">
-                  <Quote size={34} fill="currentColor" strokeWidth={0} />
-                </span>
-                {t.rating > 0 && (
-                  <div className="quote__stars">
-                    {Array.from({ length: t.rating }, (_, i) => (
-                      <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-                    ))}
-                  </div>
-                )}
-                {/* Spacing comes from .quote__text — no inline margin, or the
-                    first line slides up under the ribbon. */}
-                <blockquote className="quote__text">{t.quote}</blockquote>
-                <figcaption className="quote__author">
-                  {t.author_name}
-                  {t.author_role ? `, ${t.author_role}` : ''}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <>
+            {/* Desktop — show all in grid */}
+            <div className="quotes__grid quotes__grid--desktop">
+              {data.map(renderCard)}
+            </div>
+
+            {/* Mobile — show first 2, expand on tap */}
+            <div className="quotes__grid quotes__grid--mobile">
+              {(showAll ? data : data.slice(0, 2)).map(renderCard)}
+            </div>
+            {data.length > 2 && (
+              <div className="show-more">
+                <button
+                  className="btn btn--outline-navy"
+                  onClick={() => setShowAll(v => !v)}
+                >
+                  {showAll ? 'Show less' : `Show ${data.length - 2} more reviews`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

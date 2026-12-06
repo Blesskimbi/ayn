@@ -1,72 +1,51 @@
 /* ==========================================================================
-   Dorothy & Cecilia Memorial Foundation
-   Values below were read off the live site's computed styles, not guessed:
-     navy #000435 · crimson #A0023B · gold #FFA809 · amber #F9B524 · pill #FFD974
-     Poppins 400/500/600/700 · container 1140px
-   Corner rounding is a deliberate departure from the reference — see --radius.
+   African Youth Nexus — Design System
+   Brand colours from the official AYN logo:
+     Purple  #5B2D8E · Orange #F47920 · Green #3A8C3F
+   Fonts: Space Grotesk (headings) · Plus Jakarta Sans (body)
    ========================================================================== */
 
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/poppins-e6a077c3.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/poppins-57e843b6.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/poppins-93818c37.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/poppins-742b18be.woff2') format('woff2');
-}
-
 :root {
-  --navy: #000435;
-  --crimson: #a0023b;
-  --gold: #ffa809;
-  --amber: #f9b524;
-  --pill: #ffd974;
-  --grey: #54595f;
-  --text: #7a7a7a;
-  --line: #e6e6e6;
-  --panel: #f0f2f5;
-  --white: #fff;
+  /* ── Brand palette ───────────────────────────────────────────────────── */
+  --purple:   #5B2D8E;   /* primary — nav, card bodies, dark bands         */
+  --purple-d: #3e1d66;   /* darker purple — hover states, deep shadows     */
+  --purple-l: #7c4ab8;   /* lighter purple — gradients                     */
+  --orange:   #F47920;   /* CTA buttons, eyebrows, accents                 */
+  --orange-d: #c45e0a;   /* darker orange — button hover                   */
+  --green:    #3A8C3F;   /* secondary accent — badges, stats, icons        */
+  --green-l:  #e8f5e9;   /* light green tint — pill backgrounds            */
 
-  --container: 1140px;
-  /* The header carries the nav and the signed-in controls side by side, which
-     needs more room than a text column does. */
+  /* ── Token aliases (keeps component code unchanged) ─────────────────── */
+  --navy:    var(--purple);
+  --crimson: var(--orange);
+  --gold:    var(--green);
+  --amber:   var(--orange);
+  --pill:    var(--green-l);
+
+  /* ── Neutrals ─────────────────────────────────────────────────────────  */
+  --grey:  #4a4f5a;
+  --text:  #6b7280;
+  --line:  #e5e7eb;
+  --panel: #f5f3fa;   /* very faint purple tint for alternate sections     */
+  --white: #ffffff;
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --container:      1140px;
   --container-wide: 1280px;
-  --section-y: 100px;
+  --section-y:      100px;
+  --radius:    0px;
+  --radius-sm: 0px;
 
-  /* Corner rounding, as tokens so buttons, inputs and chips round together.
-     The original reference site used square corners throughout; these are a
-     deliberate departure, so changing them here changes them everywhere. */
-  --radius: 8px;
-  --radius-sm: 6px;
+  /* ── Elevation — deeper than before for 3D card feel ─────────────────── */
+  --sh-1: 0 2px 4px rgba(91,45,142,.06), 0 6px 20px rgba(91,45,142,.09);
+  --sh-2: 0 4px 10px rgba(91,45,142,.08), 0 16px 40px rgba(91,45,142,.13);
+  --sh-3: 0 8px 24px rgba(91,45,142,.12), 0 32px 64px rgba(91,45,142,.20);
+  /* 3D lift used on cards */
+  --sh-card:   0 4px 0 0 var(--purple-d), var(--sh-2);
+  --sh-card-h: 0 8px 0 0 var(--purple-d), var(--sh-3);
 
-  /* One elevation scale, so depth reads consistently across every card. */
-  --sh-1: 0 1px 2px rgba(0, 4, 53, .04), 0 4px 16px rgba(0, 4, 53, .06);
-  --sh-2: 0 2px 6px rgba(0, 4, 53, .06), 0 12px 32px rgba(0, 4, 53, .10);
-  --sh-3: 0 8px 18px rgba(0, 4, 53, .08), 0 24px 56px rgba(0, 4, 53, .16);
-  /* The reference uses ease-out at .3s almost everywhere; matching it is
-     what makes hovers and the nav feel like the same site. */
-  --ease: ease-out;
-  --dur: .3s;
+  --ease: cubic-bezier(.4,0,.2,1);
+  --dur:  .28s;
 }
 
 *,
@@ -77,10 +56,10 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.6;
   color: var(--text);
   background: var(--white);
   overflow-x: hidden;
@@ -91,10 +70,16 @@ a { color: inherit; text-decoration: none; }
 ul { margin: 0; padding: 0; list-style: none; }
 button { font: inherit; }
 
-h1, h2, h3, h4 { margin: 0; color: var(--navy); font-weight: 600; line-height: 1.2; }
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--navy);
+  font-weight: 700;
+  line-height: 1.18;
+}
 h1 { font-weight: 700; }
-h3 { font-size: 22px; line-height: 30px; }
-h4 { font-size: 18px; line-height: 26px; }
+h3 { font-size: 22px; line-height: 1.35; }
+h4 { font-size: 18px; line-height: 1.4; }
 
 .container {
   width: 100%;
@@ -107,58 +92,57 @@ h4 { font-size: 18px; line-height: 26px; }
 
 /* Eyebrow: 15px / 600 / 1.5px tracking / uppercase — matches the original. */
 .eyebrow {
-  margin: 0 0 10px;
-  color: var(--crimson);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
+  margin: 0 0 12px;
+  color: var(--orange);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
 }
 
-/* 35px/43px on the reference; clamped only so it survives small screens. */
-.h2 { font-size: clamp(1.65rem, 3vw, 35px); font-weight: 600; line-height: 1.23; }
+.h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.75rem, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.18;
+}
 
-.center { max-width: 780px; margin: 0 auto 54px; text-align: center; }
+.center { max-width: 780px; margin: 0 auto 48px; text-align: center; }
 .center .eyebrow { text-align: center; }
 .center .h2 + p { margin: 16px 0 0; }
 
-/* ---------- Buttons: rounded, roomy, icon on the right ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  /* Generous horizontal padding so the label never sits against the edge,
-     and a min-height that clears the 44px touch target on its own. */
-  padding: 15px 32px;
-  min-height: 48px;
-  border: 1.6px solid transparent;
-  border-radius: var(--radius);
+  gap: 8px;
+  padding: 14px 32px;
+  min-height: 50px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-family: 'Space Grotesk', sans-serif;
   color: var(--white);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.2;
+  letter-spacing: .02em;
+  line-height: 1.25;
   text-align: center;
+  white-space: nowrap;
   cursor: pointer;
   transition: all var(--dur) var(--ease);
 }
-/* Lift slightly on hover — with rounded corners a flat colour swap reads as
-   a repaint rather than a press. */
-.btn:hover { transform: translateY(-1px); box-shadow: var(--sh-1); }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
 .btn:active { transform: translateY(0); box-shadow: none; }
-.btn:focus-visible {
-  outline: 2px solid var(--crimson);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn:hover { transform: none; }
-}
-.btn--crimson { background: var(--crimson); border-color: var(--crimson); }
-.btn--crimson:hover { background: #7d012e; border-color: #7d012e; }
-.btn--navy { background: var(--navy); border-color: var(--navy); }
-.btn--navy:hover { background: var(--crimson); border-color: var(--crimson); }
+.btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+.btn--crimson { background: var(--orange); border-color: var(--orange); }
+.btn--crimson:hover { background: var(--orange-d); border-color: var(--orange-d); }
+.btn--navy { background: var(--purple); border-color: var(--purple); }
+.btn--navy:hover { background: var(--orange); border-color: var(--orange); }
 .btn--outline { background: transparent; border-color: var(--white); }
-.btn--outline:hover { background: var(--white); color: var(--navy); }
+.btn--outline:hover { background: var(--white); color: var(--purple); }
 
 /* ==========================================================================
    Top bar — email left, community CTA right
@@ -274,7 +258,7 @@ h4 { font-size: 18px; line-height: 26px; }
   font-size: 15px;
   transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-.nav__sub a:hover { background: #f7f8fa; color: var(--crimson); }
+.nav__sub a:hover { background: #fdf3ec; color: var(--crimson); }
 
 .nav-toggle {
   display: none;
@@ -322,7 +306,7 @@ h4 { font-size: 18px; line-height: 26px; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgba(0, 4, 53, .55);
+  background: linear-gradient(160deg, rgba(62,29,102,.72) 0%, rgba(91,45,142,.48) 100%);
 }
 .hero__inner { max-width: 820px; }
 .hero .eyebrow { color: var(--gold); }
@@ -343,7 +327,7 @@ h4 { font-size: 18px; line-height: 26px; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--white);
-  box-shadow: 0 14px 40px rgba(0, 4, 53, .08);
+  box-shadow: var(--sh-card);
 }
 .focus__item { padding: 40px 34px; }
 .focus__item + .focus__item { border-left: 1px solid var(--line); }
@@ -410,7 +394,10 @@ h4 { font-size: 18px; line-height: 26px; }
   margin: -34px 18px 0;
   padding: 24px 22px 0;
   background: var(--white);
+  box-shadow: var(--sh-card);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
+.carousel__cell:hover .project__body { box-shadow: var(--sh-card-h); transform: translateY(-4px); }
 .project__body h3 { font-size: 20px; line-height: 1.35; }
 .project__body p {
   flex: 1;
@@ -425,21 +412,21 @@ h4 { font-size: 18px; line-height: 26px; }
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  border-top: 3px solid var(--crimson);
+  border-top: 3px solid var(--orange);
 }
 .project__amount { display: flex; align-items: center; gap: 8px; padding: 14px 0; font-size: 15px; }
-.project__amount b { color: var(--crimson); font-size: 17px; font-weight: 700; }
+.project__amount b { color: var(--orange); font-size: 17px; font-weight: 700; }
 .project__go {
   display: grid;
   place-items: center;
   width: 62px;
-  background: var(--crimson);
+  background: var(--orange);
   color: var(--white);
   border: 0;
   cursor: pointer;
   transition: background-color var(--dur) var(--ease);
 }
-.project__go:hover { background: #7d012e; }
+.project__go:hover { background: var(--orange-d); }
 
 .carousel__nav { display: flex; justify-content: center; gap: 16px; margin-top: 40px; }
 .carousel__btn {
@@ -480,30 +467,40 @@ h4 { font-size: 18px; line-height: 26px; }
    Team — navy card bodies, gold roles
    ========================================================================== */
 .team__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.team__grid--five { grid-template-columns: repeat(5, 1fr); gap: 18px; }
-.member { display: flex; flex-direction: column; }
-.member__img { width: 100%; aspect-ratio: 1 / 1.05; object-fit: cover; object-position: center top; }
-.member__body { flex: 1; padding: 24px 22px 26px; background: var(--navy); }
-.member__body h3 { color: var(--white); font-size: 20px; }
-.member__role { margin: 6px 0 14px; color: var(--gold); font-size: 14px; font-weight: 500; }
+/* Ambassador grid: auto-fill at 220px min so cards are consistent widths,
+   and the last row centres naturally when it has fewer items. */
+.team__grid--five {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  justify-items: stretch;
+}
+.member { display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--sh-card); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.member:hover { transform: translateY(-6px); box-shadow: var(--sh-card-h); }
+.member__img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
+.member__body { flex: 1; padding: 24px 22px 28px; background: var(--purple); border-top: 4px solid var(--orange); }
+.member__body h3 { color: var(--white); font-size: 17px; font-family: 'Space Grotesk', sans-serif; }
+.member__role { margin: 6px 0 12px; color: #6ee27a; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .member__bio {
-  margin: 0 0 14px;
-  color: rgba(255, 255, 255, .8);
-  font-size: 15px;
+  margin: 0;
+  color: rgba(255,255,255,.82);
+  font-size: 13px;
+  line-height: 1.65;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.member__more { color: var(--white); font-size: 15px; font-weight: 600; }
-.member__more:hover { color: var(--gold); }
+.member__country { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; color: rgba(255,255,255,.65); font-size: 13px; }
+.member__more { color: var(--white); font-size: 14px; font-weight: 600; }
+.member__more:hover { color: var(--orange); }
 .team__foot { margin-top: 42px; text-align: center; }
 
 /* ==========================================================================
    Help band — video poster left, copy right
    ========================================================================== */
 .help { position: relative; padding-block: 86px; isolation: isolate; background-size: cover; background-position: center; }
-.help::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(0, 4, 53, .78); }
+.help::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(91, 45, 142, .80); }
 .help__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; }
 .help__media { position: relative; }
 .help__media img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; }
@@ -529,7 +526,10 @@ h4 { font-size: 18px; line-height: 26px; }
 /* ==========================================================================
    Testimonials — crimson ribbon, amber stars, amber author pill
    ========================================================================== */
-.quotes__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.quotes__grid,
+.quotes__grid--desktop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.quotes__grid--mobile { display: none; }
+.show-more { display: none; }
 .quote {
   position: relative;
   display: flex;
@@ -565,15 +565,56 @@ h4 { font-size: 18px; line-height: 26px; }
 /* The ribbon hangs 64px into the card (92px tall at top:-28px). Padding 34 +
    stars 15 + this 30px margin puts the first line clear of it. */
 .quote__text { margin: 30px 0; flex: 1; color: var(--grey); font-size: 16px; }
-.quote__author {
-  align-self: flex-start;
-  min-width: 190px;
-  padding: 12px 28px;
-  background: var(--pill);
-  border-radius: 100px;
-  color: #161616;
-  font-size: 16px;
-  text-align: center;
+
+/* ID-card style author badge */
+.quote__author { align-self: stretch; margin-top: auto; }
+.quote__id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border-left: 4px solid var(--orange);
+  border-top: 1px solid var(--line);
+}
+.quote__id-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-l) 100%);
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  border-radius: 50%;
+}
+.quote__id-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.quote__id-info strong {
+  color: var(--navy);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quote__id-info span {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==========================================================================
@@ -803,7 +844,7 @@ h4 { font-size: 18px; line-height: 26px; }
    AYN additions — built from the existing tokens, no new palette
    ========================================================================== */
 
-.section--tint { background: #f7f8fa; }
+.section--tint { background: var(--panel); }
 
 /* Centred-ish section intro used by SDG / leadership / get-involved */
 .section-intro { max-width: 767px; margin-bottom: 46px; }
@@ -836,33 +877,16 @@ h4 { font-size: 18px; line-height: 26px; }
 }
 .mission__card .placeholder { margin-top: 14px; padding: 28px 20px; }
 
-/* ---------- Brand wordmark (logo slot) ---------- */
-.brand { display: inline-flex; align-items: center; gap: 13px; flex: none; }
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  flex: none;
-  background: var(--navy);
-  color: var(--white);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: .5px;
-}
-.brand__text { display: grid; line-height: 1.25; }
-.brand__text strong { color: var(--navy); font-size: 18px; font-weight: 700; white-space: nowrap; }
-.brand__text em { white-space: nowrap;
-  color: var(--crimson);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: .04em;
+/* ---------- Brand wordmark (logo image) ---------- */
+.brand { display: inline-flex; align-items: center; gap: 0; flex: none; }
+.brand__logo {
+  display: block;
+  height: 54px;
+  width: auto;
+  object-fit: contain;
 }
 .brand--footer { margin-bottom: 20px; }
-.brand--footer .brand__mark { background: var(--crimson); }
-.brand--footer .brand__text strong { color: var(--white); }
-.brand--footer .brand__text em { white-space: nowrap; color: var(--gold); }
+.brand--footer .brand__logo { height: 60px; }
 
 .topbar__muted { display: inline-flex; align-items: center; gap: 9px; opacity: .85; }
 .topbar__socials { display: flex; gap: 14px; }
@@ -904,10 +928,131 @@ h4 { font-size: 18px; line-height: 26px; }
 }
 .sdg__list svg, .involve__list svg { flex: none; margin-top: 5px; color: var(--crimson); }
 
+/* ---------- Ambassadors grid ---------- */
+.ambassadors__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  justify-content: center;
+}
+
+/* Mobile scroll carousel — hidden on desktop via styles-mobile.css */
+.amb-scroll { display: none; }
+
+/* See more button — centred below the grid, desktop only */
+.amb-see-more {
+  display: flex !important;
+  justify-content: center;
+  margin-top: 32px;
+  grid-column: 1 / -1;
+}
+.amb-see-more .btn { width: auto; min-width: 200px; }
+
+/* Ambassador card — portrait: image top, text bottom, all same size */
+.amb-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  border-bottom: 4px solid var(--orange);
+}
+.amb-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sh-card-h);
+}
+
+/* Fixed-ratio image so every card has the same photo height */
+.amb-card__img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+  background: var(--panel);
+  flex-shrink: 0;
+}
+.amb-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform .45s var(--ease);
+}
+.amb-card:hover .amb-card__img { transform: scale(1.04); }
+.amb-card__fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, var(--purple-l) 0%, var(--purple) 100%);
+}
+.amb-card__fallback span {
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Text body below image */
+.amb-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 20px 24px;
+  background: var(--purple);
+  border-top: 3px solid rgba(255,255,255,.08);
+}
+.amb-card__role {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #6ee27a;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.amb-card__name {
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+.amb-card__bio {
+  margin: 0;
+  color: rgba(255,255,255,.75);
+  font-size: 13px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.amb-card__country {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: rgba(255,255,255,.65);
+  font-size: 12px;
+  font-weight: 500;
+}
+.amb-card__flag {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 /* ---------- Cohort band extras ---------- */
 .cohort__stats { display: flex; flex-wrap: wrap; gap: 36px; margin: 28px 0 0; }
 .cohort__stats b { display: block; color: var(--white); font-size: 32px; font-weight: 700; line-height: 1.1; }
 .cohort__stats span { color: var(--gold); font-size: 14px; letter-spacing: .06em; }
+.cohort__inner { max-width: 680px; }
 .help__note { margin-top: 22px; color: rgba(255, 255, 255, .7); font-size: 14px; font-style: italic; }
 .help__play--idle { cursor: default; opacity: .75; }
 
@@ -916,7 +1061,7 @@ h4 { font-size: 18px; line-height: 26px; }
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1.05;
-  background: linear-gradient(150deg, #0a1050 0%, var(--navy) 100%);
+  background: linear-gradient(150deg, #7b3fb8 0%, var(--navy) 100%);
 }
 .member__avatar span {
   color: var(--gold);
@@ -932,11 +1077,11 @@ h4 { font-size: 18px; line-height: 26px; }
   color: rgba(255, 255, 255, .65);
   font-size: 13px;
 }
-.team__grid--five .member__bio { font-size: 14px; -webkit-line-clamp: 3; }
-.team__grid--five .member__more { font-size: 14px; }
-.team__grid--five .member__body { padding: 20px 18px 24px; }
-.team__grid--five .member__body h3 { font-size: 17px; }
-.team__grid--five .member__role { font-size: 13px; }
+.team__grid--five .member__bio { font-size: 13px; -webkit-line-clamp: 3; }
+.team__grid--five .member__more { font-size: 13px; }
+.team__grid--five .member__body { padding: 22px 18px 26px; }
+.team__grid--five .member__body h3 { font-size: 16px; }
+.team__grid--five .member__role { font-size: 11px; }
 
 /* ---------- Get involved ---------- */
 .involve__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
@@ -963,15 +1108,16 @@ h4 { font-size: 18px; line-height: 26px; }
 .contact__form select:focus { outline: none; border-color: var(--crimson); }
 
 @media (max-width: 1024px) {
-  .team__grid--five { grid-template-columns: repeat(3, 1fr); }
+  .team__grid--five { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .ambassadors__grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
   .mission__grid, .sdg__grid, .involve__grid { grid-template-columns: 1fr; }
 }
 
 
 @media (max-width: 767px) {
-  .brand__text strong { font-size: 16px; }
-  .brand__text em { white-space: nowrap; font-size: 11px; }
-  .team__grid--five { grid-template-columns: 1fr; }
+  .brand__logo { height: 44px; }
+  .team__grid--five { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ambassadors__grid { grid-template-columns: 1fr; gap: 16px; }
   .sdg, .involve, .mission__card { padding: 28px 22px; }
   .cohort__stats { gap: 24px; }
   .cohort__stats b { font-size: 26px; }
@@ -1013,19 +1159,19 @@ h4 { font-size: 18px; line-height: 26px; }
 
 /* Team cards carry a navy body, so lift and deepen rather than lighten. */
 .member { overflow: hidden; border: 0; box-shadow: var(--sh-1); }
-.member:hover { transform: translateY(-6px); box-shadow: var(--sh-3); }
+/* 3D lift on member/ambassador cards handled on the .member rule above */
 .member__img, .member__avatar { transition: transform .45s var(--ease); }
-.member:hover .member__img, .member:hover .member__avatar { transform: scale(1.04); }
+.member:hover .member__img, .member:hover .member__avatar { transform: scale(1.03); }
 
-/* A crimson rule that draws in across the top of the larger cards. */
+/* A purple rule that draws in across the top of the larger cards. */
 .mission__card, .involve { position: relative; overflow: hidden; }
 .mission__card::before, .involve::before {
   content: '';
   position: absolute;
   inset: 0 auto auto 0;
   width: 100%;
-  height: 3px;
-  background: var(--crimson);
+  height: 4px;
+  background: linear-gradient(90deg, var(--orange) 0%, var(--purple) 100%);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform .4s var(--ease);
@@ -1039,15 +1185,12 @@ h4 { font-size: 18px; line-height: 26px; }
 .mission__card:hover .area__icon,
 .involve:hover .area__icon {
   transform: scale(1.07);
-  box-shadow: 0 10px 24px rgba(160, 2, 59, .28);
+  box-shadow: 0 10px 24px rgba(244, 121, 32, .30);
 }
 
-/* Posts stay card-less like the reference; depth comes from the image. */
 .post__img { box-shadow: var(--sh-1); transition: transform .45s var(--ease), box-shadow var(--dur) var(--ease); }
 .post:hover .post__img { transform: translateY(-5px); box-shadow: var(--sh-3); }
 
-.project__body { box-shadow: var(--sh-1); transition: box-shadow var(--dur) var(--ease); }
-.carousel__cell:hover .project__body { box-shadow: var(--sh-2); }
 .contact__panel { box-shadow: var(--sh-3); }
 
 /* ==========================================================================
@@ -1186,6 +1329,9 @@ h4 { font-size: 18px; line-height: 26px; }
 }
 .footer__bottom p { margin: 0; }
 .footer__note { color: rgba(255, 255, 255, .55); }
+.footer__credit { color: rgba(255, 255, 255, .45); font-size: 13px; }
+.footer__credit a { color: var(--orange); font-weight: 600; transition: color var(--dur) var(--ease); }
+.footer__credit a:hover { color: #ffc657; text-decoration: underline; }
 
 @media (max-width: 1024px) {
   .footer__top { grid-template-columns: 1fr 1fr; gap: 40px 32px; padding-block: 58px 48px; }
@@ -1249,9 +1395,7 @@ h4 { font-size: 18px; line-height: 26px; }
 }
 
 @media (max-width: 1120px) {
-  .brand__text em { display: none; }
-  .brand__mark { width: 46px; height: 46px; font-size: 15px; }
-  .brand__text strong { font-size: 17px; }
+  .brand__logo { height: 40px; }
   .nav__link { padding: 12px 8px; font-size: 14px; }
   .auth__login .auth__label { display: none; }
 }
