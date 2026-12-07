@@ -29,6 +29,10 @@ import {
   pillars,
   about,
   mission,
+  coreValues,
+  whatWeDo,
+  strategicPillars,
+  nexus,
   focusAreas,
   programmes,
   team,
@@ -156,12 +160,24 @@ export function About() {
           <p className="eyebrow">{about.eyebrow}</p>
           <h2 className="h2">{about.title}</h2>
           <p className="about__tagline">{about.tagline}</p>
+          <h3 className="about__sub">{about.heading}</h3>
           {about.body.split('\n\n').map((para) => (
             <p key={para.slice(0, 32)}>{para}</p>
           ))}
           <a className="btn btn--navy" href={about.cta.href}>
             {about.cta.label} <ArrowRight size={18} />
           </a>
+        </div>
+      </div>
+
+      <div className="container">
+        <div className="approach">
+          <h3 className="approach__title">{about.approach.heading}</h3>
+          <div className="approach__body">
+            {about.approach.body.split('\n\n').map((para) => (
+              <p key={para.slice(0, 32)}>{para}</p>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -191,6 +207,87 @@ export function Mission() {
               </article>
             );
           })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------- Core values */
+export function CoreValues() {
+  return (
+    <section className="section" id="values">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{coreValues.eyebrow}</p>
+          <h2 className="h2">{coreValues.title}</h2>
+        </div>
+
+        <ol className="values__grid">
+          {coreValues.items.map((v, i) => (
+            <li className="value" key={v.name}>
+              <span className="value__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{v.name}</h3>
+              <p>{v.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------ What we do */
+export function WhatWeDo() {
+  return (
+    <section className="section section--tint" id="what-we-do">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{whatWeDo.eyebrow}</p>
+          <h2 className="h2">{whatWeDo.title}</h2>
+          <p style={{ marginBottom: 0 }}>{whatWeDo.body}</p>
+        </div>
+
+        <ol className="work__grid">
+          {whatWeDo.items.map((item, i) => (
+            <li className="work" key={item.title}>
+              <span className="work__num">{i + 1}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------ Strategic pillars */
+export function StrategicPillars() {
+  return (
+    <section className="section strategy" id="strategic-pillars">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{strategicPillars.eyebrow}</p>
+          <h2 className="h2">{strategicPillars.title}</h2>
+        </div>
+
+        <div className="strategy__grid">
+          {strategicPillars.items.map((item) => (
+            <article className="strategy__card" key={item.label}>
+              <span className="strategy__label" aria-hidden="true">{item.label}</span>
+              <h3>{item.title}</h3>
+              <ul className="strategy__list">
+                {item.points.map((pt) => (
+                  <li key={pt}>
+                    <Check size={17} strokeWidth={2.5} /> {pt}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -547,8 +644,17 @@ export function GetInvolved() {
   ];
 
   return (
-    <section className="section section--tint">
-      <div className="container involve__grid">
+    <section className="section section--tint" id="nexus">
+      <div className="container">
+        <div className="center nexus__intro">
+          <p className="eyebrow">{nexus.eyebrow}</p>
+          <h2 className="h2">{nexus.title}</h2>
+          {nexus.body.split('\n\n').map((para) => (
+            <p key={para.slice(0, 32)}>{para}</p>
+          ))}
+        </div>
+
+        <div className="involve__grid">
         {blocks.map(({ data, id, icon: Icon }) => (
           <article className="involve" id={id} key={id}>
             <span className="area__icon">
@@ -580,6 +686,9 @@ export function GetInvolved() {
             <p className="involve__note">{data.note}</p>
           </article>
         ))}
+        </div>
+
+        <p className="nexus__signoff">{nexus.signoff}</p>
       </div>
     </section>
   );

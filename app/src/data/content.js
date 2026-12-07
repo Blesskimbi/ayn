@@ -20,7 +20,7 @@ export const site = {
   name: 'African Youth Nexus',
   shortName: 'AYN',
   tagline: 'Read. Learn. Grow. Together.',
-  email: 'hello@africanyouthnexus.org', // demo: true — replace with AYN's address
+  email: 'africanyouthnexus@gmail.com',
   locations: ['Pan-African — distributed team'],
   // demo: true — replace with AYN's real WhatsApp invite. Until the
   // REPLACE_ME marker is gone the button renders disabled rather than
@@ -44,7 +44,9 @@ export const nav = [
     href: '/#about',
     children: [
       { label: 'Mission & Vision', href: '/#mission' },
-      { label: 'Our Team', href: '/#team' },
+      { label: 'Core Values', href: '/#values' },
+      { label: 'What We Do', href: '/#what-we-do' },
+      { label: 'Strategic Pillars', href: '/#strategic-pillars' },
       { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
@@ -103,16 +105,29 @@ export const pillars = [
 
 export const about = {
   eyebrow: 'About Us',
-  title: 'A Community Built Around Reading, Learning and Growth',
-  tagline: 'Connecting Young Africans Through Knowledge, Skills and Opportunity',
+  title: 'About African Youth Nexus (AYN)',
+  tagline: 'Connecting Young Africans. Empowering Leaders. Creating Impact.',
+  heading: 'Who We Are',
   body:
-    'African Youth Nexus is a youth-focused African community created to bring young people ' +
-    'together through reading, learning, meaningful conversations, debates and skills development. ' +
-    'We exist to open up opportunities for personal and professional growth that are often out of ' +
-    'reach for young people across the continent.\n\n' +
-    'AYN recently completed its first three-month reading cohort, which brought together 30 ' +
-    'participants from six African countries. We are now working towards becoming a structured and ' +
-    'legally registered association so that we can serve our members at a greater scale.',
+    'African Youth Nexus (AYN) is a youth-led association committed to connecting, equipping, and '
+    + 'empowering young Africans to become purposeful, skilled, and socially responsible individuals '
+    + 'who contribute meaningfully to their communities and society.\n\n'
+    + 'We believe that Africa\'s future depends not only on the opportunities available to its young '
+    + 'people but also on their capacity to recognise opportunities, develop their potential, and '
+    + 'take action.\n\n'
+    + 'AYN provides a platform where young people can learn, exchange ideas, develop practical '
+    + 'skills, build meaningful connections, and collaborate on initiatives that address real '
+    + 'societal challenges.',
+  approach: {
+    heading: 'Our Approach',
+    body:
+      'At AYN, we believe that empowerment goes beyond inspiration. It requires access to knowledge, '
+      + 'practical learning, meaningful relationships, and opportunities to take action.\n\n'
+      + 'We therefore create spaces where young people do not simply participate but also contribute, '
+      + 'collaborate, lead, and translate what they learn into meaningful action.\n\n'
+      + 'Through our programmes, partnerships, and community initiatives, we seek to make youth '
+      + 'development practical, inclusive, and impactful.',
+  },
   stat: { value: 30, suffix: '', label: 'Participants' },
   caption: {
     title: 'Our First Reading Cohort',
@@ -128,22 +143,117 @@ export const mission = {
   title: 'What We Are Working Towards',
   items: [
     {
+      icon: 'Eye',
+      heading: 'Our Vision',
+      body:
+        'To build a generation of educated, empowered, responsible, and purpose-driven young '
+        + 'Africans who contribute meaningfully to the development of their communities and continent.',
+    },
+    {
       icon: 'Target',
       heading: 'Our Mission',
       body:
-        'To create opportunities for African youth to develop relevant knowledge, practical skills ' +
-        'and competencies that help them contribute meaningfully to society and compete in the job market.',
-    },
-    {
-      icon: 'Eye',
-      heading: 'Our Vision',
-      demo: true,
-      body:
-        'A continent where every young African has access to the books, mentorship and practical ' +
-        'skills they need to shape their own future and lift those around them.',
+        'To connect young Africans to knowledge, opportunities, leadership, experience, and practical '
+        + 'skills that enable them to grow personally, academically, and professionally while creating '
+        + 'positive social impact.',
     },
   ],
   registrationNote: '',
+};
+
+/** The eight values AYN works by, numbered as AYN lists them. */
+export const coreValues = {
+  eyebrow: 'What Guides Us',
+  title: 'Core Values',
+  items: [
+    { name: 'Integrity', body: 'Acting honestly, responsibly, and ethically.' },
+    { name: 'Excellence', body: 'Pursuing quality and continuous improvement.' },
+    { name: 'Inclusiveness', body: 'Promoting equal opportunities and participation.' },
+    { name: 'Leadership', body: 'Encouraging responsibility, initiative, and service.' },
+    { name: 'Collaboration', body: 'Building meaningful relationships and partnerships.' },
+    { name: 'Accountability', body: 'Accepting responsibility for decisions and actions.' },
+    { name: 'Learning', body: 'Promoting curiosity, knowledge sharing, and lifelong development.' },
+    { name: 'Impact', body: 'Prioritizing meaningful and sustainable contribution to society.' },
+  ],
+};
+
+/** The four areas AYN's work is centred around. */
+export const whatWeDo = {
+  eyebrow: 'Our Work',
+  title: 'What We Do',
+  body: 'Our work is centred around four key areas:',
+  items: [
+    {
+      title: 'Education, Literacy and Learning',
+      body:
+        'Promoting a culture of reading, continuous learning, intellectual development, and access '
+        + 'to knowledge through reading initiatives, educational activities, and learning opportunities.',
+    },
+    {
+      title: 'Leadership Development',
+      body:
+        'Equipping young people with leadership competencies, critical thinking, communication '
+        + 'skills, and the confidence to take initiative and become active contributors to their '
+        + 'communities.',
+    },
+    {
+      title: 'Employability and Skills Development',
+      body:
+        'Bridging the gap between education and the world of work by providing practical skills '
+        + 'development, career guidance, professional development, and opportunities that prepare '
+        + 'young people for employment and entrepreneurship.',
+    },
+    {
+      title: 'Social Impact and Community Engagement',
+      body:
+        'Encouraging youth participation in community development through awareness campaigns, '
+        + 'volunteer initiatives, community engagement, and projects that respond to societal needs.',
+    },
+  ],
+};
+
+/** AYN's two strategic pillars, lettered A and B as AYN lists them. */
+export const strategicPillars = {
+  eyebrow: 'Strategic Pillars',
+  title: 'AYN\'s Strategic Pillars',
+  items: [
+    {
+      label: 'A',
+      title: 'Educational and Literacy Development',
+      points: [
+        'Promoting reading culture and literacy.',
+        'Establishing reading clubs and learning communities.',
+        'Organising reading sessions, book discussions, and debates.',
+        'Encouraging critical thinking and intellectual development.',
+        'Creating opportunities for knowledge exchange and mentorship.',
+      ],
+    },
+    {
+      label: 'B',
+      title: 'Youth Leadership and Employability Development',
+      points: [
+        'Developing leadership and communication skills.',
+        'Promoting professional readiness and employability.',
+        'Supporting CV writing and interview preparation.',
+        'Providing digital and practical skills development opportunities.',
+        'Encouraging networking, mentorship, and responsible citizenship.',
+        'Supporting youth participation in community development.',
+      ],
+    },
+  ],
+};
+
+/** Closing invitation that opens the "Get Involved" section. */
+export const nexus = {
+  eyebrow: 'Join Us',
+  title: 'Be Part of the Nexus',
+  body:
+    'We believe that every young person has something valuable to contribute. Whether you are a '
+    + 'student, young professional, aspiring leader, volunteer, or someone looking to grow and make '
+    + 'a difference, there is a place for you within the Nexus.\n\n'
+    + 'Together, we can connect ideas, develop potential, and create impact.',
+  signoff:
+    'African Youth Nexus — Connecting Young Africans. Empowering Leaders. Creating Impact.',
 };
 
 /**
@@ -349,8 +459,8 @@ export const ambassadors = {
       img: '/img/ambassadors/ambassador-7.jpeg',
       name: 'Prudence Nemalili',
       role: 'Secretary General',
-      country: 'Zimbabwe',
-      flag: '🇿🇼',
+      country: 'South Africa',
+      flag: '🇿🇦',
       bio: 'Maintains AYN\'s records, governance and official correspondence.',
     },
     {
@@ -379,6 +489,15 @@ export const ambassadors = {
       country: 'Nigeria',
       flag: '🇳🇬',
       bio: 'Championing youth empowerment and literacy across Nigeria.',
+    },
+    {
+      initials: 'HP',
+      img: '/img/ambassadors/herman.jpeg',
+      name: 'Helman Peter',
+      role: 'Ambassador — Tanzania',
+      country: 'Tanzania',
+      flag: '🇹🇿',
+      bio: 'Representing AYN in Tanzania, connecting young people through reading and learning.',
     },
   ],
 };
@@ -521,8 +640,9 @@ export const footer = {
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/#about' },
     { label: 'Mission & Vision', href: '/#mission' },
+    { label: 'Core Values', href: '/#values' },
+    { label: 'Strategic Pillars', href: '/#strategic-pillars' },
     { label: 'Our Focus Areas', href: '/#focus-areas' },
-    { label: 'Our Team', href: '/#team' },
   ],
   involve: [
     { label: 'Programmes', href: '/#programmes' },

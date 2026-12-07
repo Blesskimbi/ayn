@@ -261,3 +261,36 @@ img, svg, video { max-width: 100%; }
 .post__img, .post__img--blank, .member__img, .vol__photo { border-radius: 0; }
 .vol-chip, .status-chip, .admin-tab, .admin-search { border-radius: 0; }
 .admin-table-wrap { border-radius: 0; overflow: hidden; }
+
+/* ================= New About / values / pillars sections ================= */
+@media (max-width: 1024px) {
+  .values__grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .approach { grid-template-columns: 1fr; gap: 20px; padding: 36px 30px; margin-top: 46px; }
+  .approach__title { font-size: 23px; }
+  .strategy__card { padding: 34px 28px; }
+}
+
+@media (max-width: 767px) {
+  .about__tagline { font-size: 16px; margin-bottom: 20px; }
+  .about__sub { font-size: 18px; }
+  .approach { padding: 28px 22px; }
+
+  .values__grid { gap: 18px; }
+  .value { padding: 24px 20px 22px; }
+  .value__num { font-size: 26px; }
+
+  .work__grid { grid-template-columns: 1fr; gap: 26px; }
+  .work { gap: 16px; }
+  .work__num { width: 44px; height: 44px; font-size: 17px; }
+
+  .strategy__grid { grid-template-columns: 1fr; gap: 22px; }
+  .strategy__card { padding: 30px 22px; }
+  .strategy__card h3 { font-size: 19px; padding-right: 54px; }
+  .strategy__label { width: 44px; height: 44px; font-size: 19px; }
+
+  .nexus__signoff { margin-top: 32px; font-size: 15px; }
+}
+
+@media (max-width: 480px) {
+  .values__grid { grid-template-columns: 1fr; }
+}
