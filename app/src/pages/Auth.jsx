@@ -7,9 +7,11 @@ import {
   resendConfirmation,
   requestPasswordReset,
   updatePassword,
+  getMyRole,
 } from '../lib/api.js';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
+import { STAFF_ROLES } from '../lib/admin.js';
 import { site } from '../data/content.js';
 
 /** Shared shell so sign-in and sign-up sit in the same frame. */
@@ -27,6 +29,19 @@ function AuthShell({ title, lead, children, footer }) {
       </div>
     </section>
   );
+}
+
+/**
+ * Where a freshly signed-in account belongs.
+ *
+ * /profile is the ambassador application form, which means nothing to someone
+ * who signs in to run the site — staff go to the dashboard instead. A `from`
+ * recorded by a protected route always wins: they were trying to reach that
+ * page and the sign-in only interrupted them.
+ */
+function landingPath(role, from) {
+  if (from) return from;
+  return STAFF_ROLES.includes(role) ? '/admin' : '/profile';
 }
 
 /**
@@ -52,13 +67,16 @@ export function SignIn() {
     setBusy(true);
 
     const { error: err } = await signIn(form.email, form.password);
-    setBusy(false);
 
     if (err) {
+      setBusy(false);
       setError(err);
       return;
     }
-    navigate(location.state?.from ?? '/profile', { replace: true });
+
+    const { data: role } = await getMyRole();
+    setBusy(false);
+    navigate(landingPath(role, location.state?.from), { replace: true });
   };
 
   return (

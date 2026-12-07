@@ -312,3 +312,70 @@
   .feed li { font-size: 13.5px; }
   .feed time { margin-left: 0; width: 100%; }
 }
+
+/* ==========================================================================
+   Your account — the signed-in administrator, above the tabs
+   ========================================================================== */
+.admin-account {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 26px;
+  padding: 22px 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  box-shadow: var(--sh-1);
+}
+.admin-account__avatar {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--purple-l) 0%, var(--purple) 100%);
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.admin-account__main { min-width: 0; }
+.admin-account__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.admin-account__row { display: flex; gap: 10px; align-items: stretch; }
+.admin-account__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--grey);
+  font: inherit;
+  font-size: 14.5px;
+}
+.admin-account__input:focus {
+  outline: none;
+  border-color: var(--purple);
+}
+.admin-account__row .btn { flex: none; padding-inline: 18px; }
+.admin-account__ok { margin: 8px 0 0; color: #116b3e; font-size: 13px; }
+.admin-account__meta { display: flex; gap: 32px; margin: 0; }
+.admin-account__meta dt {
+  margin-bottom: 4px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.admin-account__meta dd { margin: 0; color: var(--text); font-size: 14px; }

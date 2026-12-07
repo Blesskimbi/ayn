@@ -260,7 +260,7 @@ img, svg, video { max-width: 100%; }
 }
 .post__img, .post__img--blank, .member__img, .vol__photo { border-radius: 0; }
 .vol-chip, .status-chip, .admin-tab, .admin-search { border-radius: 0; }
-.admin-table-wrap { border-radius: 0; overflow: hidden; }
+.admin-table-wrap { border-radius: 0; overflow-x: auto; }
 
 /* ================= New About / values / pillars sections ================= */
 @media (max-width: 1024px) {
@@ -293,4 +293,18 @@ img, svg, video { max-width: 100%; }
 
 @media (max-width: 480px) {
   .values__grid { grid-template-columns: 1fr; }
+}
+
+/* ===================== Your account card on the dashboard ================ */
+@media (max-width: 1024px) {
+  .admin-account { grid-template-columns: auto 1fr; gap: 18px; }
+  .admin-account__meta { grid-column: 1 / -1; gap: 24px; }
+}
+
+@media (max-width: 767px) {
+  .admin-account { padding: 18px 16px; gap: 14px; }
+  .admin-account__avatar { width: 46px; height: 46px; font-size: 16px; }
+  .admin-account__row { flex-wrap: wrap; }
+  .admin-account__row .btn { width: 100%; }
+  .admin-account__meta { flex-direction: column; gap: 12px; }
 }

@@ -14,6 +14,8 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Bumped to re-read the profile after the account edits its own row.
+  const [profileNonce, setProfileNonce] = useState(0);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -75,7 +77,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, profileNonce]);
 
   const value = useMemo(() => {
     const role = profile?.role ?? null;
@@ -99,6 +101,7 @@ export function AuthProvider({ children }) {
       isMentor: is('mentor'),
       loading,
       configured: isSupabaseConfigured,
+      refreshProfile: () => setProfileNonce((n) => n + 1),
     };
   }, [session, profile, loading]);
 

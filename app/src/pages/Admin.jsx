@@ -24,6 +24,7 @@ import {
   CalendarCheck,
   ArrowLeft,
   AlertTriangle,
+  Save,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import {
@@ -51,7 +52,7 @@ import {
   STAFF_ROLES,
   slugify,
 } from '../lib/admin.js';
-import { publicMediaUrl } from '../lib/api.js';
+import { publicMediaUrl, updateMyProfileName } from '../lib/api.js';
 
 /* ------------------------------------------------------------- furniture */
 
@@ -1103,8 +1104,97 @@ function Staff() {
 
 /* ------------------------------------------------------------------ shell */
 
+/* ---------------------------------------------------------- your account */
+
+/**
+ * The signed-in administrator, above the tabs.
+ *
+ * Only the display name is editable. The email belongs to the auth record
+ * and changing it is a verification flow of its own; the role is read-only
+ * because nobody may change their own — profiles_guard_role refuses it in
+ * the database, so offering the control here would only produce an error.
+ */
+function AccountCard() {
+  const { user, profile, role, refreshProfile } = useAuth();
+  const saved = profile?.full_name ?? '';
+  const [name, setName] = useState(saved);
+  const [state, setState] = useState('idle');
+  const [error, setError] = useState('');
+
+  // The context reloads the profile after a save; follow it back.
+  useEffect(() => { setName(saved); }, [saved]);
+
+  const roleLabel = ROLES.find((r) => r.id === role)?.label ?? role;
+  const initials = (saved || user?.email || '?')
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+
+  const trimmed = name.trim();
+  const dirty = trimmed !== '' && trimmed !== saved;
+
+  const onSave = async (e) => {
+    e.preventDefault();
+    setError('');
+    setState('saving');
+
+    const { error: err } = await updateMyProfileName(trimmed);
+    if (err) {
+      setError(err);
+      setState('idle');
+      return;
+    }
+
+    refreshProfile();
+    setState('saved');
+  };
+
+  return (
+    <section className="admin-account" aria-label="Your account">
+      <span className="admin-account__avatar" aria-hidden="true">{initials}</span>
+
+      <form className="admin-account__main" onSubmit={onSave}>
+        <label className="admin-account__label" htmlFor="account-name">Display name</label>
+        <div className="admin-account__row">
+          <input
+            id="account-name"
+            className="admin-account__input"
+            value={name}
+            onChange={(e) => { setName(e.target.value); setState('idle'); }}
+            placeholder="Your name"
+            autoComplete="name"
+          />
+          <button className="btn btn--navy" type="submit" disabled={!dirty || state === 'saving'}>
+            {state === 'saving' ? <Loader2 size={16} className="spin" /> : <Save size={16} />}
+            Save
+          </button>
+        </div>
+        {state === 'saved' && <p className="admin-account__ok">Saved.</p>}
+        <ErrorNote>{error}</ErrorNote>
+      </form>
+
+      <dl className="admin-account__meta">
+        <div>
+          <dt>Email</dt>
+          <dd>{user?.email}</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>
+            <span className="status-chip status-chip--ok">
+              <ShieldCheck size={14} /> {roleLabel}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 export default function Admin() {
-  const { user, role, isStaff, isSuperAdmin, canManageMembers, canManageContent, loading } = useAuth();
+  const { user, isStaff, isSuperAdmin, canManageMembers, canManageContent, loading } = useAuth();
 
   // Tabs are filtered by role so a manager is not shown sections that would
   // only return "access required". The database is what actually refuses.
@@ -1153,22 +1243,20 @@ export default function Admin() {
     );
   }
 
-  const roleLabel = ROLES.find((r) => r.id === role)?.label ?? role;
-
   return (
     <>
       <section className="page-head">
         <div className="container">
           <p className="eyebrow">Administration</p>
           <h1 className="h2">Dashboard</h1>
-          <p>
-            Signed in as <strong>{roleLabel}</strong>. You see the sections your role covers.
-          </p>
+          <p>You see the sections your role covers.</p>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
+          <AccountCard />
+
           <nav className="admin-tabs" aria-label="Admin sections">
             {tabs.map(({ id, label, Icon }) => (
               <button

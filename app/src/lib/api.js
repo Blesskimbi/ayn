@@ -349,6 +349,53 @@ export async function signOut() {
  * Current user plus their authorisation role, read from public.profiles.
  * Deliberately not from user_metadata, which the user can edit themselves.
  */
+/**
+ * The signed-in account's role, read straight from public.profiles.
+ *
+ * SignIn needs the role the moment the password check passes, before
+ * AuthProvider has had a chance to load the profile, so it asks here rather
+ * than waiting on the context.
+ */
+export async function getMyRole() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data: auth } = await guard.client.auth.getUser();
+  const id = auth?.user?.id;
+  if (!id) return { data: null, error: null };
+
+  const { data, error } = await guard.client
+    .from('profiles')
+    .select('role')
+    .eq('id', id)
+    .maybeSingle();
+
+  return { data: data?.role ?? null, error: error?.message ?? null };
+}
+
+/**
+ * Rename yourself. The "profiles: owner updates own" policy allows the write
+ * and the profiles_guard_role trigger refuses any role change that rides
+ * along with it, so this cannot escalate a staff account.
+ */
+export async function updateMyProfileName(fullName) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data: auth } = await guard.client.auth.getUser();
+  const id = auth?.user?.id;
+  if (!id) return fail('You are not signed in.');
+
+  const { data, error } = await guard.client
+    .from('profiles')
+    .update({ full_name: fullName })
+    .eq('id', id)
+    .select('id, email, full_name, role')
+    .maybeSingle();
+
+  return { data, error: error?.message ?? null };
+}
+
 export async function getCurrentUser() {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
