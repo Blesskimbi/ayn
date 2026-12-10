@@ -30,7 +30,9 @@
 --   public.post_comments     ON DELETE CASCADE  — anything it authored
 --   public.event_attendance  ON DELETE CASCADE  — its own attendance
 --   members.reviewed_by      ON DELETE SET NULL
---   volunteers.reviewed_by   ON DELETE SET NULL
+--   volunteers.reviewed_by   ON DELETE SET NULL  <- fires a BEFORE UPDATE
+--                            trigger that refuses the write unless is_admin();
+--                            see the note further down.
 --   posts.author_id, events.created_by, …       ON DELETE SET NULL
 --
 -- Everything in the CASCADE group was authored by a fixture account, so it is
@@ -158,6 +160,26 @@ begin
   raise notice 'storage objects detached from fixture accounts (files kept): %', v_detached;
 end $$;
 
+-- THE actual cause of Supabase's "Database error deleting user".
+--
+-- volunteers.reviewed_by is ON DELETE SET NULL, so removing an account makes
+-- Postgres issue an UPDATE on public.volunteers. public.volunteers carries a
+-- BEFORE UPDATE trigger, volunteers_guard_review_fields, which raises
+-- 'Only an administrator may change review status or mentor standing' unless
+-- private.is_admin() is true — and during a migration there is no auth.uid(),
+-- so it never is. The guard is doing its job; it simply cannot tell a
+-- cascade from a member trying to approve themselves.
+--
+-- So it is switched off for the length of this statement and switched back on
+-- immediately. ALTER TABLE ... DISABLE TRIGGER is transactional, so if
+-- anything below fails the rollback restores the guard with everything else.
+-- This mirrors what supabase/seed.sql already does with profiles_guard_role.
+--
+-- The one row affected is a genuine ambassador application that was approved
+-- while signed in as admin@ayn.test. It keeps its approved status and loses
+-- only the record of who approved it.
+alter table public.volunteers disable trigger volunteers_guard_review_fields;
+
 do $$
 begin
   delete from auth.users where email like '%@ayn.test';
@@ -172,6 +194,8 @@ exception
              || 'every foreign key pointing at auth.users and flags the one blocking '
              || 'the delete.';
 end $$;
+
+alter table public.volunteers enable trigger volunteers_guard_review_fields;
 
 -- ----------------------------------------------------- seeded testimonials --
 -- UNPUBLISHED, not deleted, and deliberately so: the repository contradicts

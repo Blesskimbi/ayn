@@ -60,22 +60,32 @@ owned as (
   group by o.bucket_id
 ),
 
--- Triggers on auth.users. AYN adds exactly one, AFTER INSERT.
+-- Triggers that can refuse a write. A foreign key set to SET NULL turns a
+-- user deletion into an UPDATE on the referencing table, and a BEFORE UPDATE
+-- trigger there can reject it — which is what actually produced "Database
+-- error deleting user" here, via volunteers_guard_review_fields. Triggers on
+-- auth.users alone are not enough to look at.
 trgs as (
   select
     4                                                 as sort,
     'trigger'::text                                   as kind,
-    tgname::text                                      as object,
-    case
-      when tgtype::int & 4  > 0 then 'INSERT'
-      when tgtype::int & 8  > 0 then 'DELETE'
-      when tgtype::int & 16 > 0 then 'UPDATE'
-      else 'other'
-    end::text                                         as part,
-    case tgenabled when 'O' then 'enabled' else 'disabled/replica' end::text as note
-  from pg_trigger
-  where tgrelid = 'auth.users'::regclass
-    and not tgisinternal
+    (t.tgrelid::regclass::text || '.' || t.tgname)    as object,
+    (case when t.tgtype::int & 2 > 0 then 'BEFORE ' else 'AFTER ' end ||
+     case
+       when t.tgtype::int & 4  > 0 then 'INSERT'
+       when t.tgtype::int & 8  > 0 then 'DELETE'
+       when t.tgtype::int & 16 > 0 then 'UPDATE'
+       else 'multiple'
+     end)::text                                       as part,
+    (case when pg_get_functiondef(pr.oid) ilike '%raise exception%'
+          then 'CAN BLOCK WRITES - ' else '' end ||
+     case t.tgenabled when 'O' then 'enabled' else 'disabled' end)::text as note
+  from pg_trigger t
+  join pg_proc pr on pr.oid = t.tgfoid
+  join pg_class c on c.oid = t.tgrelid
+  join pg_namespace n on n.oid = c.relnamespace
+  where not t.tgisinternal
+    and (t.tgrelid = 'auth.users'::regclass or n.nspname = 'public')
 ),
 
 -- How many fixture accounts are left to remove.
