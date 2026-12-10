@@ -112,8 +112,27 @@ delete from public.members
 do $$
 declare
   v_detached int := 0;
+  v_blocking boolean;
 begin
   if to_regclass('storage.objects') is null then
+    return;
+  end if;
+
+  -- Only clear ownership if a storage foreign key would actually block the
+  -- delete. Where there is no such constraint — newer Supabase projects, this
+  -- one included — nulling `owner` would throw away the record of who
+  -- uploaded a file for no benefit at all.
+  select exists (
+    select 1
+      from pg_constraint con
+     where con.contype   = 'f'
+       and con.confrelid = 'auth.users'::regclass
+       and con.conrelid  = 'storage.objects'::regclass
+       and con.confdeltype in ('a', 'r')   -- NO ACTION / RESTRICT
+  ) into v_blocking;
+
+  if not v_blocking then
+    raise notice 'storage.objects has no blocking reference to auth.users - leaving uploader attribution intact';
     return;
   end if;
 
