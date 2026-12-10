@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Loader2, Check, Upload, X } from 'lucide-react';
+import { ArrowRight, Loader2, Check } from 'lucide-react';
 import { submitMembership, uploadApplicantPhoto } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { membership, site } from '../data/content.js';
+import { AvatarPicker } from '../components/AvatarPicker.jsx';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
 
@@ -32,8 +33,6 @@ const EMPTY = {
   consentPublic: false,
 };
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // matches the bucket's file_size_limit
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function Join() {
   useSeo(pageMeta('/join'));
@@ -44,7 +43,7 @@ export default function Join() {
     fullName: profile?.full_name ?? '',
     email: profile?.email ?? user?.email ?? '',
   }));
-  const [photo, setPhoto] = useState(null); // { file, preview }
+  const [photo, setPhoto] = useState(null); // a File, held until submit
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
@@ -52,30 +51,6 @@ export default function Join() {
   const set = (k) => (e) =>
     setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-  const onPickPhoto = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError('');
-
-    // Check here as well as in the bucket: a client-side message is far more
-    // useful than the storage API's error after a slow failed upload.
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setError('Photos must be a JPEG, PNG or WebP image.');
-      e.target.value = '';
-      return;
-    }
-    if (file.size > MAX_PHOTO_BYTES) {
-      setError('That photo is larger than 5 MB. Please choose a smaller one.');
-      e.target.value = '';
-      return;
-    }
-    setPhoto({ file, preview: URL.createObjectURL(file) });
-  };
-
-  const clearPhoto = () => {
-    if (photo?.preview) URL.revokeObjectURL(photo.preview);
-    setPhoto(null);
-  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -86,7 +61,7 @@ export default function Join() {
     // the applicant can simply press submit again.
     let photoPath = null;
     if (photo) {
-      const { data, error: upErr } = await uploadApplicantPhoto(photo.file);
+      const { data, error: upErr } = await uploadApplicantPhoto(photo);
       if (upErr) {
         setBusy(false);
         setError(`We couldn’t upload that photo: ${upErr}`);
@@ -197,24 +172,13 @@ export default function Join() {
               </label>
 
               <div className="admin-span">
-                <span className="form-label">Photo</span>
-                {photo ? (
-                  <div className="photo-pick">
-                    <img src={photo.preview} alt="" className="photo-pick__preview" />
-                    <button className="btn btn--outline-navy" type="button" onClick={clearPhoto}>
-                      <X size={16} /> Remove
-                    </button>
-                  </div>
-                ) : (
-                  <label className="photo-pick__drop">
-                    <Upload size={18} />
-                    <span>Choose a photo — JPEG, PNG or WebP, up to 5 MB</span>
-                    <input type="file" accept={ALLOWED_TYPES.join(',')} onChange={onPickPhoto} hidden />
-                  </label>
-                )}
-                <small>
-                  Only the membership team can see this until your application is approved.
-                </small>
+                <AvatarPicker
+                  value={photo}
+                  onChange={setPhoto}
+                  name={form.fullName}
+                  label="Photo"
+                  hint="Only the membership team can see this until your application is approved."
+                />
               </div>
 
               <label className="admin-span checkbox-row">

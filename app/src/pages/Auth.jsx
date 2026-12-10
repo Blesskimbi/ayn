@@ -13,6 +13,8 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { STAFF_ROLES } from '../lib/admin.js';
 import { site } from '../data/content.js';
+import { AvatarPicker } from '../components/AvatarPicker.jsx';
+import { uploadApplicantPhoto } from '../lib/api.js';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
 
@@ -142,6 +144,9 @@ export function SignUp() {
   const navigate = useNavigate();
   const { configured } = useAuth();
   const [form, setForm] = useState({ fullName: '', email: '', password: '' });
+  // Held as a File until submit. Uploading on selection would leave an
+  // orphaned object in the bucket every time someone changed their mind.
+  const [photo, setPhoto] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -157,7 +162,23 @@ export function SignUp() {
     }
 
     setBusy(true);
-    const { data, error: err } = await signUp(form.email, form.password, form.fullName);
+
+    // Upload before creating the account: the object name has to travel with
+    // the sign-up call so the handle_new_user trigger can attach it to the
+    // new profile row. The bucket's INSERT policy already allows an
+    // unauthenticated upload — the public membership form depends on it.
+    let photoPath = null;
+    if (photo) {
+      const { data: up, error: upErr } = await uploadApplicantPhoto(photo);
+      if (upErr) {
+        setBusy(false);
+        setError(`We couldn't upload that photo: ${upErr}`);
+        return;
+      }
+      photoPath = up.path;
+    }
+
+    const { data, error: err } = await signUp(form.email, form.password, form.fullName, photoPath);
     setBusy(false);
 
     if (err) {
@@ -232,6 +253,14 @@ export function SignUp() {
           />
           <small>At least 8 characters.</small>
         </label>
+
+        <AvatarPicker
+          value={photo}
+          onChange={setPhoto}
+          name={form.fullName}
+          label="Profile photo (optional)"
+          hint="JPEG, PNG or WebP, up to 5 MB. You can add or change this later."
+        />
 
         {error && <p className="auth-card__error">{error}</p>}
         {notice && <p className="auth-card__notice">{notice}</p>}

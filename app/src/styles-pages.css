@@ -687,3 +687,50 @@
 @media (max-width: 860px) {
   .contact-cards { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Profile picture picker — sign-up, membership form, ambassador dashboard
+   ========================================================================== */
+.avatar-pick__row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.avatar-pick__preview {
+  width: 92px;
+  height: 92px;
+  flex: none;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: #f2f3f7;
+}
+.avatar-pick__preview--empty {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: #c9ccd4;
+  color: var(--text);
+}
+.avatar-pick__preview--empty span {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--navy);
+}
+.avatar-pick__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.avatar-pick__actions .photo-pick__drop { margin: 0; }
+.avatar-pick__actions .btn { width: auto; }
+
+@media (max-width: 560px) {
+  .avatar-pick__row { gap: 14px; }
+  .avatar-pick__preview { width: 76px; height: 76px; }
+  .avatar-pick__actions { width: 100%; }
+  .avatar-pick__actions .photo-pick__drop { flex: 1; justify-content: center; }
+}

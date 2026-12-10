@@ -371,6 +371,43 @@ export async function signIn(email, password) {
 }
 
 /**
+ * The signed-in account's own avatar path.
+ *
+ * public.profiles.photo_path is the account picture: private to its owner and
+ * to membership staff. It is NOT what the public ambassador directory shows —
+ * that is volunteers.photo_path on an approved, consented profile, which the
+ * review workflow governs and this function cannot touch.
+ */
+export async function getMyAvatarPath() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('profiles')
+    .select('photo_path')
+    .maybeSingle();
+
+  return { data: data?.photo_path ?? null, error: error?.message ?? null };
+}
+
+/** Update it. The "profiles: owner updates own" policy pins this to auth.uid(). */
+export async function updateMyAvatarPath(photoPath) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data: who } = await guard.client.auth.getUser();
+  const id = who?.user?.id;
+  if (!id) return fail('Not signed in.');
+
+  const { error } = await guard.client
+    .from('profiles')
+    .update({ photo_path: photoPath || null })
+    .eq('id', id);
+
+  return { data: null, error: error?.message ?? null };
+}
+
+/**
  * Where Supabase should send the user after they click a link in an email.
  *
  * Built from the live origin rather than a build-time constant, so the same
@@ -386,7 +423,7 @@ export function authRedirectTo(next = '') {
   return next ? `${base}?next=${encodeURIComponent(next)}` : base;
 }
 
-export async function signUp(email, password, fullName) {
+export async function signUp(email, password, fullName, photoPath = null) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
@@ -396,7 +433,13 @@ export async function signUp(email, password, fullName) {
     options: {
       // Stored on the user record for convenience only — never read for
       // authorisation. The role in public.profiles is the source of truth.
-      data: { full_name: fullName },
+      // photo_path rides along so the handle_new_user trigger can put it on
+      // the new profile row: the account does not exist yet, so there is
+      // nothing to update afterwards, and with email confirmation on there is
+      // no session either. The trigger refuses a path that any other profile,
+      // member or volunteer already claims, because this metadata is
+      // attacker-controlled.
+      data: { full_name: fullName, photo_path: photoPath || null },
       emailRedirectTo: authRedirectTo('/profile'),
     },
   });

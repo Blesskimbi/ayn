@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { Loader2, Save, ShieldCheck, Clock, XCircle, Award } from 'lucide-react';
-import { Loader2 as Spin, Upload, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
-import { uploadApplicantPhoto, signedPhotoUrl } from '../lib/api.js';
-import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
+import { uploadApplicantPhoto, signedPhotoUrl, updateMyAvatarPath } from '../lib/api.js';
+import { AvatarPicker } from '../components/AvatarPicker.jsx';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
 import {
@@ -31,133 +30,16 @@ const EMPTY = {
   consentPublic: false,
 };
 
-/**
- * The ambassador's own portrait.
- *
- * It used to be impossible to add one from this page: the column existed and
- * the directory rendered it, but the only way to fill it in was the seed
- * file. Uploads go to the private member-photos bucket, which the storage
- * policy already lets an owner write and replace; the directory signs the key
- * when it displays the card.
- */
-function PhotoField({ value, onChange }) {
-  const [preview, setPreview] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    if (!value) {
-      setPreview(null);
-      return undefined;
-    }
-    // A stored key is not a URL — the bucket is private, so it has to be
-    // signed before it can go in an <img src>.
-    signedPhotoUrl(value).then(({ data }) => {
-      if (active) setPreview(data ?? null);
-    });
-    return () => {
-      active = false;
-    };
-  }, [value]);
-
-  const onPick = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError('');
-    setNote('');
-    if (!file.type.startsWith('image/')) {
-      setError('That file is not an image.');
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Photos must be 10 MB or smaller.');
-      return;
-    }
-
-    setBusy(true);
-    const shrunk = await optimiseImage(file, { maxEdge: 800 });
-    const { data, error: err } = await uploadApplicantPhoto(shrunk.file);
-    setBusy(false);
-    e.target.value = '';
-
-    if (err) {
-      setError(err);
-      return;
-    }
-    if (shrunk.changed) {
-      setNote(`Optimised ${prettyBytes(shrunk.before)} to ${prettyBytes(shrunk.after)} before upload.`);
-    }
-    onChange(data.path);
-  };
-
-  return (
-    <div className="admin-span">
-      <span className="form-label">Profile photo</span>
-      {preview ? (
-        <img className="photo-pick__preview" src={preview} alt="Your profile photo" />
-      ) : (
-        <div className="photo-pick__empty" aria-hidden="true">
-          <ImageIcon size={22} strokeWidth={1.5} />
-        </div>
-      )}
-      <div className="photo-pick">
-        <label className="photo-pick__drop">
-          {busy ? <Spin size={18} className="spin" /> : <Upload size={18} />}
-          <span>{busy ? 'Uploading…' : value ? 'Replace photo' : 'Upload a photo'}</span>
-          <input type="file" accept="image/*" hidden onChange={onPick} disabled={busy} />
-        </label>
-        {value && (
-          <button className="btn btn--outline-navy" type="button" onClick={() => onChange(null)}>
-            Remove
-          </button>
-        )}
-      </div>
-      <p className="form-hint">
-        {note || 'Large photos are resized and converted automatically. Shown only once your profile is approved and public.'}
-      </p>
-      {error && <p className="auth-card__error">{error}</p>}
-    </div>
-  );
-}
-
-const csv = (arr) => (arr ?? []).join(', ');
-const parseCsv = (s) =>
-  s
-    .split(',')
-    .map((x) => x.trim())
-    .filter(Boolean);
-
-/** Status chip — mirrors the row's review state from the database. */
-function StatusChip({ status, isMentor }) {
-  const map = {
-    approved: { Icon: ShieldCheck, label: 'Approved — visible in the directory', cls: 'ok' },
-    pending: { Icon: Clock, label: 'Pending review', cls: 'wait' },
-    rejected: { Icon: XCircle, label: 'Not approved', cls: 'bad' },
-  };
-  const { Icon, label, cls } = map[status] ?? map.pending;
-
-  return (
-    <div className="status-row">
-      <span className={`status-chip status-chip--${cls}`}>
-        <Icon size={15} /> {label}
-      </span>
-      {isMentor && (
-        <span className="vol-badge">
-          <Award size={13} /> Mentor
-        </span>
-      )}
-    </div>
-  );
-}
-
 export default function MyProfile() {
   useSeo(pageMeta('/profile'));
 
   const { user, profile, loading: authLoading, configured } = useAuth();
   const [row, setRow] = useState(null);
   const [form, setForm] = useState(EMPTY);
+  // A newly chosen File, uploaded on save; and a signed URL for whatever is
+  // already stored, which is private and so has to be signed to be shown.
+  const [photo, setPhoto] = useState(null);
+  const [savedPhotoUrl, setSavedPhotoUrl] = useState(null);
   const [state, setState] = useState('loading');
   const [msg, setMsg] = useState({ kind: '', text: '' });
 
@@ -199,6 +81,23 @@ export default function MyProfile() {
     });
   }, [user, profile?.full_name]);
 
+  // member-photos is private, so a stored object name is not a URL. Sign it
+  // for the preview; it resolves only because the row already points at it,
+  // which is what makes the viewer its owner.
+  useEffect(() => {
+    let active = true;
+    if (!form.photoPath) {
+      setSavedPhotoUrl(null);
+      return undefined;
+    }
+    signedPhotoUrl(form.photoPath).then(({ data }) => {
+      if (active) setSavedPhotoUrl(data ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [form.photoPath]);
+
   if (authLoading) {
     return (
       <section className="section">
@@ -218,9 +117,24 @@ export default function MyProfile() {
     setMsg({ kind: '', text: '' });
     setState('saving');
 
+    // Upload first so a storage failure cannot leave the row pointing at an
+    // object that does not exist.
+    let photoPath = form.photoPath;
+    if (photo) {
+      const { data: up, error: upErr } = await uploadApplicantPhoto(photo);
+      if (upErr) {
+        setMsg({ kind: 'error', text: `We couldn't upload that photo: ${upErr}` });
+        setState('ready');
+        return;
+      }
+      photoPath = up.path;
+    }
+
+    const payload = { ...form, photoPath };
+
     const result = row
-      ? await updateMyVolunteerProfile(row.id, form)
-      : await createMyVolunteerProfile(form, user.id);
+      ? await updateMyVolunteerProfile(row.id, payload)
+      : await createMyVolunteerProfile(payload, user.id);
 
     if (result.error) {
       setMsg({ kind: 'error', text: result.error });
@@ -228,8 +142,18 @@ export default function MyProfile() {
       return;
     }
 
+    // Keep the account avatar in step. The two serve different purposes —
+    // this one is private to the account, the volunteer row's copy is what
+    // the directory publishes after approval — but a person who sets their
+    // picture here means both.
+    if (photoPath !== form.photoPath || photo) {
+      await updateMyAvatarPath(photoPath);
+    }
+
     const { data } = await getMyVolunteerProfile();
     setRow(data);
+    setForm((f) => ({ ...f, photoPath }));
+    setPhoto(null);
     setState('ready');
     setMsg({
       kind: 'ok',
@@ -263,7 +187,14 @@ export default function MyProfile() {
           <form className="profile-form" onSubmit={onSubmit}>
             <h3 className="vol-profile__h">About you</h3>
             <div className="profile-grid">
-              <PhotoField value={form.photoPath} onChange={(photoPath) => set({ photoPath })} />
+              <AvatarPicker
+                value={photo}
+                onChange={setPhoto}
+                existingUrl={savedPhotoUrl}
+                name={form.fullName}
+                label="Profile photo"
+                hint="Shown on your public ambassador card once an administrator approves your profile."
+              />
               <label>
                 Full name
                 <input required value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} />
