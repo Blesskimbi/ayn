@@ -1,21 +1,27 @@
 -- ============================================================================
--- AYN — development seed: one admin and six sample users.
+-- AYN — LOCAL DEVELOPMENT SEED. Never run this against production.
 --
---   supabase db query --linked -f supabase/seed.sql
+-- This file used to carry one shared password in plain text, in a public
+-- repository, for seven accounts — one of which it promotes to `admin`. That
+-- is why those accounts must be removed from any live database, and why the
+-- password must be treated as burned. It is not coming back into this file.
 --
--- Re-runnable: it deletes anything on @ayn.test first, then re-inserts.
--- All accounts share one password, recorded below.
+-- The password now has to be supplied at run time and is never written down:
 --
---   ┌──────────────────────────────────────────────────────────────────────┐
---   │  DEV CREDENTIALS — NOT FOR PRODUCTION                                │
---   │  password for every seeded account:  ***REMOVED-SEE-SECURITY-MD***                     │
---   │  admin:    admin@ayn.test                                            │
---   │  members:  amara@ayn.test  kwame@ayn.test  ngozi@ayn.test            │
---   │            thandiwe@ayn.test  yusuf@ayn.test  chidi@ayn.test         │
---   │                                                                      │
---   │  Delete these accounts before the site goes live. Anyone with the    │
---   │  repo has the password.                                              │
---   └──────────────────────────────────────────────────────────────────────┘
+--   psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 \
+--     -c "set ayn.seed_password = 'pick-something-local'" \
+--     -f supabase/seed.sql
+--
+-- (`supabase db query -f` cannot carry the setting, so use psql against the
+-- local database URL from `supabase status`.)
+--
+-- Two safeguards below refuse to run if this is not a throwaway database:
+--   1. the password must be supplied, and must not be trivial;
+--   2. the database must contain no real accounts.
+--
+-- Accounts created: admin@ayn.test plus six members on @ayn.test. `.test` is
+-- reserved by RFC 2606 and can never receive mail, which is what makes them
+-- safe to recognise and delete wholesale.
 --
 -- Coverage — the sample set exercises every RLS branch:
 --   approved + consented   → visible in member_directory
@@ -25,6 +31,36 @@
 -- ============================================================================
 
 begin;
+
+-- ------------------------------------------------------------- safeguards --
+do $$
+declare
+  v_password text := current_setting('ayn.seed_password', true);
+  v_real_accounts int;
+begin
+  if v_password is null or length(v_password) < 12 then
+    raise exception using
+      message = 'seed refused: no password supplied',
+      detail  = 'This seed will not invent a password, and will not carry one '
+             || 'in the repository. Supply one at run time and keep it local.',
+      hint    = 'psql "$LOCAL_DB_URL" -c "set ayn.seed_password = ''at-least-12-chars''" -f supabase/seed.sql';
+  end if;
+
+  -- The real protection. A database holding even one account that is not a
+  -- fixture is somebody's real environment, and this file would create a
+  -- known-credential administrator in it.
+  select count(*) into v_real_accounts
+    from auth.users
+   where email is null or email not like '%@ayn.test';
+
+  if v_real_accounts > 0 then
+    raise exception using
+      message = format('seed refused: this database has %s real account(s)', v_real_accounts),
+      detail  = 'Seeding would add an administrator whose password is known to '
+             || 'whoever ran this command, alongside real users.',
+      hint    = 'Run it only against a local or throwaway database.';
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------- cleanup --
 delete from public.volunteers where email like '%@ayn.test';
@@ -55,7 +91,7 @@ select
   'authenticated',
   'authenticated',
   u.email,
-  extensions.crypt('***REMOVED-SEE-SECURITY-MD***', extensions.gen_salt('bf')),
+  extensions.crypt(current_setting('ayn.seed_password'), extensions.gen_salt('bf')),
   now(), now(), now(),
   '{"provider":"email","providers":["email"]}'::jsonb,
   jsonb_build_object('full_name', u.full_name),

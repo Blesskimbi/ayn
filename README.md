@@ -42,6 +42,9 @@ The repo root is **not** the app root, so everything Vercel needs is declared in
    | `VITE_SUPABASE_URL` | `https://florlsabrjgzqfuztewb.supabase.co` |
    | `VITE_SUPABASE_ANON_KEY` | the project's publishable (anon) key |
 
+   Set both for **Preview** as well as Production, or preview deployments
+   build without a database and every data-backed section renders empty.
+
    Only the **anon/publishable** key belongs here — `VITE_*` vars are compiled
    into the JS bundle and shipped to every visitor. The `service_role` key must
    never be set on this project. Row access is enforced by RLS in the database.
@@ -125,18 +128,33 @@ alter table public.profiles enable trigger profiles_guard_role;
 
 After that, every role change goes through **Staff & roles** in the dashboard.
 
-### Before going live
+### Seeding a development database
 
-Delete the development accounts seeded by `supabase/seed.sql` — one admin and
-six members on `@ayn.test`, all sharing a password committed in this repo:
+`supabase/seed.sql` creates one admin and six members on `@ayn.test` so the
+admin console and the RLS branches can be exercised locally.
 
-```sql
-delete from auth.users where email like '%@ayn.test';
+It no longer contains a password. One must be supplied at run time, and the
+script refuses to run at all if the database already holds an account that is
+not a fixture:
+
+```bash
+psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 \
+  -c "set ayn.seed_password = 'pick-something-local'" \
+  -f supabase/seed.sql
 ```
 
-That cascades to their profiles, applications and volunteer rows. The twenty
-demo volunteer profiles and their DiceBear avatars under
-`app/public/img/volunteers/` go with them.
+The earlier version of this file did carry a shared password in plain text, in
+this public repository, for an account holding the `admin` role. Treat that
+password as compromised wherever it was reused. Removing it from the current
+revision does not remove it from Git history — see `SECURITY.md`.
+
+### Before going live
+
+Remove the seeded fixtures from any database that is reachable from the
+internet. `supabase/migrations/20261210120000_remove_demo_content.sql` does
+this, reports what it touched and aborts if anything survives. It deletes the
+fixture volunteers, members and accounts, and unpublishes (never deletes) the
+three seeded testimonials.
 
 ### Why the SPA rewrite matters
 

@@ -18,7 +18,7 @@ select 'password hashes valid',
        case when count(*) filter (where ok) = count(*) then 'PASS' else 'FAIL' end,
        format('%s of %s verify', count(*) filter (where ok), count(*))
 from (
-  select encrypted_password = extensions.crypt('***REMOVED-SEE-SECURITY-MD***', encrypted_password) as ok
+  select encrypted_password = extensions.crypt(current_setting('ayn.seed_password'), encrypted_password) as ok
   from auth.users where email like '%@ayn.test'
 ) t;
 
