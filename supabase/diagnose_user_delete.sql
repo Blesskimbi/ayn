@@ -4,61 +4,96 @@
 -- Paste into: Supabase Dashboard → SQL Editor → New query → Run.
 -- READ ONLY. This changes nothing.
 --
+-- Deliberately ONE statement. The SQL editor only shows the last result set,
+-- so a script of several queries silently throws away everything but the tail.
+--
 -- The dashboard swallows the real Postgres message. Deleting an auth.users row
 -- fails when something references it that is not set up to let go: a foreign
 -- key with NO ACTION or RESTRICT, or a trigger that raises. Every foreign key
 -- in AYN's own schema is CASCADE or SET NULL, so the cause is almost certainly
 -- in a schema we do not own — usually storage.objects.owner, which points at
 -- auth.users and in many projects has no ON DELETE action at all.
+--
+-- Read the output top down: anything in the first block marked BLOCKS DELETE
+-- is the problem.
 -- ============================================================================
 
--- ---------------------------------------------------------------- 1 of 3 ---
--- Every foreign key pointing at auth.users, and whether it blocks a delete.
--- Anything listed as "BLOCKS DELETE" is the problem.
-select
-  con.conrelid::regclass::text as referencing_table,
-  att.attname::text            as column_name,
-  case con.confdeltype
-    when 'a' then 'NO ACTION  <-- BLOCKS DELETE'
-    when 'r' then 'RESTRICT   <-- BLOCKS DELETE'
-    when 'c' then 'CASCADE    (row goes too)'
-    when 'n' then 'SET NULL   (row stays, link cleared)'
-    when 'd' then 'SET DEFAULT'
-  end                          as on_delete
-from pg_constraint con
-join lateral unnest(con.conkey) with ordinality as k(attnum, ord) on true
-join pg_attribute att
-  on att.attrelid = con.conrelid
- and att.attnum   = k.attnum
-where con.contype = 'f'
-  and con.confrelid = 'auth.users'::regclass
-order by
-  case con.confdeltype when 'a' then 0 when 'r' then 0 else 1 end,
-  referencing_table;
+with fixtures as (
+  select id, email from auth.users where email like '%@ayn.test'
+),
 
--- ---------------------------------------------------------------- 2 of 3 ---
+-- Every foreign key pointing at auth.users, anywhere in the database.
+fks as (
+  select
+    case con.confdeltype when 'a' then 1 when 'r' then 1 else 3 end as sort,
+    'foreign key'::text                                             as kind,
+    con.conrelid::regclass::text                                    as object,
+    att.attname::text                                               as part,
+    case con.confdeltype
+      when 'a' then 'NO ACTION  <-- BLOCKS DELETE'
+      when 'r' then 'RESTRICT   <-- BLOCKS DELETE'
+      when 'c' then 'CASCADE    (row goes too)'
+      when 'n' then 'SET NULL   (row stays, link cleared)'
+      when 'd' then 'SET DEFAULT'
+    end::text                                                       as note
+  from pg_constraint con
+  join lateral unnest(con.conkey) with ordinality as k(attnum, ord) on true
+  join pg_attribute att
+    on att.attrelid = con.conrelid
+   and att.attnum   = k.attnum
+  where con.contype  = 'f'
+    and con.confrelid = 'auth.users'::regclass
+),
+
 -- What the fixture accounts own in storage. These are FILES, not fixtures:
--- if anyone uploaded a real event photo or article image while signed in as
--- admin@ayn.test, it is owned by that account and must NOT be deleted.
-select
-  o.bucket_id,
-  count(*) as objects_owned_by_fixture_accounts
-from storage.objects o
-join auth.users u on u.id = o.owner
-where u.email like '%@ayn.test'
-group by o.bucket_id
-order by o.bucket_id;
+-- anything uploaded while signed in as admin@ayn.test is real AYN content and
+-- must be kept. Ownership gets detached, the object stays.
+owned as (
+  select
+    2                                                 as sort,
+    'storage objects'::text                           as kind,
+    o.bucket_id::text                                 as object,
+    count(*)::text                                    as part,
+    'owned by a fixture account - keep the files'::text as note
+  from storage.objects o
+  join fixtures f on f.id = o.owner
+  group by o.bucket_id
+),
 
--- ---------------------------------------------------------------- 3 of 3 ---
--- Triggers on auth.users. AYN adds exactly one, AFTER INSERT. Anything else
--- that fires on DELETE is worth a look.
-select tgname as trigger_name,
-       case
-         when tgtype::int & 4  > 0 then 'INSERT'
-         when tgtype::int & 8  > 0 then 'DELETE'
-         when tgtype::int & 16 > 0 then 'UPDATE'
-       end as fires_on,
-       tgenabled as enabled
-from pg_trigger
-where tgrelid = 'auth.users'::regclass
-  and not tgisinternal;
+-- Triggers on auth.users. AYN adds exactly one, AFTER INSERT.
+trgs as (
+  select
+    4                                                 as sort,
+    'trigger'::text                                   as kind,
+    tgname::text                                      as object,
+    case
+      when tgtype::int & 4  > 0 then 'INSERT'
+      when tgtype::int & 8  > 0 then 'DELETE'
+      when tgtype::int & 16 > 0 then 'UPDATE'
+      else 'other'
+    end::text                                         as part,
+    case tgenabled when 'O' then 'enabled' else 'disabled/replica' end::text as note
+  from pg_trigger
+  where tgrelid = 'auth.users'::regclass
+    and not tgisinternal
+),
+
+-- How many fixture accounts are left to remove.
+summary as (
+  select
+    0                                   as sort,
+    'fixture accounts'::text            as kind,
+    'auth.users'::text                  as object,
+    count(*)::text                      as part,
+    'still present (expect 7 before cleanup, 0 after)'::text as note
+  from fixtures
+)
+
+select kind, object, part, note
+from (
+  select * from summary
+  union all select * from fks
+  union all select * from owned
+  union all select * from trgs
+) rows
+order by sort, object;
