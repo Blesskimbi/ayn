@@ -243,7 +243,7 @@ h4 { font-size: 18px; line-height: 1.4; }
   transition: all var(--dur) var(--ease);
 }
 .nav__link:hover,
-.nav__item--active > .nav__link { color: var(--crimson); }
+.nav__item--active > .nav__link { color: var(--orange-t); }
 .nav__chev { transition: transform var(--dur) var(--ease); }
 .nav__item:hover .nav__chev { transform: rotate(180deg); }
 
@@ -269,7 +269,7 @@ h4 { font-size: 18px; line-height: 1.4; }
   font-size: 15px;
   transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-.nav__sub a:hover { background: #fdf3ec; color: var(--crimson); }
+.nav__sub a:hover { background: #fdf3ec; color: var(--orange-t); }
 
 .nav-toggle {
   display: none;
@@ -512,7 +512,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 }
 .member__country { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; color: rgba(255,255,255,.65); font-size: 13px; }
 .member__more { color: var(--white); font-size: 14px; font-weight: 600; }
-.member__more:hover { color: var(--orange); }
+.member__more:hover { color: var(--orange-t); }
 .team__foot { margin-top: 42px; text-align: center; }
 
 /* ==========================================================================
@@ -653,7 +653,7 @@ h4 { font-size: 18px; line-height: 1.4; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.post h3:hover { color: var(--crimson); }
+.post h3:hover { color: var(--orange-t); }
 
 /* ==========================================================================
    Contact — grey form panel beside a crimson info panel
@@ -932,7 +932,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .sdg__head { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
 .sdg__num {
   display: block;
-  color: var(--crimson);
+  color: var(--orange-t);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .14em;
@@ -1238,7 +1238,7 @@ h4 { font-size: 18px; line-height: 1.4; }
   transition: all var(--dur) var(--ease);
 }
 .auth__login svg { flex: none; }
-.auth__login:hover { color: var(--crimson); background: rgba(160, 2, 59, .06); }
+.auth__login:hover { color: var(--orange-t); background: rgba(160, 2, 59, .06); }
 .auth__login:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 
 /* The profile link is icon-only on desktop (see the note above), so it keeps
