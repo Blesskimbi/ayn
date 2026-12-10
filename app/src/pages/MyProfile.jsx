@@ -30,6 +30,36 @@ const EMPTY = {
   consentPublic: false,
 };
 
+const csv = (arr) => (arr ?? []).join(', ');
+const parseCsv = (s) =>
+  s
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+/** Status chip — mirrors the row's review state from the database. */
+function StatusChip({ status, isMentor }) {
+  const map = {
+    approved: { Icon: ShieldCheck, label: 'Approved — visible in the directory', cls: 'ok' },
+    pending: { Icon: Clock, label: 'Pending review', cls: 'wait' },
+    rejected: { Icon: XCircle, label: 'Not approved', cls: 'bad' },
+  };
+  const { Icon, label, cls } = map[status] ?? map.pending;
+
+  return (
+    <div className="status-row">
+      <span className={`status-chip status-chip--${cls}`}>
+        <Icon size={15} /> {label}
+      </span>
+      {isMentor && (
+        <span className="vol-badge">
+          <Award size={13} /> Mentor
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function MyProfile() {
   useSeo(pageMeta('/profile'));
 
