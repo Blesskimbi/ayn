@@ -186,6 +186,27 @@ export function SignUp() {
       return;
     }
 
+    // Supabase deliberately answers a sign-up for an already-registered
+    // address with a success-shaped response and sends nothing — otherwise
+    // this form becomes a way to discover who has an account. It signals the
+    // case by returning a user with no identities.
+    //
+    // Telling someone "we sent you a link" when nothing was sent leaves them
+    // waiting on an email that will never arrive, which is exactly what
+    // happened in testing. This keeps Supabase's ambiguity — it still does
+    // not confirm whether the address is registered — while saying something
+    // true and pointing at the way out.
+    const alreadyRegistered =
+      Array.isArray(data?.user?.identities) && data.user.identities.length === 0;
+
+    if (alreadyRegistered) {
+      setNotice(
+        `If ${form.email} isn't already registered, a confirmation link is on its way. `
+        + `If it is, sign in instead — or reset your password if you've forgotten it.`
+      );
+      return;
+    }
+
     // With email confirmation switched on, Supabase returns a user but no
     // session. Say so rather than bouncing to a page that will be empty.
     if (!data?.session) {
