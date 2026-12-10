@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Mail,
   MapPin,
+  Phone,
   Loader2,
   CalendarDays,
   Newspaper,
@@ -47,6 +48,9 @@ import {
   site,
 } from '../data/content.js';
 import { useReveal, useCountUp, useInterval, useRemote } from '../hooks.js';
+import { Img, variantAtLeast } from './Img.jsx';
+import { useJsonLd } from '../lib/useSeo.js';
+import { eventSchema } from '../lib/seo.js';
 import {
   getLeadership,
   getTestimonials,
@@ -67,9 +71,54 @@ const icons = {
   TrendingUp,
 };
 
+/**
+ * Width to request for a full-bleed CSS background.
+ *
+ * Starts at the phone value on both sides of hydration so the markup matches,
+ * then measures once on mount. A background holds no layout, so swapping the
+ * URL afterwards cannot shift the page.
+ */
+function useBackgroundWidth() {
+  const [width, setWidth] = useState(800);
+
+  useEffect(() => {
+    const measure = () => setWidth(window.innerWidth > 900 ? 1600 : 800);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  return width;
+}
+
 /* ------------------------------------------------------------------- Hero */
 export function Hero() {
   const active = useInterval(hero.slides.length, 4000);
+
+  /**
+   * Six slides, six background images — all of them were being requested
+   * before the hero had painted, roughly 1.2 MB competing with the one image
+   * the visitor can actually see. Only the current slide and the next one
+   * carry a background-image; the rest attach as the carousel reaches them.
+   *
+   * The first render asks for slides 0 and 1 on the server and in the
+   * browser alike, so the prerendered HTML and the hydrated DOM agree, and
+   * index.html preloads slide 0 for LCP.
+   */
+  const [loaded, setLoaded] = useState(() => new Set([0, 1 % hero.slides.length]));
+
+  const slideWidth = useBackgroundWidth();
+
+  useEffect(() => {
+    const next = (active + 1) % hero.slides.length;
+    setLoaded((prev) => {
+      if (prev.has(active) && prev.has(next)) return prev;
+      const grown = new Set(prev);
+      grown.add(active);
+      grown.add(next);
+      return grown;
+    });
+  }, [active]);
 
   return (
     <section className="hero" id="home">
@@ -78,7 +127,11 @@ export function Hero() {
           <div
             key={src}
             className={`hero__slide${i === active ? ' is-active' : ''}`}
-            style={{ backgroundImage: `url('${src}')` }}
+            style={
+              loaded.has(i)
+                ? { backgroundImage: `url('${variantAtLeast(src, slideWidth)}')` }
+                : undefined
+            }
           />
         ))}
       </div>
@@ -105,8 +158,13 @@ export function Pillars() {
   const ref = useReveal();
 
   return (
-    <section className="focus">
+    <section className="focus" aria-labelledby="pillars-heading">
       <div className="container">
+        {/* The panel is deliberately untitled in the design, but the cards
+            below are h3 and the page would jump from h1 straight to h3. */}
+        <h2 className="sr-only" id="pillars-heading">
+          What African Youth Nexus focuses on
+        </h2>
         <div className="focus__panel reveal" ref={ref}>
           {pillars.map((p) => {
             const Icon = icons[p.icon];
@@ -135,7 +193,12 @@ export function About() {
     <section className="section" id="about">
       <div className="container about__grid">
         <div className="about__media reveal" ref={ref}>
-          <img className="about__tall" src={about.photoTall} alt="" loading="lazy" />
+          <Img
+            className="about__tall"
+            src={about.photoTall}
+            alt={about.photoTallAlt}
+            sizes="(max-width: 900px) 92vw, 36vw"
+          />
 
           <div className="about__stat" ref={statRef}>
             <Users size={40} strokeWidth={1.5} />
@@ -148,10 +211,15 @@ export function About() {
             </span>
           </div>
 
-          <img className="about__wide" src={about.photoWide} alt="" loading="lazy" />
+          <Img
+            className="about__wide"
+            src={about.photoWide}
+            alt={about.photoWideAlt}
+            sizes="(max-width: 900px) 92vw, 36vw"
+          />
 
           <div className="about__caption">
-            <h3>{about.caption.title}</h3>
+            <p className="about__caption-title">{about.caption.title}</p>
             <p>{about.caption.body}</p>
           </div>
         </div>
@@ -352,7 +420,12 @@ export function Programmes() {
           >
             {programmes.items.map((p) => (
               <article className="carousel__cell" key={p.title}>
-                <img className="project__img" src={p.img} alt="" loading="lazy" />
+                <Img
+                  className="project__img"
+                  src={p.img}
+                  alt={`AYN programme: ${p.title}`}
+                  sizes="(max-width: 760px) 86vw, (max-width: 1024px) 44vw, 360px"
+                />
                 <div className="project__body">
                   <h3>{p.title}</h3>
                   <p>{p.body}</p>
@@ -393,12 +466,24 @@ export function Programmes() {
   );
 }
 
-/** Cards visible at once, matching the CSS breakpoints. */
+/**
+ * Cards visible at once, matching the CSS breakpoints.
+ *
+ * Starts at the desktop value on both sides of hydration and measures in an
+ * effect. Reading window.innerWidth during the first render would mean the
+ * prerendered HTML (rendered in Node, where there is no window) and a phone's
+ * first render disagree about the track's transform, which React has to
+ * notice and patch. The carousel is a horizontal scroller on small screens
+ * anyway, so nothing is visibly wrong for the one frame before the effect.
+ */
+const PER_VIEW_SSR = 3;
+
 function usePerView() {
-  const [n, setN] = useState(perViewFor);
+  const [n, setN] = useState(PER_VIEW_SSR);
 
   useEffect(() => {
     const onResize = () => setN(perViewFor());
+    onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -407,10 +492,10 @@ function usePerView() {
 }
 
 function perViewFor() {
-  if (typeof window === 'undefined') return 3;
+  if (typeof window === 'undefined') return PER_VIEW_SSR;
   if (window.innerWidth <= 760) return 1;
   if (window.innerWidth <= 1024) return 2;
-  return 3;
+  return PER_VIEW_SSR;
 }
 
 /* ------------------------------------------------------------------- Team */
@@ -484,7 +569,13 @@ export function Team() {
               return (
                 <article className="member" key={m.id}>
                   {photo ? (
-                    <img className="member__img" src={photo} alt="" loading="lazy" />
+                    <img
+                      className="member__img"
+                      src={photo}
+                      alt={`${m.full_name}${m.role_title ? ', ' + m.role_title : ''} at African Youth Nexus`}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   ) : (
                     <div className="member__avatar" aria-hidden="true">
                       <span>{m.initials || initialsOf(m.full_name)}</span>
@@ -535,7 +626,12 @@ export function Ambassadors() {
       <article className="amb-card" key={members ? m.id : i}>
         <div className="amb-card__img-wrap">
           {photo ? (
-            <img className="amb-card__img" src={photo} alt={name} loading="lazy" />
+            <Img
+              className="amb-card__img"
+              src={photo}
+              alt={name}
+              sizes="(max-width: 760px) 70vw, (max-width: 1024px) 44vw, 280px"
+            />
           ) : (
             <div className="amb-card__fallback" aria-hidden="true">
               <span>{initials}</span>
@@ -611,8 +707,14 @@ export function Ambassadors() {
 
 /* ----------------------------------------------------------------- Cohort */
 export function Cohort() {
+  const bgWidth = useBackgroundWidth();
+
   return (
-    <section className="help" id="cohort" style={{ backgroundImage: `url('${cohort.background}')` }}>
+    <section
+      className="help"
+      id="cohort"
+      style={{ backgroundImage: `url('${variantAtLeast(cohort.background, bgWidth)}')` }}
+    >
       <div className="container">
         <div className="cohort__inner">
           <h2 className="h2" style={{ color: 'var(--white)', marginBottom: '12px' }}>
@@ -775,16 +877,27 @@ const prettyDate = (value) =>
       })
     : '';
 
-/** Shared card used by both Events and Blog — the reference's post pattern. */
+/**
+ * Shared card used by both Events and Blog.
+ *
+ * An item with an `href` becomes a real link. Blog cards used to be dead
+ * text, which meant the articles had no path in from the home page — nothing
+ * for a reader to click and nothing for a crawler to follow.
+ */
 function PostGrid({ items }) {
   return (
     <div className="posts__grid">
       {items.map((p) => {
         const img = publicMediaUrl(p.image_path);
-        return (
-          <article className="post" key={p.id}>
+        const inner = (
+          <>
             {img ? (
-              <img className="post__img" src={img} alt="" loading="lazy" />
+              <Img
+                className="post__img"
+                src={img}
+                alt=""
+                sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 360px"
+              />
             ) : (
               <div className="post__img post__img--blank" aria-hidden="true" />
             )}
@@ -795,6 +908,23 @@ function PostGrid({ items }) {
             </div>
             <h3>{p.title}</h3>
             {p.summary && <p className="post__excerpt">{p.summary}</p>}
+            {p.href && (
+              <span className="vol-card__link">
+                Read article <ArrowRight size={15} />
+              </span>
+            )}
+          </>
+        );
+
+        return p.href ? (
+          <article className="post post--linked" key={p.id}>
+            <Link className="post__link" to={p.href}>
+              {inner}
+            </Link>
+          </article>
+        ) : (
+          <article className="post" key={p.id}>
+            {inner}
           </article>
         );
       })}
@@ -805,6 +935,10 @@ function PostGrid({ items }) {
 /* ----------------------------------------------------------------- Events */
 export function Events() {
   const { state, data, error, reload } = useRemote(() => getEvents({ limit: 6 }), []);
+
+  // Event schema, built only from rows that actually carry a start date —
+  // eventSchema() returns null otherwise rather than inventing one.
+  useJsonLd('events', state === 'ready' ? (data ?? []).map(eventSchema).filter(Boolean) : []);
 
   return (
     <section className="section section--tint" id="events">
@@ -867,15 +1001,25 @@ export function Blog() {
             }
           />
         ) : (
-          <PostGrid
-            items={data.map((p) => ({
-              id: p.id,
-              title: p.title,
-              image_path: p.image_path,
-              summary: p.excerpt,
-              date: [prettyDate(p.published_at), p.category].filter(Boolean).join(' · '),
-            }))}
-          />
+          <>
+            <PostGrid
+              items={data.map((p) => ({
+                id: p.id,
+                title: p.title,
+                image_path: p.image_path,
+                summary: p.excerpt,
+                href: `/blog/${p.slug}`,
+                date: [prettyDate(p.published_at), p.category].filter(Boolean).join(' · '),
+              }))}
+            />
+            {/* Not .show-more: that class is mobile-only furniture for the
+                testimonials strip and is display:none on desktop. */}
+            <div className="posts__more">
+              <Link className="btn btn--outline-navy" to="/blog">
+                All articles <ArrowRight size={18} />
+              </Link>
+            </div>
+          </>
         )}
       </div>
     </section>
@@ -970,9 +1114,14 @@ export function Contact() {
             <h3>{contact.panelTitle}</h3>
             <p>{contact.panelBody}</p>
 
+            {/* Clickable on a phone, which is how most AYN visitors arrive. */}
             <ul className="contact__list">
               <li>
-                <Mail size={17} /> {site.email}
+                <Mail size={17} /> <a href={`mailto:${site.email}`}>{site.email}</a>
+              </li>
+              <li>
+                <Phone size={17} />{' '}
+                <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>
               </li>
               <li>
                 <MapPin size={17} /> {site.locations[0]}

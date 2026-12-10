@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { Loader2, Save, ShieldCheck, Clock, XCircle, Award } from 'lucide-react';
+import { Loader2 as Spin, Upload, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
+import { uploadApplicantPhoto, signedPhotoUrl } from '../lib/api.js';
+import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
+import { useSeo } from '../lib/useSeo.js';
+import { pageMeta } from '../lib/seo.js';
 import {
   getMyVolunteerProfile,
   createMyVolunteerProfile,
@@ -22,8 +27,100 @@ const EMPTY = {
   links: {},
   motivation: '',
   availability: '',
+  photoPath: null,
   consentPublic: false,
 };
+
+/**
+ * The ambassador's own portrait.
+ *
+ * It used to be impossible to add one from this page: the column existed and
+ * the directory rendered it, but the only way to fill it in was the seed
+ * file. Uploads go to the private member-photos bucket, which the storage
+ * policy already lets an owner write and replace; the directory signs the key
+ * when it displays the card.
+ */
+function PhotoField({ value, onChange }) {
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (!value) {
+      setPreview(null);
+      return undefined;
+    }
+    // A stored key is not a URL — the bucket is private, so it has to be
+    // signed before it can go in an <img src>.
+    signedPhotoUrl(value).then(({ data }) => {
+      if (active) setPreview(data ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [value]);
+
+  const onPick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setNote('');
+    if (!file.type.startsWith('image/')) {
+      setError('That file is not an image.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Photos must be 10 MB or smaller.');
+      return;
+    }
+
+    setBusy(true);
+    const shrunk = await optimiseImage(file, { maxEdge: 800 });
+    const { data, error: err } = await uploadApplicantPhoto(shrunk.file);
+    setBusy(false);
+    e.target.value = '';
+
+    if (err) {
+      setError(err);
+      return;
+    }
+    if (shrunk.changed) {
+      setNote(`Optimised ${prettyBytes(shrunk.before)} to ${prettyBytes(shrunk.after)} before upload.`);
+    }
+    onChange(data.path);
+  };
+
+  return (
+    <div className="admin-span">
+      <span className="form-label">Profile photo</span>
+      {preview ? (
+        <img className="photo-pick__preview" src={preview} alt="Your profile photo" />
+      ) : (
+        <div className="photo-pick__empty" aria-hidden="true">
+          <ImageIcon size={22} strokeWidth={1.5} />
+        </div>
+      )}
+      <div className="photo-pick">
+        <label className="photo-pick__drop">
+          {busy ? <Spin size={18} className="spin" /> : <Upload size={18} />}
+          <span>{busy ? 'Uploading…' : value ? 'Replace photo' : 'Upload a photo'}</span>
+          <input type="file" accept="image/*" hidden onChange={onPick} disabled={busy} />
+        </label>
+        {value && (
+          <button className="btn btn--outline-navy" type="button" onClick={() => onChange(null)}>
+            Remove
+          </button>
+        )}
+      </div>
+      <p className="form-hint">
+        {note || 'Large photos are resized and converted automatically. Shown only once your profile is approved and public.'}
+      </p>
+      {error && <p className="auth-card__error">{error}</p>}
+    </div>
+  );
+}
 
 const csv = (arr) => (arr ?? []).join(', ');
 const parseCsv = (s) =>
@@ -56,6 +153,8 @@ function StatusChip({ status, isMentor }) {
 }
 
 export default function MyProfile() {
+  useSeo(pageMeta('/profile'));
+
   const { user, profile, loading: authLoading, configured } = useAuth();
   const [row, setRow] = useState(null);
   const [form, setForm] = useState(EMPTY);
@@ -86,6 +185,7 @@ export default function MyProfile() {
           links: data.links ?? {},
           motivation: data.motivation ?? '',
           availability: data.availability ?? '',
+          photoPath: data.photo_path ?? null,
           consentPublic: Boolean(data.consent_public),
         });
       } else {
@@ -163,6 +263,7 @@ export default function MyProfile() {
           <form className="profile-form" onSubmit={onSubmit}>
             <h3 className="vol-profile__h">About you</h3>
             <div className="profile-grid">
+              <PhotoField value={form.photoPath} onChange={(photoPath) => set({ photoPath })} />
               <label>
                 Full name
                 <input required value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} />

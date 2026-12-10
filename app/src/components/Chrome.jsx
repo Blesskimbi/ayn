@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Mail,
   MapPin,
+  Phone,
   Linkedin,
   Facebook,
   Instagram,
@@ -303,7 +304,7 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Explore</h4>
+            <h2>Explore</h2>
             <ul className="footer__links">
               {footer.explore.map((l) => (
                 <li key={l.label}>
@@ -314,7 +315,7 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Get Involved</h4>
+            <h2>Get Involved</h2>
             <ul className="footer__links">
               {footer.involve.map((l) => (
                 <li key={l.label}>
@@ -325,11 +326,15 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Contact</h4>
+            <h2>Contact</h2>
             <ul className="footer__contact">
               <li>
                 <Mail size={16} />
                 <a href={`mailto:${site.email}`}>{site.email}</a>
+              </li>
+              <li>
+                <Phone size={16} />
+                <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>
               </li>
               <li>
                 <MapPin size={16} />
@@ -343,7 +348,9 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <p>© {new Date().getFullYear()} African Youth Nexus. All rights reserved.</p>
+          <p suppressHydrationWarning>
+            © {new Date().getFullYear()} African Youth Nexus. All rights reserved.
+          </p>
           <p className="footer__credit">
             Designed by{' '}
             <a href="https://blesskimbi.com" target="_blank" rel="noreferrer noopener">

@@ -4,6 +4,8 @@ import { ArrowRight, Loader2, Check, Upload, X } from 'lucide-react';
 import { submitMembership, uploadApplicantPhoto } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { membership, site } from '../data/content.js';
+import { useSeo } from '../lib/useSeo.js';
+import { pageMeta } from '../lib/seo.js';
 
 /**
  * Public membership application.
@@ -34,6 +36,8 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // matches the bucket's file_size_limit
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function Join() {
+  useSeo(pageMeta('/join'));
+
   const { user, profile } = useAuth();
   const [form, setForm] = useState(() => ({
     ...EMPTY,

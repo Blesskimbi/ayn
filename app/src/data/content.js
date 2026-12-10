@@ -16,53 +16,56 @@
  *   - AYN is NOT yet registered — copy says "working towards registration".
  */
 
+import { ORG } from '../lib/seo.js';
+
 export const site = {
-  name: 'African Youth Nexus',
-  shortName: 'AYN',
+  name: ORG.name,
+  shortName: ORG.alternateName,
   tagline: 'Read. Learn. Grow. Together.',
-  email: 'africanyouthnexus@gmail.com',
-  locations: ['Pan-African — distributed team'],
+  // Contact details and social accounts live in lib/seo.js, which is also
+  // what the Organization structured data is built from. Keeping one copy
+  // means the footer, the contact panel and the schema cannot disagree.
+  email: ORG.email,
+  phone: ORG.telephone,
+  country: ORG.country,
+  locations: [ORG.country],
   // demo: true — replace with AYN's real WhatsApp invite. Until the
   // REPLACE_ME marker is gone the button renders disabled rather than
   // sending people to a dead link.
   whatsappUrl: 'https://chat.whatsapp.com/JNYpLYzfNDjBXjylvTg8V6?s=cl&p=i&iam=2',
 
   // Social accounts. A blank `url` means AYN has not opened that account yet,
-  // and the icon is simply not rendered — three dead links pointing at "#"
-  // looked broken and gave visitors nothing to click.
-  socials: [
-    { label: 'LinkedIn', icon: 'Linkedin', url: '' },
-    { label: 'Facebook', icon: 'Facebook', url: '' },
-    { label: 'Instagram', icon: 'Instagram', url: '' },
-  ],
+  // and the icon is simply not rendered — dead links pointing at "#" looked
+  // broken and gave visitors nothing to click.
+  socials: ORG.socials,
 };
 
 export const nav = [
   { label: 'Home', href: '/' },
   {
     label: 'About Us',
-    href: '/#about',
+    href: '/about',
     children: [
-      { label: 'Mission & Vision', href: '/#mission' },
-      { label: 'Core Values', href: '/#values' },
-      { label: 'What We Do', href: '/#what-we-do' },
-      { label: 'Strategic Pillars', href: '/#strategic-pillars' },
+      { label: 'Mission & Vision', href: '/about#mission' },
+      { label: 'Core Values', href: '/about#values' },
+      { label: 'What We Do', href: '/about#what-we-do' },
+      { label: 'Strategic Pillars', href: '/about#strategic-pillars' },
       { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
-  { label: 'Programmes', href: '/#programmes' },
+  { label: 'Programmes', href: '/programmes' },
   { label: 'Board of Directors', href: '/#ambassadors' },
   {
     label: 'Get Involved',
     href: '/#join',
     children: [
       { label: 'Become a Member', href: '/join' },
-      { label: 'Apply as an Ambassador', href: '/#volunteer' },
+      { label: 'Apply as an Ambassador', href: '/signup' },
       { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
-  { label: 'Blog', href: '/#blog' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const hero = {
@@ -134,7 +137,9 @@ export const about = {
     body: '30 participants · 6 African countries · 3 months',
   },
   photoTall: '/img/team/reading-circle.jpg',
+  photoTallAlt: 'Young people sitting in a circle reading together at an AYN session',
   photoWide: '/img/team/books-cohort.jpg',
+  photoWideAlt: 'Books read by the first AYN reading cohort',
   cta: { label: 'Read More', href: '#mission' },
 };
 
@@ -338,59 +343,17 @@ export const programmes = {
 };
 
 /**
- * Leadership. Roles are real (supplied by AYN); names, countries and bios are
- * DEMO placeholders. Portraits are illustrated stand-ins generated for this
- * project (public/img/team/*.svg) — they depict no real person. Replace each
- * `img` with a real photograph once AYN supplies them; `initials` is the
- * fallback if an image is missing.
+ * Heading copy for the leadership section.
+ *
+ * The members themselves come from public.leadership through getLeadership()
+ * — the admin console publishes them. The five invented stand-ins that used
+ * to sit here (fabricated names, countries and bios, with illustrated
+ * portraits) were never rendered by any component and have been removed
+ * along with their artwork.
  */
 export const team = {
   eyebrow: 'Meet the team',
   title: 'Our Team',
-  demo: true,
-  members: [
-    {
-      initials: 'AD',
-      img: '/img/team/amara.svg',
-      name: 'Amara Diallo',
-      role: 'Founder / President',
-      country: 'Senegal',
-      bio: 'Leads AYN’s overall direction, partnerships and cohort design across the community.',
-    },
-    {
-      initials: 'KM',
-      img: '/img/team/kwame.svg',
-      name: 'Kwame Mensah',
-      role: 'Vice President',
-      country: 'Ghana',
-      bio: 'Supports programme delivery and coordinates facilitators across member countries.',
-    },
-    {
-      initials: 'NO',
-      img: '/img/team/ngozi.svg',
-      name: 'Ngozi Okafor',
-      role: 'Secretary General',
-      country: 'Nigeria',
-      bio: 'Keeps records, governance and member administration running as AYN formalises.',
-    },
-    {
-      initials: 'TB',
-      img: '/img/team/thandiwe.svg',
-      name: 'Thandiwe Banda',
-      role: 'Director of Communications',
-      country: 'Zambia',
-      bio: 'Runs AYN’s channels, announcements and storytelling across the community.',
-    },
-    {
-      initials: 'YK',
-      img: '/img/team/yusuf.svg',
-      name: 'Yusuf Kamara',
-      role: 'Graphic Designer',
-      country: 'Sierra Leone',
-      bio: 'Designs AYN’s visual identity, cohort materials and social campaigns.',
-    },
-  ],
-  cta: { label: 'Meet the full team', href: '#team' },
 };
 
 export const ambassadors = {
@@ -638,17 +601,17 @@ export const footer = {
     'conversation and skills development.',
   explore: [
     { label: 'Home', href: '/' },
-    { label: 'About Us', href: '/#about' },
-    { label: 'Mission & Vision', href: '/#mission' },
-    { label: 'Core Values', href: '/#values' },
-    { label: 'Strategic Pillars', href: '/#strategic-pillars' },
-    { label: 'Our Focus Areas', href: '/#focus-areas' },
+    { label: 'About Us', href: '/about' },
+    { label: 'Mission & Vision', href: '/about#mission' },
+    { label: 'Core Values', href: '/about#values' },
+    { label: 'Strategic Pillars', href: '/about#strategic-pillars' },
+    { label: 'Contact', href: '/contact' },
   ],
   involve: [
-    { label: 'Programmes', href: '/#programmes' },
+    { label: 'Programmes', href: '/programmes' },
     { label: 'Board of Directors', href: '/#ambassadors' },
     { label: 'Become a Member', href: '/join' },
     { label: 'Become an Ambassador', href: '/signup' },
-    { label: 'Blog', href: '/#blog' },
+    { label: 'Blog', href: '/blog' },
   ],
 };

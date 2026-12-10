@@ -1,32 +1,59 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './lib/auth.jsx';
 import { TopBar, Header, Footer, ToTop } from './components/Chrome.jsx';
 import { ScrollToTop } from './components/ScrollToTop.jsx';
+import { Analytics } from './components/Analytics.jsx';
 import Home from './pages/Home.jsx';
 import { VolunteersDirectory, VolunteerProfile } from './pages/Volunteers.jsx';
-import {
-  SignIn,
-  SignUp,
-  AuthCallback,
-  ForgotPassword,
-  UpdatePassword,
-} from './pages/Auth.jsx';
-import MyProfile from './pages/MyProfile.jsx';
+import { BlogIndex, BlogArticle } from './pages/Blog.jsx';
+import { AboutPage, ProgrammesPage, ContactPage } from './pages/Organisation.jsx';
 import Join from './pages/Join.jsx';
-import Admin from './pages/Admin.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+/**
+ * Routing lives in the entry files, not here: main.jsx wraps this in a
+ * BrowserRouter, and entry-server.jsx wraps it in a StaticRouter so the same
+ * tree can be prerendered to HTML at build time.
+ *
+ * Which routes are lazy is an SEO decision as much as a bundle-size one.
+ * renderToString cannot wait on a lazy chunk, so a lazy route prerenders as
+ * its Suspense fallback — fine for the signed-in surface, useless for a page
+ * that has to arrive as crawlable HTML. So every public page is imported
+ * eagerly and the account/admin screens, which are the bulk of the code and
+ * are noindex anyway, are split out.
+ */
+const SignIn = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.SignIn })));
+const SignUp = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.SignUp })));
+const AuthCallback = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.AuthCallback })));
+const ForgotPassword = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.ForgotPassword })));
+const UpdatePassword = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.UpdatePassword })));
+const MyProfile = lazy(() => import('./pages/MyProfile.jsx'));
+const Admin = lazy(() => import('./pages/Admin.jsx'));
+
+/** Height-holding placeholder, so a chunk arriving does not shift the page. */
+function RouteFallback() {
+  return <div className="route-fallback" aria-busy="true" />;
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ScrollToTop />
-        <TopBar />
-        <Header />
-        <main>
+    <AuthProvider>
+      <ScrollToTop />
+      <Analytics />
+      <TopBar />
+      <Header />
+      <main>
+        <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/programmes" element={<ProgrammesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/volunteers" element={<VolunteersDirectory />} />
             <Route path="/volunteers/:id" element={<VolunteerProfile />} />
+            <Route path="/blog" element={<BlogIndex />} />
+            <Route path="/blog/:slug" element={<BlogArticle />} />
             <Route path="/join" element={<Join />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
@@ -37,12 +64,15 @@ export default function App() {
             <Route path="/update-password" element={<UpdatePassword />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Was a redirect to "/", which answered every mistyped URL with
+                a 200 and the home page — a soft 404. Search engines treat
+                that as duplicate content; a visitor just gets confused. */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </main>
-        <Footer />
-        <ToTop />
-      </AuthProvider>
-    </BrowserRouter>
+        </Suspense>
+      </main>
+      <Footer />
+      <ToTop />
+    </AuthProvider>
   );
 }

@@ -19,11 +19,20 @@ import {
   resolvePhotoUrls,
 } from '../lib/api.js';
 import { WhatsAppCta } from '../components/WhatsApp.jsx';
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx';
+import { useSeo } from '../lib/useSeo.js';
+import { pageMeta, volunteerMeta, notFoundMeta } from '../lib/seo.js';
 
 const PER_PAGE = 12;
 
 /** Monogram stand-in when a volunteer has not uploaded a photo. */
 function Avatar({ name, photo, size = 'md' }) {
+  // A stored photo_path can outlive the file it points at — a portrait
+  // deleted from the repo, or a storage object removed. Fall back to the
+  // monogram rather than leaving a broken-image icon on someone's profile.
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [photo]);
+
   const initials = (name || '?')
     .split(' ')
     .filter(Boolean)
@@ -32,7 +41,18 @@ function Avatar({ name, photo, size = 'md' }) {
     .join('')
     .toUpperCase();
 
-  if (photo) return <img className={`vol__photo vol__photo--${size}`} src={photo} alt="" loading="lazy" />;
+  if (photo && !broken) {
+    return (
+      <img
+        className={`vol__photo vol__photo--${size}`}
+        src={photo}
+        alt={name ? `${name} — AYN ambassador` : ''}
+        loading={size === 'lg' ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={() => setBroken(true)}
+      />
+    );
+  }
   return (
     <div className={`vol__photo vol__photo--${size} vol__photo--fallback`} aria-hidden="true">
       <span>{initials}</span>
@@ -42,6 +62,8 @@ function Avatar({ name, photo, size = 'md' }) {
 
 /* ------------------------------------------------------------- directory -- */
 export function VolunteersDirectory() {
+  useSeo(pageMeta('/volunteers'));
+
   const [rows, setRows] = useState([]);
   // photo_path -> displayable URL. member-photos is private, so a stored key
   // has to be signed before it can go in an <img src>.
@@ -88,6 +110,12 @@ export function VolunteersDirectory() {
     <>
       <section className="page-head">
         <div className="container">
+          <Breadcrumbs
+            items={[
+              { name: 'Home', path: '/' },
+              { name: 'Ambassadors & Mentors', path: '/volunteers' },
+            ]}
+          />
           <p className="eyebrow">Our Community</p>
           <h1 className="h2">Ambassadors &amp; Mentors</h1>
           <p>
@@ -168,7 +196,10 @@ export function VolunteersDirectory() {
           )}
 
           {state === 'ready' && rows.length > 0 && (
-            <div className="vol-grid">
+            <>
+              {/* Card names are h3; without this the outline jumps h1 -> h3. */}
+              <h2 className="sr-only">Published ambassador and mentor profiles</h2>
+              <div className="vol-grid">
               {rows.map((v) => (
                 <Link className="vol-card" key={v.id} to={`/volunteers/${v.id}`}>
                   <Avatar name={v.full_name} photo={photos[v.photo_path]} />
@@ -197,7 +228,8 @@ export function VolunteersDirectory() {
                   </div>
                 </Link>
               ))}
-            </div>
+              </div>
+            </>
           )}
 
           {pages > 1 && (
@@ -254,6 +286,10 @@ export function VolunteerProfile() {
 
   const links = useMemo(() => Object.entries(v?.links ?? {}), [v]);
 
+  // A profile that is not published must not advertise itself to search
+  // engines, so the missing state carries the noindex meta.
+  useSeo(v ? volunteerMeta(v) : notFoundMeta());
+
   if (state === 'loading') {
     return (
       <section className="section">
@@ -284,6 +320,14 @@ export function VolunteerProfile() {
     <>
       <section className="section">
         <div className="container">
+          <Breadcrumbs
+            items={[
+              { name: 'Home', path: '/' },
+              { name: 'Ambassadors & Mentors', path: '/volunteers' },
+              { name: v.full_name, path: `/volunteers/${v.id}` },
+            ]}
+          />
+
           <Link className="vol-back" to="/volunteers">
             <ArrowLeft size={16} /> All ambassadors
           </Link>

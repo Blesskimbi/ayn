@@ -1,86 +1,104 @@
-# Dorothy & Cecilia Memorial Foundation — React rebuild
+# African Youth Nexus — frontend
 
-A React + Vite recreation of the homepage at <https://dorothyandceciliamf.org/>,
-replacing the original WordPress + Elementor + LiteSpeed + jQuery stack.
+React 18 + Vite single-page app on a Supabase backend, prerendered to static
+HTML at build time. Deployed on Vercel from the repository root; see the root
+`README.md` for deployment and `SEO.md` for how metadata, routing and the blog
+fit together.
 
 ## Run
 
 ```bash
 npm install
-npm run dev      # dev server
-npm run build    # production build into dist/
-npm run preview  # serve the built output
+cp .env.example .env.local   # then fill in VITE_SUPABASE_ANON_KEY
+npm run dev                  # dev server
+npm run build                # production build (client + SSR + prerender)
+npm run preview              # serve the built output
+npm run images               # re-optimise public/img after adding a photo
 ```
 
-## Bundle size
-
-| File | Raw | Gzipped |
-|------|-----|---------|
-| JS   | 176 kB | **55 kB** |
-| CSS  | 16 kB  | **3.9 kB** |
-| HTML | 0.9 kB | 0.5 kB |
-
-React and ReactDOM are most of the JS. Icons come from `lucide-react`, which is
-tree-shaken — only the ~20 icons actually imported end up in the bundle.
+`npm run build` is three steps: the client build, an SSR bundle of the same
+React tree, then `scripts/prerender.mjs`, which writes one static HTML file per
+route plus `sitemap.xml`, `404.html` and `app-shell.html`. The prerender fails
+the build if a route in `App.jsx` has no entry in `PAGES` — those files are what
+Vercel serves, so a missing one would 404 in production.
 
 ## Layout
 
 ```
-index.html              Vite entry
+index.html                 Vite entry + baseline metadata
 vite.config.js
+scripts/
+  prerender.mjs            static HTML per route, sitemap, 404
+  optimise-images.mjs      WebP variants + manifest (run by hand)
 public/
-  img/                  20 photos from the original site
-  fonts/                Poppins 400/500/600/700, latin subset, self-hosted
+  img/                     photographs, plus generated -400/-800 WebP variants
+  robots.txt  favicon.svg
 src/
-  main.jsx              mounts <App>
-  App.jsx               section order
-  styles.css            all styling, one file
-  hooks.js              useReveal, useCountUp, useInterval
-  data/content.js       every string and image path
+  main.jsx                 hydrates the prerendered HTML, or renders fresh
+  entry-server.jsx         the same tree, for the prerenderer
+  App.jsx                  routes
+  styles*.css              design system, pages, admin, mobile
+  hooks.js                 useReveal, useCountUp, useInterval, useRemote
+  data/
+    content.js             every string and image path on the public site
+    image-variants.json    generated — do not edit by hand
+  lib/
+    seo.js                 ORG details, page metadata, all structured data
+    useSeo.js              applies a meta object to document.head
+    api.js   admin.js      Supabase reads and writes
+    supabase.js  auth.jsx  client and session
+    optimise-image.js      shrinks a picked photo before upload
+    richtext.jsx           renders a post body
   components/
-    Chrome.jsx          TopBar, Header, Footer, ToTop
-    Sections.jsx        the ten page sections
+    Chrome.jsx             TopBar, Header, Footer, ToTop
+    Sections.jsx           the home-page sections, reused by /about and /programmes
+    Img.jsx  Breadcrumbs.jsx  Analytics.jsx  WhatsApp.jsx
+  pages/
+    Home, Organisation (about/programmes/contact), Blog, Volunteers,
+    Join, Auth, MyProfile, Admin, NotFound
 ```
 
-Copy lives in `data/content.js`, so components stay layout-only — edit text
-there, not in JSX.
+Copy lives in `data/content.js` and organisation details in `lib/seo.js`, so
+components stay layout-only — edit text there, not in JSX.
 
 ## Design tokens
 
-Read off the live site's computed styles rather than eyeballed:
+Brand colours from the AYN logo, in `styles.css`:
 
 | Token | Value | Used for |
 |-------|-------|----------|
-| `--navy` | `#000435` | headings, team cards, footer, overlays |
-| `--crimson` | `#A0023B` | buttons, eyebrows, icon circles, contact panel |
-| `--gold` | `#FFA809` | hero eyebrow, team roles, footer accents |
-| `--amber` | `#F9B524` | testimonial stars |
-| `--pill` | `#FFD974` | testimonial author pills |
+| `--purple` | `#5B2D8E` | nav, footer, dark bands, headings |
+| `--orange` | `#F47920` | buttons, fills, icons |
+| `--orange-t` | `#b35309` | the same orange as *text* — the lighter one fails WCAG AA on white |
+| `--green` | `#3A8C3F` | badges, stats, icons |
+| `--green-t` | `#2f7233` | green as text on the light tint |
 
-Container is 1140px. Type is Poppins throughout. **Buttons have square corners**
-(`border-radius: 0`) — confirmed from the original's computed styles.
+Headings are Space Grotesk, body is Plus Jakarta Sans, both from Google Fonts.
+Container is 1140px and corners are square (`--radius: 0`).
 
-## Sections
+## Routes
 
-Hero (6-image slideshow) · focus panel · about · projects carousel ·
-focus areas · team · help band · testimonials · blog · contact · footer.
+Public and indexed: `/`, `/about`, `/programmes`, `/contact`, `/volunteers`,
+`/volunteers/:id`, `/blog`, `/blog/:slug`, `/join`.
+Account and admin, all `noindex`: `/signin`, `/signup`, `/auth/callback`,
+`/forgot-password`, `/update-password`, `/profile`, `/admin`.
 
-Behaviour is plain React — no animation or carousel library. The projects
-carousel shows 3/2/1 cards by breakpoint and disables its arrows at the ends.
-`prefers-reduced-motion` turns off the slideshow, reveals and count-up.
+Adding a route means adding it to `PAGES` in `lib/seo.js` as well; a dynamic
+one also needs a rewrite in the root `vercel.json`.
 
-## Known gaps
+## Images
 
-- **The contact form has no backend.** It validates, then tells the visitor to
-  email instead of pretending the message was sent. Wire it to a real endpoint
-  before production.
-- **Homepage only.** Nav links resolve to on-page anchors or `#` placeholders;
-  About, Our Team, Projects, Blog, Ambassador Network and Contact have no pages.
-- **Social links are placeholders** — the original's handles were not published
-  in its markup.
-- **"Read more" / "Meet the full team" / project arrows** are inert; there are no
-  detail pages to link to.
-- Project excerpts are written out cleanly here. The live site renders a literal
-  `<p>` before each one (an escaping bug in its template) — not reproduced.
-- Icons are `lucide-react`, chosen to read as close as possible to the original's
-  Elementor icon set rather than to match it glyph-for-glyph.
+`npm run images` runs sharp over `public/img`, writing `-400/-800/-1600` WebP
+variants and a manifest. The `<Img>` component reads the manifest and emits a
+`<picture>` with the right `srcset`, `sizes`, `width` and `height`. Photographs
+uploaded later through the admin console never touch this script — they are
+resized and converted to WebP in the browser before upload
+(`lib/optimise-image.js`).
+
+## Behaviour notes
+
+- No animation or carousel library. `prefers-reduced-motion` turns off the hero
+  slideshow, the reveals and the count-up.
+- The contact form writes to `public.contact_messages` through Supabase.
+- The signed-in surface (`Auth`, `MyProfile`, `Admin`) is code-split: it is the
+  bulk of the code and no visitor who is not signed in should download it.

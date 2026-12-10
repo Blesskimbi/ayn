@@ -1,11 +1,14 @@
-# Dorothy & Cecilia Memorial Foundation
+# African Youth Nexus (AYN)
 
-React + Vite frontend (`app/`) on a Supabase backend (`supabase/`).
+Website for African Youth Nexus — <https://africanyouthnexus.org>.
+React + Vite frontend (`app/`) on a Supabase backend (`supabase/`), prerendered
+to static HTML at build time and deployed on Vercel.
 
 ```
-app/         React + Vite SPA  — see app/README.md
+app/         React + Vite SPA, prerendered  — see app/README.md
 supabase/    migrations, RLS policies, storage buckets, seed SQL
-vercel.json  build + routing config for Vercel
+vercel.json  build, routing, redirects and cache headers for Vercel
+SEO.md       metadata, routing, the blog, robots policy, analytics setup
 ```
 
 ## Local development

@@ -1,0 +1,164 @@
+# robots.txt — africanyouthnexus.org
+#
+# Policy, in short:
+#   * Public pages (home, ambassadors, membership, blog) are open to everyone.
+#   * Account and admin routes are closed: no search value, and no reason to
+#     spend anyone's crawl budget on a sign-in form.
+#   * CSS, JS, fonts and images are deliberately NOT blocked. Blocking them
+#     stops Google rendering the page and makes a React site look empty.
+#   * AI crawlers are handled per crawler below, not as one category.
+#
+# A crawler obeys only the most specific group that matches its token, so the
+# account/admin lines are repeated in every group rather than inherited.
+
+# ----------------------------------------------------------- every crawler --
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+# Query strings on the directory are filter state, not separate pages. The
+# canonical tag already points them home; this saves the crawl.
+Disallow: /volunteers?*
+
+# --------------------------------------------------- answer / search engines --
+# These fetch a page to answer a question and cite the source, which sends
+# readers back here. Treated exactly like a search engine.
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+# ----------------------------------------------------- model-training crawlers --
+# These collect text to train models. They do not send readers back, so the
+# only thing AYN gains is a better chance of being described accurately when
+# someone asks an assistant about African youth organisations — worth having
+# for the organisation's own pages.
+#
+# The ambassador directory is the exception. Those pages carry named young
+# people's photographs, countries, studies and occupations, published under a
+# consent that covers appearing in AYN's directory, not being absorbed into a
+# training set. Until AYN asks its ambassadors, the answer is no.
+#
+# AYN can reverse either decision by editing this file. Nothing else depends
+# on it.
+
+User-agent: GPTBot
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+Disallow: /forgot-password
+Disallow: /update-password
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+
+User-agent: CCBot
+Allow: /
+Disallow: /volunteers
+Disallow: /admin
+Disallow: /profile
+Disallow: /signin
+Disallow: /signup
+Disallow: /auth/
+
+# -------------------------------------------------------------- scrapers --
+# No search or answer product behind it, ignores crawl-delay, hammers small
+# sites. Nothing to gain.
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://africanyouthnexus.org/sitemap.xml

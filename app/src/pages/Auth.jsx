@@ -13,9 +13,17 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { STAFF_ROLES } from '../lib/admin.js';
 import { site } from '../data/content.js';
+import { useSeo } from '../lib/useSeo.js';
+import { pageMeta } from '../lib/seo.js';
 
 /** Shared shell so sign-in and sign-up sit in the same frame. */
 function AuthShell({ title, lead, children, footer }) {
+  // Every account route is noindex — see PAGES in lib/seo.js. Reading the
+  // path here rather than threading a prop through five callers keeps the
+  // metadata tied to the URL, which is what it describes.
+  const { pathname } = useLocation();
+  useSeo(pageMeta(pathname));
+
   return (
     <section className="section section--tint">
       <div className="container auth-page">

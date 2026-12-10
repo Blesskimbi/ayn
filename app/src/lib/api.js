@@ -58,6 +58,105 @@ export async function getPosts({ limit = 3 } = {}) {
   return { data, error: error?.message ?? null };
 }
 
+/**
+ * One page of published posts, newest first, optionally filtered by category.
+ *
+ * `body` is deliberately not selected: the index only needs the excerpt, and
+ * ten cornerstone articles' worth of body text is a lot of bytes to send to a
+ * phone that is going to render three cards.
+ */
+export async function getPostsPage({ page = 0, perPage = 9, category = '' } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  let query = guard.client
+    .from('posts')
+    .select('id, title, slug, excerpt, image_path, category, published_at', { count: 'exact' })
+    .eq('status', 'published');
+
+  if (category) query = query.eq('category', category);
+
+  const from = page * perPage;
+  const { data, error, count } = await query
+    .order('published_at', { ascending: false })
+    .range(from, from + perPage - 1);
+
+  return { data, count, error: error?.message ?? null };
+}
+
+/** Distinct categories across published posts, for the index filter. */
+export async function getPostCategories() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('posts')
+    .select('category')
+    .eq('status', 'published')
+    .not('category', 'is', null);
+
+  if (error) return fail(error.message);
+  return { data: [...new Set((data ?? []).map((r) => r.category).filter(Boolean))].sort(), error: null };
+}
+
+/**
+ * A single published article by slug, with its body.
+ *
+ * maybeSingle, not single: a slug that does not exist is a 404 page, not an
+ * error state. RLS already restricts anon to status = 'published', and the
+ * filter is repeated here so a draft never renders even if a policy changes.
+ */
+export async function getPostBySlug(slug) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('posts')
+    .select('id, title, slug, excerpt, body, image_path, category, published_at, updated_at')
+    .eq('status', 'published')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * Further reading for the foot of an article: same category first, and if
+ * that is thin, the most recent posts instead. Never returns the article the
+ * reader is already on.
+ */
+export async function getRelatedPosts({ slug, category, limit = 3 } = {}) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const base = () =>
+    guard.client
+      .from('posts')
+      .select('id, title, slug, excerpt, image_path, category, published_at')
+      .eq('status', 'published')
+      .neq('slug', slug ?? '')
+      .order('published_at', { ascending: false });
+
+  if (category) {
+    const { data, error } = await base().eq('category', category).limit(limit);
+    if (error) return fail(error.message);
+    if ((data ?? []).length >= limit) return { data, error: null };
+
+    // Top up with recent posts, skipping anything already chosen.
+    const have = new Set((data ?? []).map((p) => p.slug));
+    const { data: recent } = await base().limit(limit + have.size + 1);
+    const merged = [...(data ?? [])];
+    for (const p of recent ?? []) {
+      if (merged.length >= limit) break;
+      if (!have.has(p.slug)) merged.push(p);
+    }
+    return { data: merged, error: null };
+  }
+
+  const { data, error } = await base().limit(limit);
+  return { data, error: error?.message ?? null };
+}
+
 export async function getTestimonials() {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
@@ -480,11 +579,32 @@ export async function getVolunteer(id) {
  * The signed-in user's own volunteer profile. Goes through the RPC because
  * `user_id` is not a granted column — a client cannot filter on it.
  */
+/**
+ * The signed-in ambassador's own application row.
+ *
+ * Reads the table directly rather than through my_volunteer_application().
+ * That RPC returns twelve columns and the profile form edits nineteen, so
+ * institution, occupation, field of study, bio, links, consent and the photo
+ * all came back undefined — the form reset them to blank on every reload and
+ * the next save wrote those blanks back over good data.
+ *
+ * The "volunteers: applicant reads own" policy already restricts this to
+ * `auth.uid() = user_id`, so nothing here widens what anyone can see.
+ */
 export async function getMyVolunteerProfile() {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client.rpc('my_volunteer_application');
+  const { data, error } = await guard.client
+    .from('volunteers')
+    .select(
+      'id, full_name, email, country, institution, occupation, field_of_study, bio, '
+      + 'skills, interests, links, motivation, availability, photo_path, consent_public, '
+      + 'is_mentor, status, review_note, reviewed_at, created_at'
+    )
+    .order('created_at', { ascending: false })
+    .limit(1);
+
   return { data: data?.[0] ?? null, error: error?.message ?? null };
 }
 
@@ -509,6 +629,7 @@ export async function createMyVolunteerProfile(form, userId) {
       links: form.links ?? {},
       motivation: form.motivation || null,
       availability: form.availability || null,
+      photo_path: form.photoPath || null,
       consent_public: Boolean(form.consentPublic),
       status: 'pending',
       is_mentor: false,
@@ -541,6 +662,7 @@ export async function updateMyVolunteerProfile(id, form) {
       links: form.links ?? {},
       motivation: form.motivation || null,
       availability: form.availability || null,
+      photo_path: form.photoPath || null,
       consent_public: Boolean(form.consentPublic),
     })
     .eq('id', id);

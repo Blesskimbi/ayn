@@ -53,6 +53,9 @@ import {
   slugify,
 } from '../lib/admin.js';
 import { publicMediaUrl, updateMyProfileName } from '../lib/api.js';
+import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
+import { useSeo } from '../lib/useSeo.js';
+import { pageMeta } from '../lib/seo.js';
 
 /* ------------------------------------------------------------- furniture */
 
@@ -743,12 +746,14 @@ function Messages() {
 function ImageField({ value, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [note, setNote] = useState('');
   const url = publicMediaUrl(value);
 
   const onPick = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError('');
+    setNote('');
     if (!file.type.startsWith('image/')) {
       setError('That file is not an image.');
       return;
@@ -757,11 +762,25 @@ function ImageField({ value, onChange }) {
       setError('Images must be 10 MB or smaller.');
       return;
     }
+
+    // Resized and re-encoded here so nobody has to remember to do it: a photo
+    // straight off a phone is several megabytes, and every visitor would
+    // download all of it to see a card a few hundred pixels wide.
     setBusy(true);
-    const { data, error: err } = await uploadPublicMedia(file);
+    const shrunk = await optimiseImage(file);
+    const { data, error: err } = await uploadPublicMedia(shrunk.file);
     setBusy(false);
-    if (err) setError(err);
-    else onChange(data.path);
+
+    if (err) {
+      setError(err);
+      return;
+    }
+    if (shrunk.changed) {
+      setNote(`Optimised ${prettyBytes(shrunk.before)} to ${prettyBytes(shrunk.after)} before upload.`);
+    }
+    onChange(data.path);
+    // Let the same file be picked again after a Remove.
+    e.target.value = '';
   };
 
   return (
@@ -780,6 +799,7 @@ function ImageField({ value, onChange }) {
           </button>
         )}
       </div>
+      {note && <p className="form-hint">{note}</p>}
       <ErrorNote>{error}</ErrorNote>
     </div>
   );
@@ -1194,6 +1214,8 @@ function AccountCard() {
 }
 
 export default function Admin() {
+  useSeo(pageMeta('/admin'));
+
   const { user, isStaff, isSuperAdmin, canManageMembers, canManageContent, loading } = useAuth();
 
   // Tabs are filtered by role so a manager is not shown sections that would

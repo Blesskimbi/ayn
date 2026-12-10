@@ -1,0 +1,376 @@
+{
+  "/img/ambassadors/ambassador-1.jpeg": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-1-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-1-800.webp"
+      },
+      {
+        "width": 1122,
+        "src": "/img/ambassadors/ambassador-1-1122.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-10.jpeg": {
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-10-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-10-800.webp"
+      },
+      {
+        "width": 1600,
+        "src": "/img/ambassadors/ambassador-10-1600.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-2.jpeg": {
+    "width": 1000,
+    "height": 983,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-2-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-2-800.webp"
+      },
+      {
+        "width": 1000,
+        "src": "/img/ambassadors/ambassador-2-1000.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-3.jpeg": {
+    "width": 1039,
+    "height": 1077,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-3-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-3-800.webp"
+      },
+      {
+        "width": 1039,
+        "src": "/img/ambassadors/ambassador-3-1039.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-4.jpeg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-4-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-4-800.webp"
+      },
+      {
+        "width": 960,
+        "src": "/img/ambassadors/ambassador-4-960.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-5.jpeg": {
+    "width": 1005,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-5-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-5-800.webp"
+      },
+      {
+        "width": 1005,
+        "src": "/img/ambassadors/ambassador-5-1005.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-6.jpeg": {
+    "width": 453,
+    "height": 550,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-6-400.webp"
+      },
+      {
+        "width": 453,
+        "src": "/img/ambassadors/ambassador-6-453.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-7.jpeg": {
+    "width": 720,
+    "height": 952,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-7-400.webp"
+      },
+      {
+        "width": 720,
+        "src": "/img/ambassadors/ambassador-7-720.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-8.jpeg": {
+    "width": 680,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-8-400.webp"
+      },
+      {
+        "width": 680,
+        "src": "/img/ambassadors/ambassador-8-680.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/ambassador-9.jpeg": {
+    "width": 1600,
+    "height": 2133,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/ambassador-9-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/ambassador-9-800.webp"
+      },
+      {
+        "width": 1600,
+        "src": "/img/ambassadors/ambassador-9-1600.webp"
+      }
+    ]
+  },
+  "/img/ambassadors/herman.jpeg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ambassadors/herman-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ambassadors/herman-800.webp"
+      },
+      {
+        "width": 960,
+        "src": "/img/ambassadors/herman-960.webp"
+      }
+    ]
+  },
+  "/img/ayn-logo.jpeg": {
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/ayn-logo-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/ayn-logo-800.webp"
+      },
+      {
+        "width": 1254,
+        "src": "/img/ayn-logo-1254.webp"
+      }
+    ]
+  },
+  "/img/team/ai-classroom.jpg": {
+    "width": 736,
+    "height": 981,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/ai-classroom-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/ai-classroom-736.webp"
+      }
+    ]
+  },
+  "/img/team/art-session.jpg": {
+    "width": 736,
+    "height": 1308,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/art-session-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/art-session-736.webp"
+      }
+    ]
+  },
+  "/img/team/books-cohort.jpg": {
+    "width": 1200,
+    "height": 900,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/books-cohort-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/team/books-cohort-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "/img/team/books-cohort-1200.webp"
+      }
+    ]
+  },
+  "/img/team/community-gathering.jpg": {
+    "width": 1199,
+    "height": 799,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/community-gathering-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/team/community-gathering-800.webp"
+      },
+      {
+        "width": 1199,
+        "src": "/img/team/community-gathering-1199.webp"
+      }
+    ]
+  },
+  "/img/team/computer-lab.jpg": {
+    "width": 735,
+    "height": 490,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/computer-lab-400.webp"
+      },
+      {
+        "width": 735,
+        "src": "/img/team/computer-lab-735.webp"
+      }
+    ]
+  },
+  "/img/team/evening-group.jpg": {
+    "width": 736,
+    "height": 736,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/evening-group-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/evening-group-736.webp"
+      }
+    ]
+  },
+  "/img/team/lecture-hall.jpg": {
+    "width": 512,
+    "height": 512,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/lecture-hall-400.webp"
+      },
+      {
+        "width": 512,
+        "src": "/img/team/lecture-hall-512.webp"
+      }
+    ]
+  },
+  "/img/team/reading-circle.jpg": {
+    "width": 736,
+    "height": 981,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/reading-circle-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/reading-circle-736.webp"
+      }
+    ]
+  },
+  "/img/team/students-laptops.jpg": {
+    "width": 1080,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/students-laptops-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/team/students-laptops-800.webp"
+      },
+      {
+        "width": 1080,
+        "src": "/img/team/students-laptops-1080.webp"
+      }
+    ]
+  },
+  "/img/team/unity-bracelets.jpg": {
+    "width": 736,
+    "height": 981,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/unity-bracelets-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/unity-bracelets-736.webp"
+      }
+    ]
+  },
+  "/img/team/youth-gathering.jpg": {
+    "width": 1200,
+    "height": 1200,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/youth-gathering-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/team/youth-gathering-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "/img/team/youth-gathering-1200.webp"
+      }
+    ]
+  }
+}

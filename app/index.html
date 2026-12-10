@@ -3,11 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>African Youth Nexus (AYN)</title>
+
+    <!-- Baseline metadata.
+         Every tag marked data-seo="1" is replaced per route: at build time by
+         scripts/prerender.mjs, and at runtime by lib/useSeo.js. What is left
+         here is the fallback a crawler sees on a route that was never
+         prerendered, so it describes the organisation rather than a page. -->
+    <title data-seo="1">African Youth Nexus (AYN) — Youth Empowerment Across Africa</title>
     <meta
+      data-seo="1"
       name="description"
-      content="African Youth Nexus (AYN) is a youth-focused African community built around reading, learning, conversation and skills development, aligned to SDG 4 and SDG 8."
+      content="AYN is a youth-led Pan-African community helping young Africans build reading, leadership and employability skills. Join a cohort or become an ambassador."
     />
+    <meta data-seo="1" name="robots" content="index, follow, max-image-preview:large" />
+    <link data-seo="1" rel="canonical" href="https://africanyouthnexus.org/" />
+
+    <!-- Google Search Console, HTML-tag method. Deliberately has no
+         data-seo attribute: that marker is what the prerenderer and useSeo
+         strip and rewrite per route, and this tag must survive both and
+         appear in the served HTML of every page exactly once. -->
+    <meta
+      name="google-site-verification"
+      content="sg6YZUykQwBc5Py-hA16ozriFn0vY2dF6S7VPG_e0VM"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/img/ayn-logo.jpeg" />
+    <meta name="theme-color" content="#5B2D8E" />
+
     <!-- Space Grotesk: modern, geometric, youthful-professional — headings -->
     <!-- Plus Jakarta Sans: clean, friendly, highly legible — body copy -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,8 +39,19 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" href="/fonts/poppins-e6a077c3.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/poppins-93818c37.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- The hero's first slide is the largest thing above the fold, and it is
+         a CSS background, so the browser only discovers it after the
+         stylesheet parses. Preloading it is worth roughly a second of LCP on
+         a slow connection. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/img/team/students-laptops-800.webp"
+      imagesrcset="/img/team/students-laptops-400.webp 400w, /img/team/students-laptops-800.webp 800w, /img/team/students-laptops-1080.webp 1080w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
   </head>
   <body>
     <div id="root"></div>
