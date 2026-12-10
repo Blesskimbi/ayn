@@ -7,29 +7,84 @@
 -- reviewed before AYN had real people in it: 20 invented ambassadors with
 -- fabricated names, countries, occupations and biographies, illustrated
 -- DiceBear portraits, and matching membership applications. 18 of them are
--- published and publicly readable right now, through public.volunteer_directory
--- and public.member_directory, which means a search engine would index
--- fictional people as African Youth Nexus ambassadors.
+-- published and publicly readable through public.volunteer_directory and
+-- public.member_directory, which means a search engine would index fictional
+-- people as African Youth Nexus ambassadors.
 --
--- Safety
--- ------
--- Every fixture address ends in @ayn.test. `.test` is reserved by RFC 2606 and
--- can never be a real address, so this predicate cannot match a genuine
--- applicant or ambassador no matter who signs up later. Nothing here touches
--- a row that a real person created.
+-- It also removes the seeded ACCOUNTS, which matter more than the content:
+-- seed.sql publishes one shared password for all of them and promotes
+-- admin@ayn.test to the admin role. That file is committed to a public
+-- repository. Until these rows are gone, anyone who reads the repo can sign
+-- in to the admin console.
 --
--- Reversibility
--- -------------
--- The deleted rows are fixtures and can be recreated at any time by running
--- supabase/seed.sql again. The testimonials are only unpublished, never
--- deleted — see the note on that block.
+-- What matches
+-- ------------
+-- Every fixture address ends in @ayn.test. `.test` is reserved by RFC 2606
+-- and can never be delivered to, so no real applicant, member or
+-- administrator can ever hold one. The predicate cannot widen over time.
+--
+-- What deleting an account cascades into
+-- --------------------------------------
+--   public.profiles          ON DELETE CASCADE  — the fixture's own row
+--   public.reviews           ON DELETE CASCADE  — anything it authored
+--   public.post_comments     ON DELETE CASCADE  — anything it authored
+--   public.event_attendance  ON DELETE CASCADE  — its own attendance
+--   members.reviewed_by      ON DELETE SET NULL
+--   volunteers.reviewed_by   ON DELETE SET NULL
+--   posts.author_id, events.created_by, …       ON DELETE SET NULL
+--
+-- Everything in the CASCADE group was authored by a fixture account, so it is
+-- fixture content by definition. The SET NULL group is the one to know about:
+-- if a genuine membership application was reviewed while signed in as
+-- admin@ayn.test, that application survives untouched but loses the record of
+-- who approved it. The notices below report whether that applies here.
+--
+-- Recovery
+-- --------
+-- Everything deleted is a fixture and is recreated exactly by re-running
+-- supabase/seed.sql, which holds the authoritative copy of every field and
+-- pins each account to a fixed UUID. Nothing here is unique or
+-- unreproducible. The testimonials are not deleted at all (see below).
 -- ============================================================================
 
 begin;
 
+-- ------------------------------------------------------------- pre-flight --
+-- Printed by `supabase db push`, so the person applying this sees exactly
+-- what it is about to touch rather than taking the comment's word for it.
+do $$
+declare
+  v_volunteers  int;
+  v_members     int;
+  v_users       int;
+  v_reviewed_m  int;
+  v_reviewed_v  int;
+begin
+  select count(*) into v_volunteers from public.volunteers where email like '%@ayn.test';
+  select count(*) into v_members    from public.members    where email like '%@ayn.test';
+  select count(*) into v_users      from auth.users        where email like '%@ayn.test';
+
+  -- Genuine rows that would lose their reviewer attribution.
+  select count(*) into v_reviewed_m
+    from public.members m
+   where m.email not like '%@ayn.test'
+     and m.reviewed_by in (select id from auth.users where email like '%@ayn.test');
+
+  select count(*) into v_reviewed_v
+    from public.volunteers v
+   where v.email not like '%@ayn.test'
+     and v.reviewed_by in (select id from auth.users where email like '%@ayn.test');
+
+  raise notice 'demo volunteers to delete: %', v_volunteers;
+  raise notice 'demo members to delete: %', v_members;
+  raise notice 'demo accounts to delete: %', v_users;
+  raise notice 'GENUINE members that will lose reviewed_by: %', v_reviewed_m;
+  raise notice 'GENUINE volunteers that will lose reviewed_by: %', v_reviewed_v;
+end $$;
+
 -- ------------------------------------------------------- demo ambassadors --
 -- Removes the names, biographies, skills, links and the photo_path pointing at
--- the illustrated portraits in one go. The portrait files themselves are
+-- the illustrated portraits in one go. The portrait files themselves were
 -- deleted from app/public/img/volunteers/ in the same commit.
 delete from public.volunteers
  where email like '%@ayn.test';
@@ -40,17 +95,14 @@ delete from public.volunteers
 delete from public.members
  where email like '%@ayn.test';
 
--- --------------------------------------------------------- demo accounts --
--- The fixture auth users exist only to own the rows deleted above. They are
--- not reachable from any public endpoint, but leaving orphaned accounts that
--- can still sign in is worse than removing them. ON DELETE SET NULL / CASCADE
--- on the referencing tables handles the rest.
+-- ---------------------------------------------------------- demo accounts --
+-- The reason this migration is urgent. See the header.
 delete from auth.users
  where email like '%@ayn.test';
 
 -- ----------------------------------------------------- seeded testimonials --
--- These three are UNPUBLISHED, not deleted, because the repository contradicts
--- itself about them: the seed migration that inserted them calls them "real
+-- UNPUBLISHED, not deleted, and deliberately so: the repository contradicts
+-- itself about them. The seed migration that inserted them calls them "real
 -- quotes from the first cohort, published without names", while
 -- app/src/data/content.js carries the same three strings under `demo: true`
 -- with the comment "DEMO - written to exercise the reference card". One of
@@ -58,8 +110,8 @@ delete from auth.users
 --
 -- Unpublishing takes them off the public site immediately, which is what was
 -- asked, without destroying something that may be genuine feedback from real
--- cohort members. If AYN confirms they are invented, delete them; if they are
--- real, flip is_published back to true in the admin console.
+-- cohort members. Flip is_published back to true in the admin console if AYN
+-- confirms they are real; delete them if AYN confirms they are not.
 update public.testimonials
    set is_published = false
  where quote in (
@@ -67,6 +119,34 @@ update public.testimonials
    'The CV and interview sessions were the first practical career help I had ever received. I walked into my next interview prepared.',
    'Meeting young people from five other countries changed how I think about my own work and what is possible.'
  );
+
+-- ------------------------------------------------------------ post-flight --
+do $$
+declare
+  v_left_v int;
+  v_left_m int;
+  v_left_u int;
+  v_real_v int;
+  v_real_m int;
+  v_shown  int;
+begin
+  select count(*) into v_left_v from public.volunteers where email like '%@ayn.test';
+  select count(*) into v_left_m from public.members    where email like '%@ayn.test';
+  select count(*) into v_left_u from auth.users        where email like '%@ayn.test';
+  select count(*) into v_real_v from public.volunteers;
+  select count(*) into v_real_m from public.members;
+  select count(*) into v_shown  from public.volunteer_directory;
+
+  if v_left_v <> 0 or v_left_m <> 0 or v_left_u <> 0 then
+    raise exception 'demo rows survived: volunteers=%, members=%, users=%',
+      v_left_v, v_left_m, v_left_u;
+  end if;
+
+  raise notice 'demo content removed.';
+  raise notice 'genuine volunteers remaining: %', v_real_v;
+  raise notice 'genuine members remaining: %', v_real_m;
+  raise notice 'public ambassador directory now shows: % profile(s)', v_shown;
+end $$;
 
 commit;
 
@@ -82,4 +162,5 @@ commit;
 --                   structured data is emitted without one, so nothing false
 --                   is published; they need real dates, not deletion.
 -- public.leadership — empty.
+-- Any row belonging to a real person — the predicate cannot reach one.
 -- ============================================================================
