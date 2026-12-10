@@ -97,8 +97,62 @@ delete from public.members
 
 -- ---------------------------------------------------------- demo accounts --
 -- The reason this migration is urgent. See the header.
-delete from auth.users
- where email like '%@ayn.test';
+--
+-- Deleting an auth.users row fails with Supabase's opaque "Database error
+-- deleting user" whenever something still references it. Every foreign key in
+-- AYN's own schema is CASCADE or SET NULL, but storage.objects.owner points at
+-- auth.users and in many projects carries no ON DELETE action at all — so any
+-- file uploaded while signed in as a fixture account pins that account in
+-- place.
+--
+-- Those files are not fixtures. If someone uploaded a real event photo or
+-- article image while signed in as admin@ayn.test — entirely likely, since it
+-- was the account with the known password and the admin role — the file is
+-- genuine AYN content. So ownership is detached and the objects are kept.
+do $$
+declare
+  v_detached int := 0;
+begin
+  if to_regclass('storage.objects') is null then
+    return;
+  end if;
+
+  execute $q$
+    update storage.objects
+       set owner = null
+     where owner in (select id from auth.users where email like '%@ayn.test')
+  $q$;
+  get diagnostics v_detached = row_count;
+
+  -- Newer projects carry owner_id (text) alongside owner (uuid).
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'storage' and table_name = 'objects' and column_name = 'owner_id'
+  ) then
+    execute $q$
+      update storage.objects
+         set owner_id = null
+       where owner_id in (select id::text from auth.users where email like '%@ayn.test')
+    $q$;
+  end if;
+
+  raise notice 'storage objects detached from fixture accounts (files kept): %', v_detached;
+end $$;
+
+do $$
+begin
+  delete from auth.users where email like '%@ayn.test';
+exception
+  when foreign_key_violation or integrity_constraint_violation then
+    -- Turn Postgres's message into something actionable rather than letting
+    -- it surface as the dashboard's "Database error deleting user".
+    raise exception using
+      message = 'the fixture accounts are still referenced by something',
+      detail  = sqlerrm,
+      hint    = 'Run supabase/diagnose_user_delete.sql in the SQL editor: it lists '
+             || 'every foreign key pointing at auth.users and flags the one blocking '
+             || 'the delete.';
+end $$;
 
 -- ----------------------------------------------------- seeded testimonials --
 -- UNPUBLISHED, not deleted, and deliberately so: the repository contradicts
