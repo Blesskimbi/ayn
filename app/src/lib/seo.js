@@ -291,12 +291,6 @@ export const PAGES = {
     image: '/img/team/youth-gathering.jpg',
     imageAlt: 'AYN members and ambassadors at a youth gathering',
     label: 'Ambassadors & Mentors',
-    // Kept out of the sitemap while no ambassador profile is approved and
-    // published: submitting an empty listing asks Google to index a page
-    // with nothing on it. The page itself still works and is still
-    // crawlable through the navigation — this only stops us volunteering
-    // it. Delete this line once real ambassadors appear in the directory.
-    sitemap: false,
   },
   '/join': {
     title: 'Become a Member — African Youth Nexus (AYN)',
