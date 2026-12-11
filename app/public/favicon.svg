@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="African Youth Nexus">
-  <title>African Youth Nexus</title>
-  <rect width="64" height="64" fill="#5B2D8E"/>
-  <!-- Open book: the reading cohort AYN is built around. Kept to two solid
-       shapes so it stays readable at 16px. -->
-  <path d="M10 22c7-3 13-3 20 1v26c-7-4-13-4-20-1V22z" fill="#ffffff"/>
-  <path d="M54 22c-7-3-13-3-20 1v26c7-4 13-4 20-1V22z" fill="#F47920"/>
-  <rect x="31" y="21" width="2" height="29" fill="#3A8C3F"/>
-</svg>

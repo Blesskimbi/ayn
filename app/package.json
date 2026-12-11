@@ -12,7 +12,8 @@
     "build:client": "vite build",
     "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview",
-    "images": "node scripts/optimise-images.mjs"
+    "images": "node scripts/optimise-images.mjs",
+    "favicons": "node scripts/make-favicons.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.47.10",

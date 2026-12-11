@@ -623,92 +623,60 @@ export async function getVolunteer(id) {
  * `user_id` is not a granted column — a client cannot filter on it.
  */
 /**
- * The signed-in ambassador's own application row.
+ * The signed-in ambassador's own profile.
  *
- * Reads the table directly rather than through my_volunteer_application().
- * That RPC returns twelve columns and the profile form edits nineteen, so
- * institution, occupation, field of study, bio, links, consent and the photo
- * all came back undefined — the form reset them to blank on every reload and
- * the next save wrote those blanks back over good data.
+ * Goes through a definer function rather than selecting the table directly.
+ * `authenticated` holds column-level SELECT on public.volunteers that
+ * excludes email, user_id, motivation, availability and the review fields, so
+ * a client select naming any of them fails with "permission denied for table
+ * volunteers" - which is what made this page believe the owner had no profile
+ * and insert a second one on every save. The grants are correct; the read
+ * belongs behind a function.
  *
- * The "volunteers: applicant reads own" policy already restricts this to
- * `auth.uid() = user_id`, so nothing here widens what anyone can see.
+ * Returns null when the caller has no profile yet.
  */
 export async function getMyVolunteerProfile() {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client
-    .from('volunteers')
-    .select(
-      'id, full_name, email, country, institution, occupation, field_of_study, bio, '
-      + 'skills, interests, links, motivation, availability, photo_path, consent_public, '
-      + 'is_mentor, status, review_note, reviewed_at, created_at'
-    )
-    .order('created_at', { ascending: false })
-    .limit(1);
-
-  return { data: data?.[0] ?? null, error: error?.message ?? null };
-}
-
-/** Create the profile on first save; status is forced to pending by RLS. */
-export async function createMyVolunteerProfile(form, userId) {
-  const guard = requireClient();
-  if (!guard.ok) return fail(guard.error);
-
-  const { data, error } = await guard.client
-    .from('volunteers')
-    .insert({
-      user_id: userId,
-      full_name: form.fullName,
-      email: form.email,
-      country: form.country,
-      institution: form.institution || null,
-      occupation: form.occupation || null,
-      field_of_study: form.fieldOfStudy || null,
-      bio: form.bio || null,
-      skills: form.skills ?? [],
-      interests: form.interests ?? [],
-      links: form.links ?? {},
-      motivation: form.motivation || null,
-      availability: form.availability || null,
-      photo_path: form.photoPath || null,
-      consent_public: Boolean(form.consentPublic),
-      status: 'pending',
-      is_mentor: false,
-    })
-    .select('id')
-    .single();
-
-  return { data, error: error?.message ?? null };
+  const { data, error } = await guard.client.rpc('my_volunteer_profile');
+  return { data: data ?? null, error: error?.message ?? null };
 }
 
 /**
- * Update own profile. status and is_mentor are deliberately absent — the
- * database trigger rejects any attempt to change them from a non-admin.
+ * Create or update the signed-in ambassador's profile - one call, because the
+ * decision is not the browser's to make.
+ *
+ * The server looks the caller up by auth.uid(), updates the row if one
+ * exists, claims an unowned row submitted under the same address if one does,
+ * and inserts only when neither is true. An advisory lock serialises
+ * concurrent saves from the same account, and unique indexes on the account
+ * and on the email address make a duplicate impossible even if something
+ * bypasses this path entirely.
+ *
+ * status, is_mentor and the review fields are not parameters: nobody approves
+ * themselves by editing their own profile.
  */
-export async function updateMyVolunteerProfile(id, form) {
+export async function saveMyVolunteerProfile(form) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { error } = await guard.client
-    .from('volunteers')
-    .update({
-      full_name: form.fullName,
-      country: form.country,
-      institution: form.institution || null,
-      occupation: form.occupation || null,
-      field_of_study: form.fieldOfStudy || null,
-      bio: form.bio || null,
-      skills: form.skills ?? [],
-      interests: form.interests ?? [],
-      links: form.links ?? {},
-      motivation: form.motivation || null,
-      availability: form.availability || null,
-      photo_path: form.photoPath || null,
-      consent_public: Boolean(form.consentPublic),
-    })
-    .eq('id', id);
+  const { data, error } = await guard.client.rpc('save_my_volunteer_profile', {
+    p_full_name: form.fullName,
+    p_email: form.email,
+    p_country: form.country,
+    p_institution: form.institution || null,
+    p_occupation: form.occupation || null,
+    p_field_of_study: form.fieldOfStudy || null,
+    p_bio: form.bio || null,
+    p_skills: form.skills ?? [],
+    p_interests: form.interests ?? [],
+    p_links: form.links ?? {},
+    p_motivation: form.motivation || null,
+    p_availability: form.availability || null,
+    p_photo_path: form.photoPath || null,
+    p_consent_public: Boolean(form.consentPublic),
+  });
 
-  return { data: null, error: error?.message ?? null };
+  return { data, error: error?.message ?? null };
 }

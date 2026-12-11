@@ -8,8 +8,7 @@ import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
 import {
   getMyVolunteerProfile,
-  createMyVolunteerProfile,
-  updateMyVolunteerProfile,
+  saveMyVolunteerProfile,
   signOut,
 } from '../lib/api.js';
 
@@ -160,11 +159,10 @@ export default function MyProfile() {
       photoPath = up.path;
     }
 
-    const payload = { ...form, photoPath };
-
-    const result = row
-      ? await updateMyVolunteerProfile(row.id, payload)
-      : await createMyVolunteerProfile(payload, user.id);
+    // One call. Whether this creates or updates is decided on the server from
+    // auth.uid(), not from component state — deciding it here is what produced
+    // duplicate profiles when the read of the existing row failed.
+    const result = await saveMyVolunteerProfile({ ...form, photoPath });
 
     if (result.error) {
       setMsg({ kind: 'error', text: result.error });

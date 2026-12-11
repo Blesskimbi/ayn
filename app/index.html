@@ -27,8 +27,16 @@
       content="sg6YZUykQwBc5Py-hA16ozriFn0vY2dF6S7VPG_e0VM"
     />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/img/ayn-logo.jpeg" />
+    <!-- The official AYN logo, generated from public/img/ayn-logo.jpeg by
+         scripts/make-favicons.mjs. favicon.ico is listed first and carries
+         16/32/48 because a browser requests /favicon.ico by default and
+         bookmark lists still reach for it; the PNGs are what a modern tab
+         actually uses. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#5B2D8E" />
 
     <!-- Space Grotesk: modern, geometric, youthful-professional — headings -->

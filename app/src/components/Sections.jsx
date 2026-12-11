@@ -49,6 +49,7 @@ import {
 } from '../data/content.js';
 import { useReveal, useCountUp, useInterval, useRemote } from '../hooks.js';
 import { Img, variantAtLeast } from './Img.jsx';
+import { sortBoard } from '../lib/board-order.js';
 import { useJsonLd } from '../lib/useSeo.js';
 import { eventSchema } from '../lib/seo.js';
 import {
@@ -604,7 +605,15 @@ export function Team() {
 export function Ambassadors() {
   const { state, data, error, reload } = useRemote(() => getLeadership({ kind: 'ambassador' }), []);
   const members = (state === 'ready' && data.length > 0) ? data : null;
-  const list = members ?? ambassadors.members;
+
+  // Leadership order, not alphabetical and not insertion order: president,
+  // vice president, secretary general, the rest of the office holders, then
+  // everyone else. Applied to whichever source is in play so the section
+  // reads the same whether it is coming from the database or the fallback
+  // list. See lib/board-order.js to add a position.
+  const list = members
+    ? sortBoard(members, (m) => m.role_title)
+    : sortBoard(ambassadors.members, (m) => m.role);
   const [showAll, setShowAll] = useState(false);
 
   const INITIAL_COUNT = 8;
