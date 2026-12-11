@@ -291,6 +291,12 @@ export const PAGES = {
     image: '/img/team/youth-gathering.jpg',
     imageAlt: 'AYN members and ambassadors at a youth gathering',
     label: 'Ambassadors & Mentors',
+    // Kept out of the sitemap while no ambassador profile is approved and
+    // published: submitting an empty listing asks Google to index a page
+    // with nothing on it. The page itself still works and is still
+    // crawlable through the navigation — this only stops us volunteering
+    // it. Delete this line once real ambassadors appear in the directory.
+    sitemap: false,
   },
   '/join': {
     title: 'Become a Member — African Youth Nexus (AYN)',
@@ -350,6 +356,20 @@ export const PAGES = {
 
 /** Routes that get a prerendered HTML file and, where indexable, a sitemap row. */
 export const STATIC_ROUTES = Object.keys(PAGES);
+
+/**
+ * Should this route be offered to search engines in sitemap.xml?
+ *
+ * Separate from `index`: a page can be perfectly indexable and still not be
+ * worth submitting — an empty directory, for instance. Being absent from the
+ * sitemap is not a signal to stay out of the index, only the absence of an
+ * invitation.
+ */
+export function inSitemap(path) {
+  const page = PAGES[path];
+  if (!page) return false;
+  return page.index !== false && page.sitemap !== false;
+}
 
 /** Meta for one of the fixed routes above. */
 export function pageMeta(path) {

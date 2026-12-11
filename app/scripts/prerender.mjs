@@ -246,7 +246,7 @@ async function main() {
     }));
     rendered += 1;
 
-    if (!meta.robots) {
+    if (seo.inSitemap(route)) {
       sitemap.push({
         loc: seo.abs(route),
         changefreq: route === '/' || route === '/blog' ? 'weekly' : 'monthly',
