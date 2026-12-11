@@ -111,6 +111,7 @@
 }
 .vol__photo {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: contain;
   background: #f2f3f7;
@@ -526,6 +527,9 @@
 .article__hero { margin: 0 0 36px; }
 .article__hero img {
   width: 100%;
+  /* See the note on .post__img: without an explicit height the width/height
+     attributes override this ratio and a portrait photo renders full height. */
+  height: auto;
   /* Fixed ratio, so the text below never jumps when the image arrives. */
   aspect-ratio: 16 / 9;
   object-fit: cover;

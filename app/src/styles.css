@@ -404,7 +404,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 }
 .carousel__cell { flex: 0 0 calc((100% - 52px) / 3); min-width: 0; display: flex; flex-direction: column; }
 
-.project__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.project__img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .project__body {
   position: relative;
   display: flex;
@@ -640,7 +640,14 @@ h4 { font-size: 18px; line-height: 1.4; }
    Blog
    ========================================================================== */
 .posts__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
-.post__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* height:auto is load-bearing. <Img> emits width/height attributes so the
+   browser can reserve the right box before the bytes arrive, but those
+   attributes are presentational hints equivalent to `height: 1308px`. With
+   only `width` and `aspect-ratio` declared here, the hint won and a 736x1308
+   portrait rendered 344px wide by 1308px tall. Declaring the height lets the
+   aspect-ratio own the box and leaves the attributes doing only their CLS
+   job. */
+.post__img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .post__meta { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; }
 .post__rule { width: 48px; height: 1px; background: #c9ccd4; }
 .post__dot { width: 7px; height: 7px; background: var(--crimson); border-radius: 50%; }
