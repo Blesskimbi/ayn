@@ -233,15 +233,33 @@ otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
 otp_expiry = 3600
 
-# Use a production-ready SMTP server
+# Use a production-ready SMTP server.
+#
+# The hosted project sends through Resend; those credentials live in the
+# Supabase dashboard (Authentication -> Emails -> SMTP Settings), never in this
+# file and never in Git. See EMAIL.md.
+#
+# Left disabled locally on purpose: `supabase start` runs Inbucket on
+# http://127.0.0.1:54324, so test sign-ups never send real mail. Only uncomment
+# this to rehearse deliverability, and supply the API key from the environment:
 # [auth.email.smtp]
 # enabled = true
-# host = "smtp.sendgrid.net"
-# port = 587
-# user = "apikey"
-# pass = "env(SENDGRID_API_KEY)"
-# admin_email = "admin@email.com"
-# sender_name = "Admin"
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(RESEND_SMTP_PASSWORD)"
+# admin_email = "noreply@africanyouthnexus.org"
+# sender_name = "African Youth Nexus"
+
+# The confirmation email is branded — supabase/templates/confirmation.html is
+# the source of truth. `supabase start` renders it, so the local Inbucket inbox
+# shows exactly what a real sign-up receives.
+#
+# The hosted project does NOT read this file. After editing the template, paste
+# the same HTML into Authentication -> Emails -> Templates -> Confirm signup.
+[auth.email.template.confirmation]
+subject = "Welcome to African Youth Nexus – Confirm Your Email"
+content_path = "./supabase/templates/confirmation.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

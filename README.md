@@ -9,6 +9,7 @@ app/         React + Vite SPA, prerendered  — see app/README.md
 supabase/    migrations, RLS policies, storage buckets, seed SQL
 vercel.json  build, routing, redirects and cache headers for Vercel
 SEO.md       metadata, routing, the blog, robots policy, analytics setup
+EMAIL.md     the branded confirmation email, Resend SMTP setup and testing
 ```
 
 ## Local development
@@ -81,9 +82,11 @@ Notes:
   sitting in someone's inbox still points at the old host; they need a fresh
   one. The sign-up screen has a "Send again" button, and `/forgot-password`
   issues a recovery link.
-- Supabase's default confirmation-email template links to `{{ .ConfirmationURL }}`,
-  which already honours the redirect. Only edit the template under
-  **Authentication → Email Templates** if you have customised it.
+- The confirmation email is branded — `supabase/templates/confirmation.html`,
+  pasted into **Authentication → Emails → Templates**. It links to
+  `{{ .ConfirmationURL }}`, which honours the redirect; keep that variable
+  whatever else changes. Sending goes through Resend SMTP. Setup, credentials
+  and the test script are in `EMAIL.md`.
 
 Unrelated to the redirect, also check **Authentication → Providers → Email**:
 if *Confirm email* is on (the default), sign-up returns no session until the
