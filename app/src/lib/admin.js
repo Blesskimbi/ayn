@@ -10,7 +10,7 @@ import { requireClient } from './supabase.js';
  *
  * Members and volunteers go through RPCs because their PII columns (email,
  * phone, motivation) are granted to no role. Content tables use ordinary
- * queries — admins hold real grants there, and RLS allows the writes.
+ * queries, admins hold real grants there, and RLS allows the writes.
  */
 
 const fail = (error) => ({ data: null, error });
@@ -34,7 +34,7 @@ export async function getRecentActivity(limit = 20) {
 /* ------------------------------------------------------------------ staff */
 
 /**
- * Staff and roles. Both RPCs are super_admin only, in the database — the UI
+ * Staff and roles. Both RPCs are super_admin only, in the database, the UI
  * hiding this tab is a convenience, not the control.
  */
 export async function listStaff() {
@@ -104,7 +104,7 @@ export async function listEventRegistrations(eventId = null) {
 
 /**
  * Image for an event, post or published profile. Goes to public-media, which
- * is a public bucket — only put things here that are meant to be seen. An
+ * is a public bucket, only put things here that are meant to be seen. An
  * applicant's photo belongs in member-photos and is handled by api.js.
  */
 export async function uploadPublicMedia(file) {
@@ -240,7 +240,7 @@ export const CONTENT = {
       { key: 'author_name', label: 'Author', required: true },
       { key: 'author_role', label: 'Role' },
       { key: 'quote', label: 'Quote', type: 'textarea' },
-      { key: 'rating', label: 'Stars (1–5)', type: 'number' },
+      { key: 'rating', label: 'Stars (1 to 5)', type: 'number' },
       { key: 'video_url', label: 'Video URL' },
       { key: 'sort_order', label: 'Sort order', type: 'number' },
     ],
@@ -317,8 +317,8 @@ export async function saveContent(kind, row) {
       payload[f.key] = v;
     } else if (f.type === 'number') {
       // Omit rather than null. sort_order is NOT NULL DEFAULT 0, and sending
-      // an explicit null overrides the default instead of falling back to it
-      // — which fails the constraint on insert and wipes the value on update.
+      // an explicit null overrides the default instead of falling back to it,
+      // which fails the constraint on insert and wipes the value on update.
       continue;
     } else {
       // Everything else lands as null rather than an empty string, which

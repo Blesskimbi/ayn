@@ -27,7 +27,7 @@
 -- which is when they start appearing in the "upcoming" count.
 insert into public.events (title, slug, summary, image_path, status)
 values
-  ('Second Reading Cohort — Call for Participants',
+  ('Second Reading Cohort: Call for Participants',
    'second-reading-cohort-call-for-participants',
    'Applications open. Join the next three-month cohort.',
    '/img/istockphoto-1973375007-612x612-1.jpg',

@@ -92,8 +92,8 @@ as $$
   select (select private.has_role(array['content_manager', 'admin', 'super_admin']));
 $$;
 
--- Any staff role at all. Used for things every section needs — reaching the
--- dashboard, reading aggregate counts — never for an operation on a record.
+-- Any staff role at all. Used for things every section needs, reaching the
+-- dashboard, reading aggregate counts, never for an operation on a record.
 create or replace function private.is_staff()
 returns boolean
 language sql
@@ -120,7 +120,7 @@ grant execute on function private.can_manage_content() to authenticated;
 grant execute on function private.is_staff() to authenticated;
 
 -- ------------------------------------------------- only a super admin grants --
--- Replaces the guard from 0002, which let any admin change any role — and so
+-- Replaces the guard from 0002, which let any admin change any role, and so
 -- let an admin promote themselves to super_admin once that role existed.
 --
 -- Rules:
@@ -162,7 +162,7 @@ revoke execute on function public.guard_profile_role() from public, anon, authen
 -- --------------------------------------------- content moves to its own role --
 -- These tables were gated on is_admin(). A content manager needs them, and a
 -- membership manager does not, so they move to can_manage_content(). Reads
--- are untouched — published rows stay public.
+-- are untouched, published rows stay public.
 do $$
 declare t text;
 begin

@@ -1,5 +1,5 @@
 -- ============================================================================
--- "Database error deleting user" — find out what is actually blocking it.
+-- "Database error deleting user", find out what is actually blocking it.
 --
 -- Paste into: Supabase Dashboard → SQL Editor → New query → Run.
 -- READ ONLY. This changes nothing.
@@ -11,7 +11,7 @@
 -- fails when something references it that is not set up to let go: a foreign
 -- key with NO ACTION or RESTRICT, or a trigger that raises. Every foreign key
 -- in AYN's own schema is CASCADE or SET NULL, so the cause is almost certainly
--- in a schema we do not own — usually storage.objects.owner, which points at
+-- in a schema we do not own, usually storage.objects.owner, which points at
 -- auth.users and in many projects has no ON DELETE action at all.
 --
 -- Read the output top down: anything in the first block marked BLOCKS DELETE
@@ -62,7 +62,7 @@ owned as (
 
 -- Triggers that can refuse a write. A foreign key set to SET NULL turns a
 -- user deletion into an UPDATE on the referencing table, and a BEFORE UPDATE
--- trigger there can reject it — which is what actually produced "Database
+-- trigger there can reject it, which is what actually produced "Database
 -- error deleting user" here, via volunteers_guard_review_fields. Triggers on
 -- auth.users alone are not enough to look at.
 trgs as (

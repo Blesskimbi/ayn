@@ -1,5 +1,5 @@
 -- ============================================================================
--- African Youth Nexus — core schema
+-- African Youth Nexus: core schema
 --
 -- Conventions applied (Supabase Postgres best practices):
 --   * lowercase identifiers throughout

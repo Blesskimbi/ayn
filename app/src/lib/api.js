@@ -3,7 +3,7 @@ import { requireClient, supabase } from './supabase.js';
 /**
  * Data access for AYN.
  *
- * Every function returns `{ data, error }` — never throws — so components can
+ * Every function returns `{ data, error }`, never throws, so components can
  * render a real error state instead of a blank screen. None of these bypass
  * RLS: the policies in supabase/migrations decide what each caller may see.
  */
@@ -204,7 +204,7 @@ export async function getMemberDirectory({ search = '', country = '', page = 0, 
  * No .select() here either, for a subtler reason than contact_messages: anon
  * does hold a column grant on members, but the SELECT policy only matches
  * `status = 'approved' and consent_public`. A row that has just been inserted
- * is pending, so RETURNING matches zero rows and .single() fails — the
+ * is pending, so RETURNING matches zero rows and .single() fails, the
  * application is saved and the caller still sees an error.
  */
 export async function submitMembership(form) {
@@ -230,7 +230,7 @@ export async function submitMembership(form) {
   return { data: null, error: error?.message ?? null };
 }
 
-/** Same RETURNING caveat as submitMembership — see the note there. */
+/** Same RETURNING caveat as submitMembership: see the note there. */
 export async function submitVolunteer(form) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
@@ -253,7 +253,7 @@ export async function submitVolunteer(form) {
 }
 
 /**
- * Contact message. Deliberately does NOT chain .select() — these tables are
+ * Contact message. Deliberately does NOT chain .select(), these tables are
  * write-only for the public, so anon holds INSERT but no SELECT. Asking for
  * the inserted row back adds a RETURNING clause, which needs SELECT, and the
  * whole statement fails with "permission denied for table contact_messages"
@@ -311,7 +311,7 @@ export async function signedPhotoUrl(path, expiresIn = 3600) {
  * Turn a page of directory rows into `{ photo_path: displayable-url }`.
  *
  * member-photos is a private bucket, so a stored key is not a URL and
- * rendering it directly gives a broken image — which is what the directory
+ * rendering it directly gives a broken image, which is what the directory
  * was doing. It only looked right because seeded rows hold app-relative
  * paths like /img/volunteers/x.svg rather than storage keys.
  *
@@ -349,7 +349,7 @@ export async function resolvePhotoUrls(paths, expiresIn = 3600) {
  *
  * Three shapes reach this: a bare storage key from an admin upload, an
  * app-relative path like /img/… for artwork that ships with the bundle, and
- * an absolute URL. Only the first is resolved against the bucket — passing
+ * an absolute URL. Only the first is resolved against the bucket, passing
  * the other two through means seeded content keeps its imagery without
  * every file having to be re-uploaded to storage first.
  */
@@ -374,7 +374,7 @@ export async function signIn(email, password) {
  * The signed-in account's own avatar path.
  *
  * public.profiles.photo_path is the account picture: private to its owner and
- * to membership staff. It is NOT what the public ambassador directory shows —
+ * to membership staff. It is NOT what the public ambassador directory shows,
  * that is volunteers.photo_path on an approved, consented profile, which the
  * review workflow governs and this function cannot touch.
  */
@@ -413,7 +413,7 @@ export async function updateMyAvatarPath(photoPath) {
  * Built from the live origin rather than a build-time constant, so the same
  * bundle works on localhost, on Vercel preview deployments and in production.
  * Without this, Supabase falls back to the project's Site URL in the
- * dashboard — which is what sent confirmation emails to localhost:3000.
+ * dashboard, which is what sent confirmation emails to localhost:3000.
  *
  * Every origin used here must also be listed under Authentication → URL
  * Configuration → Redirect URLs, or Supabase silently redirects to Site URL.
@@ -431,7 +431,7 @@ export async function signUp(email, password, fullName, photoPath = null) {
     email,
     password,
     options: {
-      // Stored on the user record for convenience only — never read for
+      // Stored on the user record for convenience only, never read for
       // authorisation. The role in public.profiles is the source of truth.
       // photo_path rides along so the handle_new_user trigger can put it on
       // the new profile row: the account does not exist yet, so there is
@@ -620,7 +620,7 @@ export async function getVolunteer(id) {
 
 /**
  * The signed-in user's own volunteer profile. Goes through the RPC because
- * `user_id` is not a granted column — a client cannot filter on it.
+ * `user_id` is not a granted column, a client cannot filter on it.
  */
 /**
  * The signed-in ambassador's own profile.

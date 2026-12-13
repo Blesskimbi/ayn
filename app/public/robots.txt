@@ -1,4 +1,4 @@
-# robots.txt — africanyouthnexus.org
+# robots.txt, africanyouthnexus.org
 #
 # Policy, in short:
 #   * Public pages (home, ambassadors, membership, blog) are open to everyone.
@@ -92,7 +92,7 @@ Disallow: /update-password
 # ----------------------------------------------------- model-training crawlers --
 # These collect text to train models. They do not send readers back, so the
 # only thing AYN gains is a better chance of being described accurately when
-# someone asks an assistant about African youth organisations — worth having
+# someone asks an assistant about African youth organisations, worth having
 # for the organisation's own pages.
 #
 # The ambassador directory is the exception. Those pages carry named young

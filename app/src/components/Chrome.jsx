@@ -39,8 +39,8 @@ function liveSocials() {
 }
 
 /**
- * Utility bar. Carries the two things a visitor can act on — email us, or
- * join the community — rather than padding the row with a map pin labelled
+ * Utility bar. Carries the two things a visitor can act on, email us, or
+ * join the community, rather than padding the row with a map pin labelled
  * "distributed team" and three links pointing at "#".
  */
 export function TopBar() {
@@ -99,7 +99,7 @@ function Wordmark({ footer: isFooter = false }) {
     );
   }
   return (
-    <Link className="brand" to="/" aria-label="African Youth Nexus — home">
+    <Link className="brand" to="/" aria-label="African Youth Nexus, home">
       <img className="brand__logo" src="/img/ayn-logo.jpeg" alt="African Youth Nexus" />
     </Link>
   );
@@ -271,7 +271,7 @@ export function Header() {
         {/*
           Inside .header on purpose. .header is position: sticky with a z-index,
           so it opens a stacking context; a backdrop outside it would paint over
-          the whole header — drawer included — and eat every tap on a nav link.
+          the whole header, drawer included, and eat every tap on a nav link.
           As a sibling of .nav it just sits under the drawer, as intended.
         */}
         <div className={`nav-backdrop${open ? ' is-open' : ''}`} onClick={() => setOpen(false)} />

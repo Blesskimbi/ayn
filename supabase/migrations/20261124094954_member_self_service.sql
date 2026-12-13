@@ -3,7 +3,7 @@
 --
 -- Found while verifying the seed: a signed-in member could not fetch their own
 -- row. The RLS policy allows it, but a client has to filter with
--- `.eq('user_id', uid)`, and `user_id` is not a granted column — so PostgREST
+-- `.eq('user_id', uid)`, and `user_id` is not a granted column, so PostgREST
 -- returns "permission denied for table members" before RLS is ever consulted.
 -- The granted columns also exclude email and phone, which a member portal
 -- needs to show the applicant their own submission.

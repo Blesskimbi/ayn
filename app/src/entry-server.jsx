@@ -14,8 +14,8 @@ import App from './App.jsx';
  * Nothing fetches during this render. The database-backed sections (team,
  * testimonials, events, posts) load in effects, which do not run on the
  * server, so they prerender in their loading state and fill in on hydration.
- * Everything that matters for search — who AYN is, what it does, its mission,
- * values, pillars, programmes and contact details — comes from
+ * Everything that matters for search: who AYN is, what it does, its mission,
+ * values, pillars, programmes and contact details, comes from
  * src/data/content.js and is therefore in the HTML.
  */
 export function render(url) {

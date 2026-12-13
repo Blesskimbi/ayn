@@ -5,7 +5,7 @@
 -- (created 2026-11-29) existed in auth.users with no matching
 -- public.profiles row, while the accounts created before and after it both
 -- had one. The on_auth_user_created trigger is attached and enabled, so this
--- was a single miss rather than a standing breakage — but the effect is bad
+-- was a single miss rather than a standing breakage, but the effect is bad
 -- and silent.
 --
 -- public.profiles is the only source of truth for authorisation, so an
@@ -31,7 +31,7 @@ on conflict (id) do nothing;
 
 -- --------------------------------------------------------- 2. self-healing --
 -- Deliberately takes no arguments. The row is keyed to auth.uid() and `role`
--- is never set here, so it takes the column default ('volunteer') — there is
+-- is never set here, so it takes the column default ('volunteer'), there is
 -- no path through this function that grants anybody a role of their choosing.
 -- Existing rows are left untouched, so it cannot be used to reset a role
 -- either.

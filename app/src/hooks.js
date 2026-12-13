@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Run a `{ data, error }` loader and track the four states a section can be
  * in. Sections render from the database, so each needs to distinguish "still
- * loading" from "loaded and genuinely empty" — otherwise an empty table and a
+ * loading" from "loaded and genuinely empty", otherwise an empty table and a
  * failed request look identical.
  *
  * `reload` re-runs it, for a retry button or after a write.

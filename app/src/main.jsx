@@ -19,7 +19,7 @@ const tree = (
 
 /**
  * Public routes ship as prerendered HTML (scripts/prerender.mjs), so the
- * markup is already in #root and has to be adopted rather than thrown away —
+ * markup is already in #root and has to be adopted rather than thrown away,
  * otherwise the visitor watches the page they can already read get replaced.
  * Routes with no prerendered file, and `npm run dev`, fall back to a normal
  * client render.

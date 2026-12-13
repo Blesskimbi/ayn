@@ -4,7 +4,7 @@
 --   ERROR 42501: permission denied for table members
 --
 -- The view is security_invoker, so the caller needs SELECT on every column the
--- view touches — including the two in its WHERE clause. `status` and
+-- view touches, including the two in its WHERE clause. `status` and
 -- `consent_public` were filtered on but never granted.
 --
 -- Granting them leaks nothing: the RLS policy already limits anon to rows

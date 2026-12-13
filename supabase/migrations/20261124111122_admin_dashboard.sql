@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Admin dashboard support.
 --
---   * admin_dashboard_stats()  — every counter in one round trip
+--   * admin_dashboard_stats(), every counter in one round trip
 --   * admin_list_contact_messages() / admin_mark_contact_handled()
 --   * admin_moderate_review() / admin_moderate_comment()
 --

@@ -3,8 +3,8 @@
  *
  * The board is not alphabetical and must not look it: a reader scanning the
  * section should meet the organisation's leadership in the order AYN itself
- * recognises. The data arrives from two places — published rows in
- * public.leadership, and the fallback list in data/content.js — so the rule
+ * recognises. The data arrives from two places, published rows in
+ * public.leadership, and the fallback list in data/content.js, so the rule
  * lives here and both go through it. Anywhere the board is rendered gets the
  * same sequence.
  *
@@ -44,8 +44,8 @@ export function boardRank(roleTitle) {
  * Sort members by position, keeping the source order inside each rank.
  *
  * Array.prototype.sort is stable, so members sharing a rank stay in the order
- * they arrived — sort_order for a published row, array order for the fallback
- * list — which leaves an administrator free to fine-tune within a tier.
+ * they arrived, sort_order for a published row, array order for the fallback
+ * list, which leaves an administrator free to fine-tune within a tier.
  *
  * `roleOf` extracts the title, because the two sources name the field
  * differently (`role_title` in the database, `role` in content.js).

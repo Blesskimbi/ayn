@@ -8,7 +8,7 @@
  * free insurance that a pasted <script> stays inert.
  *
  * The small amount of Markdown understood is the amount that matters for
- * search and for answer engines — headings so the article has structure and
+ * search and for answer engines, headings so the article has structure and
  * a table of contents, lists so steps and requirements are extractable, and
  * links so sources can be cited:
  *

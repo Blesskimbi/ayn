@@ -16,7 +16,7 @@
 --
 -- What was missing is an *account* picture. Someone who registers but has not
 -- applied to be an ambassador has nowhere to put one, and the sign-up form
--- has no row to write to yet — public.profiles is created by a trigger at the
+-- has no row to write to yet, public.profiles is created by a trigger at the
 -- moment the account is created. Hence one new column, on profiles.
 --
 -- The two are related, not duplicated: the ambassador form offers the account
@@ -26,7 +26,7 @@
 -- ----------
 -- An account picture is private to its owner and to membership staff. It
 -- never becomes public on its own. What the public directory shows is
--- volunteers.photo_path on an approved, consented profile — unchanged.
+-- volunteers.photo_path on an approved, consented profile, unchanged.
 -- ============================================================================
 
 -- --------------------------------------------------------------- column --
@@ -114,7 +114,7 @@ grant execute on function private.owns_member_photo(text) to authenticated;
 
 -- ------------------------------------------- adopt a picture at sign-up --
 -- The sign-up form uploads the picture before the account exists (the
--- bucket's INSERT policy already allows that — the public membership form at
+-- bucket's INSERT policy already allows that, the public membership form at
 -- /join depends on it) and passes the object name in the sign-up metadata.
 -- This trigger copies it onto the new profile row.
 --

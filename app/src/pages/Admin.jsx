@@ -141,8 +141,8 @@ const StatusChip = ({ status }) => (
   </span>
 );
 
-const prettyDateTime = (v) => (v ? new Date(v).toLocaleString() : '—');
-const prettyDate = (v) => (v ? new Date(v).toLocaleDateString() : '—');
+const prettyDateTime = (v) => (v ? new Date(v).toLocaleString() : 'n/a');
+const prettyDate = (v) => (v ? new Date(v).toLocaleDateString() : 'n/a');
 
 /* --------------------------------------------------------------- overview */
 
@@ -320,7 +320,7 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
   };
 
   return (
-    <div className="drawer" role="dialog" aria-label={`${row.full_name} — application`}>
+    <div className="drawer" role="dialog" aria-label={`${row.full_name}: application`}>
       <header className="drawer__head">
         <button className="vol-back" onClick={onClose}>
           <ArrowLeft size={16} /> Back to list
@@ -402,7 +402,7 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
                       isVolunteer
                         ? reviewVolunteer(row.id, 'suspended')
                         : reviewMember(row.id, 'suspended'),
-                    'Suspended — removed from the public directory.'
+                    'Suspended: removed from the public directory.'
                   )
                 }
               >
@@ -451,12 +451,12 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
               <ul className="vol-profile__facts">
                 <li><strong>Email</strong> <span>{row.email}</span></li>
                 <li><strong>Country</strong> <span>{row.country}</span></li>
-                <li><strong>Occupation</strong> <span>{row.occupation || '—'}</span></li>
-                <li><strong>Institution</strong> <span>{row.institution || '—'}</span></li>
-                <li><strong>Field</strong> <span>{row.field_of_study || '—'}</span></li>
-                <li><strong>Availability</strong> <span>{row.availability || '—'}</span></li>
-                <li><strong>Skills</strong> <span>{(row.skills ?? []).join(', ') || '—'}</span></li>
-                <li><strong>Interests</strong> <span>{(row.interests ?? []).join(', ') || '—'}</span></li>
+                <li><strong>Occupation</strong> <span>{row.occupation || 'n/a'}</span></li>
+                <li><strong>Institution</strong> <span>{row.institution || 'n/a'}</span></li>
+                <li><strong>Field</strong> <span>{row.field_of_study || 'n/a'}</span></li>
+                <li><strong>Availability</strong> <span>{row.availability || 'n/a'}</span></li>
+                <li><strong>Skills</strong> <span>{(row.skills ?? []).join(', ') || 'n/a'}</span></li>
+                <li><strong>Interests</strong> <span>{(row.interests ?? []).join(', ') || 'n/a'}</span></li>
               </ul>
               {row.bio && (<><h4>About</h4><p>{row.bio}</p></>)}
               {row.motivation && (<><h4>Motivation</h4><p>{row.motivation}</p></>)}
@@ -652,7 +652,7 @@ function Applications({ kind }) {
                     <td className="admin-dim">{r.email}</td>
                     <td>{r.country}</td>
                     <td className="admin-dim">
-                      {isVolunteer ? r.occupation || '—' : r.field_of_study || '—'}
+                      {isVolunteer ? r.occupation || 'n/a' : r.field_of_study || 'n/a'}
                     </td>
                     <td>{r.consent_public ? 'Yes' : 'No'}</td>
                     <td><StatusChip status={r.status} /></td>
@@ -915,7 +915,7 @@ function ContentManager({ kinds }) {
             </button>
           </div>
           {draft.id == null && (
-            <p className="admin-dim">New items are created unpublished — publish them from the list.</p>
+            <p className="admin-dim">New items are created unpublished. Publish them from the list.</p>
           )}
         </form>
       )}
@@ -941,7 +941,7 @@ function ContentManager({ kinds }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td><strong>{r[cfg.fields[0].key]}</strong></td>
-                  <td className="admin-dim">{r[cfg.fields[1]?.key] ?? '—'}</td>
+                  <td className="admin-dim">{r[cfg.fields[1]?.key] ?? 'n/a'}</td>
                   <td>
                     <span className={`status-chip status-chip--${isPublished(r) ? 'ok' : 'wait'}`}>
                       {isPublished(r) ? 'Live' : 'Draft'}
@@ -1016,8 +1016,8 @@ function Registrations() {
           {rows.map((r) => (
             <tr key={r.id}>
               <td><strong>{r.event_title}</strong></td>
-              <td>{r.full_name ?? '—'}</td>
-              <td className="admin-dim">{r.email ?? '—'}</td>
+              <td>{r.full_name ?? 'n/a'}</td>
+              <td className="admin-dim">{r.email ?? 'n/a'}</td>
               <td className="admin-dim">{prettyDateTime(r.created_at)}</td>
             </tr>
           ))}
@@ -1076,7 +1076,7 @@ function Staff() {
           ))}
         </ul>
         <p className="admin-dim">
-          Only a super admin can assign these, and nobody can change their own role — including
+          Only a super admin can assign these, and nobody can change their own role, including
           a super admin. The database enforces both; this page just shows them.
         </p>
       </div>
@@ -1093,7 +1093,7 @@ function Staff() {
               const self = r.id === user?.id;
               return (
                 <tr key={r.id}>
-                  <td><strong>{r.full_name || '—'}</strong>{self && <span className="admin-badge">you</span>}</td>
+                  <td><strong>{r.full_name || 'n/a'}</strong>{self && <span className="admin-badge">you</span>}</td>
                   <td className="admin-dim">{r.email}</td>
                   <td className="admin-dim">{prettyDate(r.last_sign_in_at)}</td>
                   <td>
@@ -1131,7 +1131,7 @@ function Staff() {
  *
  * Only the display name is editable. The email belongs to the auth record
  * and changing it is a verification flow of its own; the role is read-only
- * because nobody may change their own — profiles_guard_role refuses it in
+ * because nobody may change their own; profiles_guard_role refuses it in
  * the database, so offering the control here would only produce an error.
  */
 function AccountCard() {

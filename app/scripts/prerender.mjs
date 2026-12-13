@@ -5,7 +5,7 @@
  * ---------------
  * The site is a Vite single-page app: one index.html, one JS bundle, every
  * page assembled in the browser. Google can usually render that, but it costs
- * a second pass and it is not guaranteed; the answer engines matter more —
+ * a second pass and it is not guaranteed; the answer engines matter more,
  * most of them read the HTML they are served and do not execute JavaScript at
  * all. Before this script, every URL returned the same empty shell with the
  * same title, so there was nothing to read and nothing to tell apart.
@@ -18,7 +18,7 @@
  *
  * This step is load-bearing, so it fails loudly
  * -------------------------------------------------
- * vercel.json no longer rewrites every unmatched path to index.html — that
+ * vercel.json no longer rewrites every unmatched path to index.html, that
  * rewrite is what answered mistyped URLs with the home page and a 200. Each
  * route is now a real file instead, which means a build that does not write
  * those files would 404 half the site. So anything unexpected in here exits
@@ -70,7 +70,7 @@ async function loadEnv() {
 /** Published posts, newest first. Returns [] rather than failing the build. */
 async function fetchPosts(env) {
   if (!env.url || !env.key) {
-    log('no Supabase credentials — prerendering static routes only');
+    log('no Supabase credentials, prerendering static routes only');
     return [];
   }
   const query =
@@ -189,7 +189,7 @@ async function assertRoutesDeclared(declared) {
 async function main() {
   if (!existsSync(ssrEntry)) {
     throw new Error(
-      'no SSR bundle at dist-ssr/entry-server.js — the "vite build --ssr" step did not run'
+      'no SSR bundle at dist-ssr/entry-server.js, the "vite build --ssr" step did not run'
     );
   }
 
@@ -228,7 +228,7 @@ async function main() {
      * They are all lazy-loaded (see App.jsx), and renderToString cannot wait
      * for a lazy chunk: it renders the Suspense fallback and leaves a broken
      * boundary in the markup, which React then reports in the console on
-     * every visit. They are noindex, so prerendered body text buys nothing —
+     * every visit. They are noindex, so prerendered body text buys nothing,
      * the title and the robots tag are the whole point. Client render, clean
      * console.
      */
@@ -278,7 +278,7 @@ async function main() {
     }));
     rendered += 1;
 
-    // A stub — headline published, article not written — is noindex, so it
+    // A stub (headline published, article not written) is noindex, so it
     // does not belong in the sitemap either.
     if (!meta.robots) {
       sitemap.push({
@@ -292,7 +292,7 @@ async function main() {
 
   /* ---- SPA shell for the dynamic routes ----
      /volunteers/:id and /blog/:slug are rewritten here when no prerendered
-     file exists — an ambassador profile, or an article published since the
+     file exists, an ambassador profile, or an article published since the
      last deploy. It must NOT be a copy of the home page: that would serve
      <link rel="canonical" href="https://africanyouthnexus.org/"> on every
      profile, telling a crawler that does not run JavaScript that all of them

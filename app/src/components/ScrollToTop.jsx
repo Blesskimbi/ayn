@@ -9,7 +9,7 @@ export function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    // Supabase puts its auth payload in the fragment — "#access_token=…" on a
+    // Supabase puts its auth payload in the fragment, "#access_token=…" on a
     // successful email link, "#error=access_denied&error_description=…" on a
     // dead one. Neither is a CSS selector, and querySelector throws a
     // SyntaxError on them, which fired an uncaught error on every single
@@ -27,7 +27,7 @@ export function ScrollToTop() {
     }
 
     // A fragment that is not an anchor (an auth payload) must not scroll the
-    // page either — the callback screen is already at the top.
+    // page either, the callback screen is already at the top.
     if (hash) return undefined;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname, hash]);

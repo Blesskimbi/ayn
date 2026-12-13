@@ -8,7 +8,7 @@
  * part of `npm run build`: the results are committed, so the deploy stays
  * fast and the exact bytes that were reviewed are the bytes that ship.
  * (Photographs uploaded later through the admin console are optimised in the
- * browser instead — see src/lib/optimise-image.js.)
+ * browser instead, see src/lib/optimise-image.js.)
  *
  * For each source image it writes, next to the original:
  *
@@ -79,7 +79,7 @@ async function main() {
     }
 
     // The fixed steps leave a gap whenever the source sits between two of
-    // them — a 736px-wide photo would only get a 400px variant, which looks
+    // them, a 736px-wide photo would only get a 400px variant, which looks
     // soft behind the hero. Add the source's own width as the top step.
     const native = Math.min(meta.width, MAX_ORIGINAL);
     const widest = variants.reduce((max, v) => Math.max(max, v.width), 0);

@@ -3,7 +3,7 @@
 --
 --   ERROR 42501: permission denied for table members
 --
--- Found by opening a pending application in the dashboard — the photo came
+-- Found by opening a pending application in the dashboard, the photo came
 -- back "Unavailable" even for a super admin.
 --
 -- Cause: the policies added in public_profile_photos test
@@ -15,7 +15,7 @@
 -- statement fail.
 --
 -- And because permissive SELECT policies are OR'd, Postgres evaluates all of
--- them — so that single policy broke reads that the other policies would
+-- them, so that single policy broke reads that the other policies would
 -- have allowed, including staff review.
 --
 -- Fix: move the row test into one `security definer` helper. Inside it the

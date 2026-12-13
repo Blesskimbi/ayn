@@ -20,7 +20,7 @@ import { pageMeta } from '../lib/seo.js';
 
 /** Shared shell so sign-in and sign-up sit in the same frame. */
 function AuthShell({ title, lead, children, footer }) {
-  // Every account route is noindex — see PAGES in lib/seo.js. Reading the
+  // Every account route is noindex: see PAGES in lib/seo.js. Reading the
   // path here rather than threading a prop through five callers keeps the
   // metadata tied to the URL, which is what it describes.
   const { pathname } = useLocation();
@@ -45,7 +45,7 @@ function AuthShell({ title, lead, children, footer }) {
  * Where a freshly signed-in account belongs.
  *
  * /profile is the ambassador application form, which means nothing to someone
- * who signs in to run the site — staff go to the dashboard instead. A `from`
+ * who signs in to run the site, staff go to the dashboard instead. A `from`
  * recorded by a protected route always wins: they were trying to reach that
  * page and the sign-in only interrupted them.
  */
@@ -166,7 +166,7 @@ export function SignUp() {
     // Upload before creating the account: the object name has to travel with
     // the sign-up call so the handle_new_user trigger can attach it to the
     // new profile row. The bucket's INSERT policy already allows an
-    // unauthenticated upload — the public membership form depends on it.
+    // unauthenticated upload, the public membership form depends on it.
     let photoPath = null;
     if (photo) {
       const { data: up, error: upErr } = await uploadApplicantPhoto(photo);
@@ -187,14 +187,14 @@ export function SignUp() {
     }
 
     // Supabase deliberately answers a sign-up for an already-registered
-    // address with a success-shaped response and sends nothing — otherwise
+    // address with a success-shaped response and sends nothing, otherwise
     // this form becomes a way to discover who has an account. It signals the
     // case by returning a user with no identities.
     //
     // Telling someone "we sent you a link" when nothing was sent leaves them
     // waiting on an email that will never arrive, which is exactly what
-    // happened in testing. This keeps Supabase's ambiguity — it still does
-    // not confirm whether the address is registered — while saying something
+    // happened in testing. This keeps Supabase's ambiguity, it still does
+    // not confirm whether the address is registered, while saying something
     // true and pointing at the way out.
     const alreadyRegistered =
       Array.isArray(data?.user?.identities) && data.user.identities.length === 0;
@@ -202,7 +202,7 @@ export function SignUp() {
     if (alreadyRegistered) {
       setNotice(
         `If ${form.email} isn't already registered, a confirmation link is on its way. `
-        + `If it is, sign in instead — or reset your password if you've forgotten it.`
+        + `If it is, sign in instead, or reset your password if you've forgotten it.`
       );
       return;
     }
@@ -210,7 +210,7 @@ export function SignUp() {
     // With email confirmation switched on, Supabase returns a user but no
     // session. Say so rather than bouncing to a page that will be empty.
     if (!data?.session) {
-      setNotice(`Account created. We sent a confirmation link to ${form.email} — open it to finish signing up.`);
+      setNotice(`Account created. We sent a confirmation link to ${form.email}. Open it to finish signing up.`);
       return;
     }
     navigate('/profile', { replace: true });
@@ -310,7 +310,7 @@ export function SignUp() {
  * mounts supabase-js may already have consumed the `#access_token=…` fragment
  * and established a session. When the link has expired or was already used,
  * no session appears and Supabase leaves `#error=…&error_description=…`
- * behind instead — this reads whichever turned up and explains it, rather
+ * behind instead, this reads whichever turned up and explains it, rather
  * than stranding the visitor on a blank screen.
  */
 export function AuthCallback() {

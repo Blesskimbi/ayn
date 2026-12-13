@@ -125,7 +125,7 @@ export function BlogIndex() {
           <h1 className="h2">Youth development across Africa</h1>
           <p>
             Writing from African Youth Nexus on education and literacy, youth leadership,
-            employability, digital skills, entrepreneurship and community development — drawn from
+            employability, digital skills, entrepreneurship and community development, drawn from
             what we see in our own reading cohorts and skills sessions.
           </p>
         </div>
@@ -324,7 +324,7 @@ export function BlogArticle() {
             <ul className="article__byline">
               {/* The organisation is the author. public.posts.author_id
                   points at auth.users, which the public cannot read, and no
-                  byline is published — naming a person here would be made up. */}
+                  byline is published, naming a person here would be made up. */}
               <li>
                 <Building2 size={15} /> {SITE_NAME}
               </li>

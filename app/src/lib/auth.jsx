@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 /**
  * Session + profile for the whole app.
  *
- * `role` is read from public.profiles, never from user_metadata — that field
+ * `role` is read from public.profiles, never from user_metadata, that field
  * is editable by the user and so cannot be trusted for authorisation. The UI
  * uses it only to decide what to render; the database enforces the real rules.
  */
@@ -67,7 +67,7 @@ export function AuthProvider({ children }) {
       // Signed in with no profile row. public.profiles is the only source of
       // truth for authorisation, so without one the account has no role at
       // all and the site half-works with nothing to explain why. This has
-      // happened once in production — the on_auth_user_created trigger did
+      // happened once in production, the on_auth_user_created trigger did
       // not fire for one signup. Repair it rather than render a broken
       // session; the RPC keys on auth.uid() and cannot set a role.
       const { data: healed } = await supabase.rpc('ensure_my_profile');

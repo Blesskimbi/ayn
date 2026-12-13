@@ -15,13 +15,13 @@ That is a much lower bar than "learn to code", and a much more achievable one.
 
 In rough order of how often they decide a hiring decision:
 
-- **Spreadsheets, properly.** Not opening one — sorting, filtering, pivot tables, a dozen formulas, and cleaning messy data without doing it by hand. This single skill is the most undervalued item on this list.
+- **Spreadsheets, properly.** Not opening one: sorting, filtering, pivot tables, a dozen formulas, and cleaning messy data without doing it by hand. This single skill is the most undervalued item on this list.
 - **Writing clearly in a document.** Structure, headings, a summary at the top. Most people never learn this and it shows in every email they send.
 - **Search.** Finding the answer yourself, judging whether a source is credible, and not stopping at the first result.
 - **Working with files and folders in the cloud.** Sharing with the right permissions, versions, not emailing "final_v3_FINAL.docx".
 - **Basic data literacy.** Reading a chart, spotting a misleading one, knowing the difference between a total and an average.
 
-Only after those does it make sense to specialise — design, web development, data analysis, digital marketing, whichever direction fits the work you want.
+Only after those does it make sense to specialise: design, web development, data analysis, digital marketing, whichever direction fits the work you want.
 
 ## What is oversold?
 
@@ -38,7 +38,7 @@ A phone is enough to begin, and pretending otherwise keeps people waiting for eq
 - Write on your phone. Long documents, deliberately. The discipline transfers.
 - Learn spreadsheets in a mobile spreadsheet app. The formulas are identical.
 - Do free courses that work in a mobile browser, and take notes by hand.
-- Use whatever shared computer you can reach — a library, a school lab, a friend's machine — for the things that genuinely need a keyboard, and arrive knowing exactly what you plan to do with the hour.
+- Use whatever shared computer you can reach (a library, a school lab, a friend's machine) for the things that genuinely need a keyboard, and arrive knowing exactly what you plan to do with the hour.
 
 What a phone cannot do well is sustained typing and multi-window work. Plan around that rather than being stopped by it.
 
@@ -46,7 +46,7 @@ What a phone cannot do well is sustained typing and multi-window work. Plan arou
 
 This is the real obstacle, and it has a reliable answer: **build something small and real, then show it.**
 
-1. Pick a problem that actually exists near you — a group that tracks attendance on paper, a small business with no price list, a school with no timetable anyone can read.
+1. Pick a problem that actually exists near you: a group that tracks attendance on paper, a small business with no price list, a school with no timetable anyone can read.
 2. Solve it with the skill you are learning. A spreadsheet that does the arithmetic. A one-page document that replaces a confusing notice.
 3. Ask the people who use it what was wrong with it, and fix that.
 4. Write down what you did and what changed, in a paragraph.

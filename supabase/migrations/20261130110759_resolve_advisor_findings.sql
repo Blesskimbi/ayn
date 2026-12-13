@@ -5,7 +5,7 @@
 --   WARN multiple_permissive_policies public.volunteers, authenticated, UPDATE
 --
 -- The remaining advisor output is either pre-existing and accepted, or not
--- actionable — see the note at the end of this file.
+-- actionable, see the note at the end of this file.
 -- ============================================================================
 
 -- ------------------------------------------------- 1. foreign key index ----
@@ -19,7 +19,7 @@ create index if not exists leadership_updated_by_idx
 -- An owner editing their profile and a membership manager reviewing it were
 -- two permissive policies for the same role and action, so Postgres evaluated
 -- both and OR'd them on every row. Collapsing them into one expression is
--- exactly equivalent — permissive policies are OR'd anyway — and halves the
+-- exactly equivalent, permissive policies are OR'd anyway, and halves the
 -- work.
 --
 -- This does NOT let an owner approve themselves: the columns a non-staff user
@@ -50,7 +50,7 @@ create policy "volunteers: owner or membership staff updates"
 --   so an RPC the dashboard calls has to live there and be executable, and
 --   these functions exist precisely to reach columns no role is granted.
 --
---   Holding EXECUTE is not sufficient to use any of them — each re-checks
+--   Holding EXECUTE is not sufficient to use any of them, each re-checks
 --   private.is_staff(), can_manage_members(), can_manage_content() or
 --   is_super_admin() in its own body before touching a row. Verified against
 --   this database: a signed-in volunteer is refused by all of

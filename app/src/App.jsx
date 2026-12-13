@@ -18,7 +18,7 @@ import NotFound from './pages/NotFound.jsx';
  *
  * Which routes are lazy is an SEO decision as much as a bundle-size one.
  * renderToString cannot wait on a lazy chunk, so a lazy route prerenders as
- * its Suspense fallback — fine for the signed-in surface, useless for a page
+ * its Suspense fallback, fine for the signed-in surface, useless for a page
  * that has to arrive as crawlable HTML. So every public page is imported
  * eagerly and the account/admin screens, which are the bulk of the code and
  * are noindex anyway, are split out.
@@ -65,7 +65,7 @@ export default function App() {
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
             {/* Was a redirect to "/", which answered every mistyped URL with
-                a 200 and the home page — a soft 404. Search engines treat
+                a 200 and the home page, a soft 404. Search engines treat
                 that as duplicate content; a visitor just gets confused. */}
             <Route path="*" element={<NotFound />} />
           </Routes>

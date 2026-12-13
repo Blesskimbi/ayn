@@ -24,7 +24,7 @@ import { site } from '../data/content.js';
  * deliberately: AYN's story, mission, values and programmes are written once
  * in data/content.js, and a second hand-written copy would drift away from it
  * within a month. What each page adds is its own address, its own H1, its own
- * introduction, breadcrumbs and its own structured data — which is what lets
+ * introduction, breadcrumbs and its own structured data, which is what lets
  * someone searching "African youth leadership programmes" land on the
  * programmes page rather than halfway down a long home page.
  */
@@ -57,7 +57,7 @@ export function AboutPage() {
         <p>
           African Youth Nexus (AYN) is a youth-led Pan-African association working from Cameroon
           across the continent. We connect young Africans to knowledge, opportunities, leadership
-          experience and practical skills — through reading cohorts, employability sessions,
+          experience and practical skills, through reading cohorts, employability sessions,
           dialogue and mentorship.
         </p>
       </PageHead>
@@ -86,7 +86,7 @@ export function ProgrammesPage() {
       >
         <p>
           Reading cohorts, employability and digital skills sessions, leadership development and
-          community dialogue — the work AYN actually runs, and the focus areas behind it. Members
+          community dialogue, the work AYN actually runs, and the focus areas behind it. Members
           join a cohort; everything is free to take part in.
         </p>
       </PageHead>

@@ -17,7 +17,7 @@ import { pageMeta } from '../lib/seo.js';
  * here can self-approve.
  *
  * Photos go to the private `member-photos` bucket. Anyone may upload, only an
- * administrator may read — which is what lets a photo be reviewed before the
+ * administrator may read, which is what lets a photo be reviewed before the
  * profile is ever published.
  */
 
@@ -102,7 +102,7 @@ export default function Join() {
             <div className="placeholder">
               <Check size={30} strokeWidth={1.5} />
               <p>
-                Thank you. Your application is with the membership team — they review every one
+                Thank you. Your application is with the membership team; they review every one
                 before a profile is published. We’ll reply to <strong>{form.email}</strong>.
               </p>
               <Link className="btn btn--crimson" to="/">

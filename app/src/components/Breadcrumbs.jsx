@@ -7,7 +7,7 @@ import { ChevronRight } from 'lucide-react';
  * `items` is [{ name, path }] from the site root inwards; the last entry is
  * the current page and renders as text, not a link. The same array is handed
  * to breadcrumbSchema() so the markup and the structured data cannot
- * disagree — Google checks that they match.
+ * disagree, Google checks that they match.
  */
 export function Breadcrumbs({ items }) {
   if (!items?.length) return null;

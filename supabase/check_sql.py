@@ -1,6 +1,6 @@
 """Structural sanity check for the migration SQL.
 
-Not a parser — it catches the mistakes that actually bite in hand-written
+Not a parser: it catches the mistakes that actually bite in hand-written
 migrations: unbalanced parens or dollar-quotes, statements missing a
 terminator, and policy/grant bookkeeping.
 """

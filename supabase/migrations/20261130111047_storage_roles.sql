@@ -5,8 +5,8 @@
 -- means admin or super_admin only. That leaves two sections unusable:
 --
 --   * a membership_manager cannot read member-photos, so "review the photo
---     before publishing the profile" — the entire reason that bucket is
---     private — is impossible for the role whose job it is
+--     before publishing the profile", the entire reason that bucket is
+--     private, is impossible for the role whose job it is
 --   * a content_manager cannot write public-media, so they cannot add an
 --     image to an event, post or ambassador profile
 --

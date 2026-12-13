@@ -35,9 +35,9 @@ the build wrote and replaces it instead of appending a second copy.
 npm run build --prefix app
 ```
 
-1. `vite build` — the normal client build.
-2. `vite build --ssr src/entry-server.jsx` — the same tree, bundled for Node.
-3. `node scripts/prerender.mjs` — one HTML file per route, plus the sitemap.
+1. `vite build`, the normal client build.
+2. `vite build --ssr src/entry-server.jsx`, the same tree, bundled for Node.
+3. `node scripts/prerender.mjs`, one HTML file per route, plus the sitemap.
 
 Step 3 **fails the build** if anything is wrong. That is deliberate: see §2.
 
@@ -49,7 +49,7 @@ Step 3 **fails the build** if anything is wrong. That is deliberate: see §2.
 single-page-app trick, and it meant:
 
 - `/robots.txt` and `/sitemap.xml` returned the home page as HTML with a 200.
-- Every mistyped URL returned the home page with a 200 — a soft 404. Search
+- Every mistyped URL returned the home page with a 200, a soft 404. Search
   engines read that as "the home page lives at infinitely many addresses".
 
 Now each route is a real file, and only the two genuinely dynamic prefixes
@@ -86,7 +86,7 @@ would 404 in production. Two guards prevent that:
 
 A page that must be *crawlable* also has to be imported eagerly in `App.jsx`.
 `renderToString` cannot wait for a `lazy()` chunk, so lazy routes prerender
-empty — which is why the account and admin screens are lazy (smaller bundle,
+empty, which is why the account and admin screens are lazy (smaller bundle,
 and they are `noindex` anyway) and every public page is not.
 
 ---
@@ -105,7 +105,7 @@ Articles come from `public.posts`, which already had every column needed
 ### Writing an article
 
 Write it in the admin console (Content → Blog posts). `body` is plain text,
-and a small amount of Markdown is understood — enough for structure, which is
+and a small amount of Markdown is understood, enough for structure, which is
 what search engines and answer engines actually use:
 
 ```
@@ -135,14 +135,14 @@ A published post whose `body` is under 400 characters is treated as a stub:
 `noindex`, no `BlogPosting` schema, kept out of the sitemap, and the page says
 plainly that the article is still being written. Three such stubs exist in the
 database now (seeded placeholders). They become indexable the moment someone
-writes them — no code change.
+writes them, no code change.
 
 ### New articles and the static build
 
 An article that exists at build time gets its own prerendered HTML file. One
 published afterwards is served by `app-shell.html` and rendered in the browser:
 it works, it gets correct metadata, but its text is not in the served HTML
-until the next deploy. After publishing, redeploy — either push a commit or
+until the next deploy. After publishing, redeploy, either push a commit or
 use a Vercel **Deploy Hook** (Project → Settings → Git → Deploy Hooks; a POST
 to that URL rebuilds).
 
@@ -161,8 +161,8 @@ it.
   treated exactly like search engines. They send readers.
 - **Model-training crawlers** (`GPTBot`, `ClaudeBot`, `Google-Extended`,
   `Applebot-Extended`, `meta-externalagent`, `CCBot`) may read AYN's own
-  pages — being described accurately when someone asks an assistant about
-  African youth organisations is worth having — but **not** `/volunteers`.
+  pages, being described accurately when someone asks an assistant about
+  African youth organisations is worth having, but **not** `/volunteers`.
   Those pages carry named young people's photographs, countries, studies and
   occupations, consented for AYN's own directory, not for a training set.
   **This is a decision AYN should confirm, not a technical default.**
@@ -190,13 +190,13 @@ One `@graph` per page, so there is a single JSON-LD block to read and debug.
 What is deliberately **absent**, and must stay absent until AYN supplies
 verified facts:
 
-- `foundingDate` — not yet supplied by AYN. Leave it unset.
+- `foundingDate`, not yet supplied by AYN. Leave it unset.
 - A street address, city, or regional office. The schema carries
   `addressCountry: "CM"` and nothing else, which is true; a street line would
   have to be invented.
 - Any second phone number, and any social account beyond the two official
   ones in `ORG.socials`.
-- `AggregateRating`, `Review`, awards — AYN has none; inventing them is
+- `AggregateRating`, `Review`, awards, AYN has none; inventing them is
   structured-data spam and a manual-action risk.
 - A named article `author`. `posts.author_id` points at `auth.users`, which the
   public cannot read, and no byline is shown on the page, so the author is the
@@ -229,8 +229,8 @@ variable. Its tag is written directly into `app/index.html`:
 <meta name="google-site-verification" content="sg6YZUykQwBc5Py-hA16ozriFn0vY2dF6S7VPG_e0VM" />
 ```
 
-It deliberately carries no `data-seo` attribute — that marker is what the
-prerenderer and `useSeo` strip and rewrite per route — so it survives the
+It deliberately carries no `data-seo` attribute, that marker is what the
+prerenderer and `useSeo` strip and rewrite per route, so it survives the
 build and appears exactly once in the served HTML of every page, before any
 JavaScript runs. Do not add a second copy through `Analytics.jsx`.
 
@@ -248,7 +248,7 @@ Bing Webmaster Tools can import the property straight from Search Console,
 which is the quickest route. Otherwise set `VITE_BING_VERIFICATION`.
 
 If you ever want a property that covers every subdomain at once, add a
-**Domain** property instead and verify by DNS — the domain is on Vercel DNS,
+**Domain** property instead and verify by DNS: the domain is on Vercel DNS,
 so that is `npx vercel dns add africanyouthnexus.org "@" TXT "google-site-verification=…"`.
 
 ### Then
@@ -272,13 +272,13 @@ so that is `npx vercel dns add africanyouthnexus.org "@" TXT "google-site-verifi
 `npm run images --prefix app` runs sharp over `public/img`, writing
 `-400/-800/-1600` WebP variants beside every photograph, capping the JPEG
 fallback at 1600px, and recording sizes in `src/data/image-variants.json`.
-Run it after adding or replacing a file, and commit the results — it is
+Run it after adding or replacing a file, and commit the results, it is
 deliberately not part of `npm run build`, so deploys stay fast and the bytes
 that were reviewed are the bytes that ship.
 
 `<Img>` reads that manifest and emits a `<picture>` with `srcset`, `sizes`,
-`width` and `height`. Anything not in the manifest — a photograph uploaded
-through the admin console, which lives in Supabase storage — falls back to a
+`width` and `height`. Anything not in the manifest, a photograph uploaded
+through the admin console, which lives in Supabase storage, falls back to a
 plain `<img>`; those are resized and converted to WebP **in the browser**
 before upload (`src/lib/optimise-image.js`), so no administrator has to know
 to shrink a photo first.
@@ -311,7 +311,7 @@ Measured on the home page, with a phone viewport, scrolled to the bottom:
   are an hour so corrections propagate quickly.
 
 - **Accessibility.** Every public page scores 100 in Lighthouse. Two brand
-  colours needed text-grade variants to pass WCAG AA — `--orange-t` (#b35309)
+  colours needed text-grade variants to pass WCAG AA, `--orange-t` (#b35309)
   and `--green-t` (#2f7233). The original `--orange` is 2.76:1 on white, so it
   now covers fills, icons and decoration only; anything that carries text, a
   button and the contact panel included, uses the deeper one.

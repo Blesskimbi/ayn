@@ -29,7 +29,7 @@ export const DEFAULT_IMAGE_SIZE = { width: 1199, height: 799 };
 export const LOGO = '/img/ayn-logo.jpeg';
 
 /**
- * Verified organisation details — the one place they are written down.
+ * Verified organisation details: the one place they are written down.
  *
  * data/content.js reads its contact fields and social links from here, so the
  * footer, the top bar, the contact panel, the Organization schema and the
@@ -245,7 +245,7 @@ const NOINDEX = 'noindex, nofollow';
  */
 export const PAGES = {
   '/': {
-    title: 'African Youth Nexus (AYN) — Youth Empowerment Across Africa',
+    title: 'African Youth Nexus (AYN) | Youth Empowerment Across Africa',
     description:
       'AYN is a youth-led Pan-African community helping young Africans build reading, '
       + 'leadership and employability skills. Join a cohort or become an ambassador.',
@@ -254,7 +254,7 @@ export const PAGES = {
     label: 'Home',
   },
   '/about': {
-    title: 'About AYN — A Youth-Led Pan-African Association',
+    title: 'About AYN: A Youth-Led Pan-African Association',
     description:
       'African Youth Nexus is a youth-led association based in Cameroon, working across '
       + 'Africa on reading, leadership and employability. Our mission, vision, values.',
@@ -264,7 +264,7 @@ export const PAGES = {
     schemaType: 'AboutPage',
   },
   '/programmes': {
-    title: 'Programmes — Reading, Skills and Leadership | AYN',
+    title: 'Programmes: Reading, Skills and Leadership | AYN',
     description:
       'The programmes African Youth Nexus runs for young Africans: reading cohorts, '
       + 'employability and digital skills sessions, and leadership development.',
@@ -284,7 +284,7 @@ export const PAGES = {
     schemaType: 'ContactPage',
   },
   '/volunteers': {
-    title: 'Ambassadors & Mentors — African Youth Nexus',
+    title: 'Ambassadors & Mentors | African Youth Nexus',
     description:
       'Meet the AYN ambassadors and mentors who facilitate reading cohorts and mentor '
       + 'members across Africa. Search profiles by country, field or mentor role.',
@@ -293,7 +293,7 @@ export const PAGES = {
     label: 'Ambassadors & Mentors',
   },
   '/join': {
-    title: 'Become a Member — African Youth Nexus (AYN)',
+    title: 'Become a Member | African Youth Nexus (AYN)',
     description:
       'Apply to join African Youth Nexus. Membership is open to young Africans who want to '
       + 'read more, build practical skills and belong to a Pan-African community.',
@@ -302,7 +302,7 @@ export const PAGES = {
     label: 'Become a Member',
   },
   '/blog': {
-    title: 'Blog — Youth Development Across Africa | AYN',
+    title: 'Blog: Youth Development Across Africa | AYN',
     description:
       'Articles from African Youth Nexus on education, youth leadership, employability, '
       + 'digital skills, entrepreneurship and sustainable development in Africa.',
@@ -312,37 +312,37 @@ export const PAGES = {
     schemaType: 'CollectionPage',
   },
   '/signin': {
-    title: 'Sign in — African Youth Nexus',
+    title: 'Sign in | African Youth Nexus',
     description: 'Sign in to your AYN account.',
     index: false,
   },
   '/signup': {
-    title: 'Create an account — African Youth Nexus',
+    title: 'Create an account | African Youth Nexus',
     description: 'Create an AYN account to build an ambassador profile.',
     index: false,
   },
   '/forgot-password': {
-    title: 'Reset your password — African Youth Nexus',
+    title: 'Reset your password | African Youth Nexus',
     description: 'Request a password reset link for your AYN account.',
     index: false,
   },
   '/update-password': {
-    title: 'Choose a new password — African Youth Nexus',
+    title: 'Choose a new password | African Youth Nexus',
     description: 'Set a new password for your AYN account.',
     index: false,
   },
   '/auth/callback': {
-    title: 'Signing you in — African Youth Nexus',
+    title: 'Signing you in | African Youth Nexus',
     description: 'Completing sign-in.',
     index: false,
   },
   '/profile': {
-    title: 'Your ambassador profile — African Youth Nexus',
+    title: 'Your ambassador profile | African Youth Nexus',
     description: 'Manage your AYN ambassador profile.',
     index: false,
   },
   '/admin': {
-    title: 'Admin — African Youth Nexus',
+    title: 'Admin | African Youth Nexus',
     description: 'AYN administration console.',
     index: false,
   },
@@ -355,7 +355,7 @@ export const STATIC_ROUTES = Object.keys(PAGES);
  * Should this route be offered to search engines in sitemap.xml?
  *
  * Separate from `index`: a page can be perfectly indexable and still not be
- * worth submitting — an empty directory, for instance. Being absent from the
+ * worth submitting, an empty directory, for instance. Being absent from the
  * sitemap is not a signal to stay out of the index, only the absence of an
  * invitation.
  */
@@ -404,7 +404,7 @@ export function pageMeta(path) {
 
 export function notFoundMeta() {
   return {
-    title: 'Page not found — African Youth Nexus',
+    title: 'Page not found | African Youth Nexus',
     description: 'That page does not exist. Browse the AYN home page instead.',
     robots: NOINDEX,
     jsonLd: [],
@@ -430,7 +430,7 @@ export function articleMeta(post) {
   // Append the site name only when the result still fits in a search result.
   // Past roughly 60 characters the suffix is the half that gets truncated, so
   // it costs characters and shows nothing.
-  const suffix = ' — African Youth Nexus';
+  const suffix = ' | African Youth Nexus';
   const title = post.title.length + suffix.length <= 62 ? post.title + suffix : post.title;
   return {
     title,
@@ -462,11 +462,11 @@ export function volunteerMeta(v) {
   const facts = [v.field_of_study || v.occupation, v.country].filter(Boolean).join(' · ');
   const bio = v.bio ? v.bio.trim() : '';
   return {
-    title: v.full_name + ' — AYN Ambassador',
+    title: v.full_name + ' | AYN Ambassador',
     description:
       bio
       || v.full_name + (facts ? ', ' + facts : '')
-         + ' — a published ambassador profile at African Youth Nexus.',
+         + ', a published ambassador profile at African Youth Nexus.',
     canonical: path,
     image: DEFAULT_IMAGE,
     jsonLd: [

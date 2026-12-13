@@ -1,16 +1,16 @@
 /**
  * Shrink and re-encode a picked image in the browser, before it is uploaded.
  *
- * Why this exists: a photograph taken on a phone is routinely 3–6 MB and
+ * Why this exists: a photograph taken on a phone is routinely 3 to 6 MB and
  * 4000px wide. Nothing on this site displays an image wider than about
  * 800px, so without this every visitor downloads several megabytes to look
- * at a 300px portrait — and an administrator would have to know to resize it
+ * at a 300px portrait, and an administrator would have to know to resize it
  * first, which is exactly the kind of thing nobody remembers to do.
  *
  * Runs entirely on the client (canvas + toBlob), so it needs no server, no
  * dependency and no change to the storage buckets. If anything at all goes
- * wrong — an unsupported format, a browser without WebP encoding, a decode
- * failure — it returns the original file and the upload proceeds as before.
+ * wrong, an unsupported format, a browser without WebP encoding, a decode
+ * failure, it returns the original file and the upload proceeds as before.
  */
 
 const MAX_EDGE = 1200;

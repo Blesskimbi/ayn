@@ -15,7 +15,7 @@ import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
  * The preview is a local object URL rather than a round trip through storage.
  * The member-photos bucket is private and a stored object is only readable
  * once a row points at it, so a freshly uploaded picture is literally
- * unreadable until the form is saved — previewing from storage would show a
+ * unreadable until the form is saved, previewing from storage would show a
  * broken image at exactly the moment the user wants reassurance.
  *
  * Props

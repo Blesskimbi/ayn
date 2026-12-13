@@ -1,5 +1,5 @@
 -- ============================================================================
--- African Youth Nexus — resolve the findings from `supabase db advisors`
+-- African Youth Nexus: resolve the findings from `supabase db advisors`
 --
 -- Five findings on the first push:
 --   ERROR security_definer_view            public.member_directory

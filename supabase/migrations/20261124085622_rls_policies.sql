@@ -1,13 +1,13 @@
 -- ============================================================================
--- African Youth Nexus — RLS policies, grants and the public directory
+-- African Youth Nexus: RLS policies, grants and the public directory
 --
 -- Rules applied throughout:
---   * `(select auth.uid())` not bare `auth.uid()` — evaluated once per query
+--   * `(select auth.uid())` not bare `auth.uid()`, evaluated once per query
 --     rather than once per row.
 --   * `TO anon` / `TO authenticated` instead of the deprecated auth.role().
 --   * Every UPDATE policy carries BOTH using and with check, otherwise a user
 --     can rewrite a row into someone else's ownership.
---   * `TO authenticated` alone is authentication, not authorisation — each
+--   * `TO authenticated` alone is authentication, not authorisation, each
 --     policy also constrains WHICH rows.
 -- ============================================================================
 
@@ -123,7 +123,7 @@ create policy "volunteers: public may apply"
     and reviewed_by is null
   );
 
--- Volunteer applications are never public — no anon select policy at all.
+-- Volunteer applications are never public: no anon select policy at all.
 create policy "volunteers: applicant reads own"
   on public.volunteers for select
   to authenticated
@@ -310,7 +310,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.leadership, public.events, public.testimonials,
                 public.posts, public.member_directory to anon, authenticated;
 
--- Public write surface — insert only, never select.
+-- Public write surface: insert only, never select.
 grant insert on public.members, public.volunteers, public.contact_messages
   to anon, authenticated;
 

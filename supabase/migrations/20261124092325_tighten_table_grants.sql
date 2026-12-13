@@ -11,7 +11,7 @@
 -- therefore redundant, and the real privilege set was far wider than intended:
 -- `anon` held DELETE on public.profiles, SELECT on public.volunteers, and so
 -- on. Nothing actually leaked, because RLS has no matching policy for those
--- roles and returns zero rows — but that left RLS as the only thing standing
+-- roles and returns zero rows, but that left RLS as the only thing standing
 -- between the internet and the data, with no second line of defence.
 --
 -- This migration drops everything and re-grants the intended minimum, so that
@@ -51,7 +51,7 @@ grant select, update on public.contact_messages to authenticated;
 grant select, update on public.profiles to authenticated;
 
 -- Admin reads of member PII go through public.admin_list_members(), which
--- checks is_admin() in its body — there is no table grant for those columns.
+-- checks is_admin() in its body, there is no table grant for those columns.
 
 -- Identity columns need their sequences usable by whoever inserts.
 grant usage, select on all sequences in schema public to anon, authenticated;

@@ -19,7 +19,7 @@ exposed.**
 Until this change it carried the password for all seven **in plain text, in a
 header comment**, in a repository that is public on GitHub.
 
-The same fixtures were seeded into the live Supabase project — the eighteen
+The same fixtures were seeded into the live Supabase project, the eighteen
 fictional ambassador profiles that were publicly readable through
 `volunteer_directory` came from that run. The accounts that own them were
 created in the same transaction.
@@ -40,7 +40,7 @@ carried out.
    the seed now reads `current_setting('ayn.seed_password')` and aborts if it
    is missing or shorter than twelve characters.
 2. The seed refuses to run against any database that contains an account not
-   ending in `@ayn.test` — that is, any database with a real user in it. A
+   ending in `@ayn.test`, that is, any database with a real user in it. A
    fixture administrator can no longer be created in a live environment by
    accident.
 3. `supabase/migrations/20261210120000_remove_demo_content.sql` deletes the
@@ -58,8 +58,8 @@ Treat the password as **permanently compromised**. The only remediation that
 matters is that no account accepts it any more:
 
 - Delete the `@ayn.test` accounts (the migration does this).
-- If that password was ever reused for anything else — a personal account, a
-  database user, another project — change it there too.
+- If that password was ever reused for anything else, a personal account, a
+  database user, another project, change it there too.
 
 #### If you want the string gone from history
 
@@ -68,7 +68,7 @@ and it does not undo the exposure, because the old objects may already exist
 in clones and forks. Deleting the accounts is what actually closes the hole;
 history rewriting is housekeeping.
 
-Do not run this without deciding to, and tell anyone else with a clone first —
+Do not run this without deciding to, and tell anyone else with a clone first,
 they will have to re-clone.
 
 ```bash
@@ -95,7 +95,7 @@ force-pushes shared history, and the benefit is limited for the reason above.
 |---|---|---|
 | Seeded account password | Published in Git history | **Burned.** Delete the accounts. |
 | Supabase **anon** key | Compiled into the JS bundle | **No rotation.** It is designed to be public; every visitor already has it. Row access is enforced by RLS, not by key secrecy. |
-| Supabase **service_role** key | Never in the repository, never in the bundle, never in `.env.example` — verified | None |
+| Supabase **service_role** key | Never in the repository, never in the bundle, never in `.env.example`, verified | None |
 | Database password | Not in the repository | None |
 | Vercel / Supabase access tokens | Not in the repository | None |
 

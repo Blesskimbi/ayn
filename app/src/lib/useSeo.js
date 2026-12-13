@@ -36,7 +36,7 @@ export function useSeo(meta) {
 }
 
 /**
- * Extra structured data owned by a section rather than a page — events load
+ * Extra structured data owned by a section rather than a page, events load
  * from the database after the page's own metadata is already in place.
  *
  * Marked `data-seo-ld` rather than `data-seo` so `useSeo` leaves it alone

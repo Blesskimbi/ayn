@@ -97,7 +97,7 @@ export function Hero() {
   const active = useInterval(hero.slides.length, 4000);
 
   /**
-   * Six slides, six background images — all of them were being requested
+   * Six slides, six background images, all of them were being requested
    * before the hero had painted, roughly 1.2 MB competing with the one image
    * the visitor can actually see. Only the current slide and the next one
    * carry a background-image; the rest attach as the carousel reaches them.
@@ -363,7 +363,7 @@ export function StrategicPillars() {
   );
 }
 
-/* ------------------------------------- Focus areas — reference's 2×2 grid */
+/* ------------------------------------- Focus areas, reference's 2×2 grid */
 export function FocusAreas() {
   return (
     <section className="section" id="focus-areas">
@@ -684,7 +684,7 @@ export function Ambassadors() {
 
         {state !== 'loading' && (
           <>
-            {/* Desktop grid — with see more */}
+            {/* Desktop grid: with see more */}
             <div className="ambassadors__grid ambassadors__grid--desktop" style={{ marginTop: '2.5rem' }}>
               {visibleList.map((m, i) => renderCard(m, i))}
             </div>
@@ -703,7 +703,7 @@ export function Ambassadors() {
               </div>
             )}
 
-            {/* Mobile horizontal scroll carousel — always shows all */}
+            {/* Mobile horizontal scroll carousel: always shows all */}
             <div className="amb-scroll" aria-label="Board of Directors">
               {list.map((m, i) => renderCard(m, i))}
             </div>
@@ -784,7 +784,7 @@ export function GetInvolved() {
             </ul>
 
             {/* An in-app route must go through the router, or the CTA costs
-                a full page reload — on a slow connection that is seconds. */}
+                a full page reload, on a slow connection that is seconds. */}
             {data.cta.href.startsWith('/') && !data.cta.href.startsWith('/#') ? (
               <Link className="btn btn--crimson" to={data.cta.href}>
                 {data.cta.label} <ArrowRight size={18} />
@@ -805,7 +805,7 @@ export function GetInvolved() {
   );
 }
 
-/* --------------------------------- Testimonials — reference ribbon cards */
+/* --------------------------------- Testimonials, reference ribbon cards */
 export function Testimonials() {
   const { state, data, error, reload } = useRemote(() => getTestimonials(), []);
   const [showAll, setShowAll] = useState(false);
@@ -851,12 +851,12 @@ export function Testimonials() {
           <SectionState state={state} error={error} onRetry={reload} empty={null} />
         ) : (
           <>
-            {/* Desktop — show all in grid */}
+            {/* Desktop: show all in grid */}
             <div className="quotes__grid quotes__grid--desktop">
               {data.map(renderCard)}
             </div>
 
-            {/* Mobile — show first 2, expand on tap */}
+            {/* Mobile: show first 2, expand on tap */}
             <div className="quotes__grid quotes__grid--mobile">
               {(showAll ? data : data.slice(0, 2)).map(renderCard)}
             </div>
@@ -890,7 +890,7 @@ const prettyDate = (value) =>
  * Shared card used by both Events and Blog.
  *
  * An item with an `href` becomes a real link. Blog cards used to be dead
- * text, which meant the articles had no path in from the home page — nothing
+ * text, which meant the articles had no path in from the home page, nothing
  * for a reader to click and nothing for a crawler to follow.
  */
 function PostGrid({ items }) {
@@ -945,7 +945,7 @@ function PostGrid({ items }) {
 export function Events() {
   const { state, data, error, reload } = useRemote(() => getEvents({ limit: 6 }), []);
 
-  // Event schema, built only from rows that actually carry a start date —
+  // Event schema, built only from rows that actually carry a start date,
   // eventSchema() returns null otherwise rather than inventing one.
   useJsonLd('events', state === 'ready' ? (data ?? []).map(eventSchema).filter(Boolean) : []);
 
@@ -965,7 +965,7 @@ export function Events() {
             empty={
               <>
                 <CalendarDays size={30} strokeWidth={1.5} />
-                <p>No events are scheduled right now — check back soon.</p>
+                <p>No events are scheduled right now. Check back soon.</p>
               </>
             }
           />
@@ -1060,7 +1060,7 @@ export function Contact() {
       return;
     }
     setForm(EMPTY_CONTACT);
-    setNote('Thank you — your message is with the team. We reply by email.');
+    setNote('Thank you. Your message is with the team. We reply by email.');
   };
 
   return (

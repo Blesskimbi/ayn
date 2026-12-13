@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Responsive refinement — tablet → mobile → small phone
+   Responsive refinement: tablet → mobile → small phone
    ========================================================================== */
 
 /* ================================================================ TABLET */
@@ -239,7 +239,7 @@ img, svg, video { max-width: 100%; }
   .amb-scroll .amb-card { flex: 0 0 86vw; }
 }
 
-/* ====================== DESKTOP — hide mobile-only elements ============== */
+/* ====================== DESKTOP, hide mobile-only elements ============== */
 @media (min-width: 768px) {
   /* Hide mobile scroll carousel on desktop */
   .amb-scroll { display: none; }

@@ -3,7 +3,7 @@
  *
  *   npm run favicons --prefix app
  *
- * Source: public/img/ayn-logo.jpeg — the official mark, used as-is. Run this
+ * Source: public/img/ayn-logo.jpeg, the official mark, used as-is. Run this
  * again if that file is ever replaced; the outputs are committed so the build
  * stays fast and deterministic.
  *

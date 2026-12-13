@@ -159,7 +159,7 @@ revoke execute on function public.admin_list_staff() from public, anon;
 grant execute on function public.admin_list_staff() to authenticated;
 
 -- Role assignment. The guard trigger on public.profiles is the real
--- enforcement — this exists so the dashboard gets a clear error message and
+-- enforcement, this exists so the dashboard gets a clear error message and
 -- so the check happens before the write rather than inside it.
 create or replace function public.admin_set_role(p_user_id uuid, p_role text)
 returns void
@@ -340,7 +340,7 @@ grant execute on function public.admin_dashboard_stats() to authenticated;
 
 -- ------------------------------------------------------- recent activity ----
 -- A merged feed across the tables a staff member would want to notice. Names
--- only — no email or phone — so it is safe for any staff role to read.
+-- only, no email or phone, so it is safe for any staff role to read.
 create or replace function public.admin_recent_activity(p_limit integer default 20)
 returns table (
   kind text,

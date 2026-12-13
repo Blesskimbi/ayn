@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Phase 4 pages — volunteers directory, auth, profile editor, WhatsApp band.
+   Phase 4 pages: volunteers directory, auth, profile editor, WhatsApp band.
    Built from the tokens in styles.css; no new palette.
    ========================================================================== */
 
@@ -362,7 +362,7 @@
    Database-backed sections
    ========================================================================== */
 
-/* Visible to screen readers only — pairs with aria-live on loading states. */
+/* Visible to screen readers only: pairs with aria-live on loading states. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -444,7 +444,7 @@
 }
 
 /* ==========================================================================
-   Breadcrumbs — used on the directory, a profile and every article
+   Breadcrumbs: used on the directory, a profile and every article
    ========================================================================== */
 .crumbs { margin-bottom: 18px; font-size: 14px; }
 .crumbs ol {
@@ -486,7 +486,7 @@
 .post__link .vol-card__link { margin-top: 14px; }
 
 /* ==========================================================================
-   Article — one column, measured for reading
+   Article: one column, measured for reading
    ========================================================================== */
 .article__wrap { max-width: 760px; }
 .article__head { margin-bottom: 30px; }
@@ -628,7 +628,7 @@
   .article__toc { padding: 18px 20px; }
 }
 
-/* Small note under a form control — upload results, field guidance. */
+/* Small note under a form control: upload results, field guidance. */
 .form-hint {
   margin: 8px 0 0;
   color: var(--text);
@@ -648,7 +648,7 @@
 }
 
 /* ==========================================================================
-   Contact page — the three ways to reach AYN
+   Contact page: the three ways to reach AYN
    ========================================================================== */
 .contact-cards {
   display: grid;
@@ -693,7 +693,7 @@
 }
 
 /* ==========================================================================
-   Profile picture picker — sign-up, membership form, ambassador dashboard
+   Profile picture picker: sign-up, membership form, ambassador dashboard
    ========================================================================== */
 .avatar-pick__row {
   display: flex;

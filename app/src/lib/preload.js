@@ -3,7 +3,7 @@
  *
  * The blog reads from Supabase in an effect, and effects do not run during
  * prerendering, so without this the static HTML for an article would contain
- * a spinner — exactly the content a crawler that does not execute JavaScript
+ * a spinner, exactly the content a crawler that does not execute JavaScript
  * would see. scripts/prerender.mjs fetches the published posts once, puts
  * them here before calling render(), and writes the same JSON into the page
  * as window.__AYN_PRELOAD__ so hydration starts from identical state.
@@ -20,7 +20,7 @@ export function setPreload(value) {
 }
 
 /**
- * Read preloaded data, but only if it belongs to the route being rendered —
+ * Read preloaded data, but only if it belongs to the route being rendered,
  * a client-side navigation to another article must not reuse the first one.
  */
 export function getPreload(route) {

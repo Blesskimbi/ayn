@@ -6,8 +6,8 @@
 -- Editing an ambassador profile could create a second row instead of updating
 -- the first. public.volunteers had no uniqueness constraint of any kind, and
 -- the decision between INSERT and UPDATE was made in the browser from a piece
--- of component state: if that state was empty — a failed reload, a second
--- submit before the first finished, a RETURNING clause that came back empty —
+-- of component state: if that state was empty, a failed reload, a second
+-- submit before the first finished, a RETURNING clause that came back empty,
 -- the next save inserted again. Three rows for one person were produced this
 -- way in production within five minutes.
 --
@@ -116,7 +116,7 @@ create unique index if not exists volunteers_user_unique
 --
 -- Deliberately NOT settable by the caller: status, is_mentor, reviewed_at,
 -- reviewed_by, review_note. A person editing their own profile must not be
--- able to approve themselves or award themselves mentor standing — the same
+-- able to approve themselves or award themselves mentor standing, the same
 -- rule volunteers_guard_review_fields enforces on direct writes.
 create or replace function public.save_my_volunteer_profile(
   p_full_name      text,

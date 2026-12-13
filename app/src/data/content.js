@@ -1,5 +1,5 @@
 /**
- * African Youth Nexus (AYN) — all site copy in one place.
+ * African Youth Nexus (AYN): all site copy in one place.
  *
  * ┌──────────────────────────────────────────────────────────────────────┐
  * │  DEMO CONTENT                                                        │
@@ -13,7 +13,7 @@
  *   - Five leadership roles, held across different African countries.
  *   - Mission statement (see `mission`).
  *   - SDG 4 and SDG 8 focus areas and their sub-points.
- *   - AYN is NOT yet registered — copy says "working towards registration".
+ *   - AYN is NOT yet registered, copy says "working towards registration".
  */
 
 import { ORG } from '../lib/seo.js';
@@ -29,13 +29,13 @@ export const site = {
   phone: ORG.telephone,
   country: ORG.country,
   locations: [ORG.country],
-  // demo: true — replace with AYN's real WhatsApp invite. Until the
+  // demo: true, replace with AYN's real WhatsApp invite. Until the
   // REPLACE_ME marker is gone the button renders disabled rather than
   // sending people to a dead link.
   whatsappUrl: 'https://chat.whatsapp.com/JNYpLYzfNDjBXjylvTg8V6?s=cl&p=i&iam=2',
 
   // Social accounts. A blank `url` means AYN has not opened that account yet,
-  // and the icon is simply not rendered — dead links pointing at "#" looked
+  // and the icon is simply not rendered, dead links pointing at "#" looked
   // broken and gave visitors nothing to click.
   socials: ORG.socials,
 };
@@ -73,7 +73,7 @@ export const hero = {
   title: 'BUILDING A GENERATION THAT READS, LEARNS AND LEADS',
   body:
     'African Youth Nexus (AYN) brings young Africans together through reading, learning, ' +
-    'meaningful conversation and skills development — so that every member grows the knowledge ' +
+    'meaningful conversation and skills development, so that every member grows the knowledge ' +
     'and competencies to contribute to their community and compete in the job market.',
   primaryCta: { label: 'Join the Community', href: '#join' },
   secondaryCta: { label: 'Watch Our Story', href: '#cohort' },
@@ -87,7 +87,7 @@ export const hero = {
   ],
 };
 
-/** Three-up panel overlapping the hero — same pattern as the reference. */
+/** Three-up panel overlapping the hero: same pattern as the reference. */
 export const pillars = [
   {
     icon: 'BookOpen',
@@ -258,18 +258,18 @@ export const nexus = {
     + 'a difference, there is a place for you within the Nexus.\n\n'
     + 'Together, we can connect ideas, develop potential, and create impact.',
   signoff:
-    'African Youth Nexus — Connecting Young Africans. Empowering Leaders. Creating Impact.',
+    'African Youth Nexus: Connecting Young Africans. Empowering Leaders. Creating Impact.',
 };
 
 /**
- * 2×2 crimson-circle grid — the reference site's "Our Focus Areas" pattern.
+ * 2×2 crimson-circle grid, the reference site's "Our Focus Areas" pattern.
  * Content is AYN's two SDGs, split into their sub-themes.
  */
 export const focusAreas = {
   eyebrow: 'Our Focus Areas',
   title: 'Aligned to the Global Goals',
   body:
-    'Everything AYN does sits under two United Nations Sustainable Development Goals — SDG 4 ' +
+    'Everything AYN does sits under two United Nations Sustainable Development Goals: SDG 4 ' +
     '(Quality Education) and SDG 8 (Decent Work and Economic Growth). They shape which programmes ' +
     'we run and how we measure whether they are working.',
   items: [
@@ -345,8 +345,8 @@ export const programmes = {
 /**
  * Heading copy for the leadership section.
  *
- * The members themselves come from public.leadership through getLeadership()
- * — the admin console publishes them. The five invented stand-ins that used
+ * The members themselves come from public.leadership through getLeadership();
+ * the admin console publishes them. The five invented stand-ins that used
  * to sit here (fabricated names, countries and bios, with illustrated
  * portraits) were never rendered by any component and have been removed
  * along with their artwork.
@@ -430,7 +430,7 @@ export const ambassadors = {
       initials: 'PM',
       img: '/img/ambassadors/ambassador-8.jpeg',
       name: 'Pauline Mbouen',
-      role: 'Ambassador — Cameroon',
+      role: 'Ambassador, Cameroon',
       country: 'Cameroon',
       flag: '🇨🇲',
       bio: 'Represents AYN in Cameroon, championing youth literacy and community growth.',
@@ -439,7 +439,7 @@ export const ambassadors = {
       initials: 'NM',
       img: '/img/ambassadors/ambassador-9.jpeg',
       name: 'Njeri Mercy',
-      role: 'Ambassador — Kenya',
+      role: 'Ambassador, Kenya',
       country: 'Kenya',
       flag: '🇰🇪',
       bio: 'Connecting young Kenyans through reading culture and community engagement.',
@@ -448,7 +448,7 @@ export const ambassadors = {
       initials: 'CN',
       img: '/img/ambassadors/ambassador-10.jpeg',
       name: 'Conqueror Nkemakolam Ogbonnaya',
-      role: 'Ambassador — Nigeria',
+      role: 'Ambassador, Nigeria',
       country: 'Nigeria',
       flag: '🇳🇬',
       bio: 'Championing youth empowerment and literacy across Nigeria.',
@@ -457,7 +457,7 @@ export const ambassadors = {
       initials: 'HP',
       img: '/img/ambassadors/herman.jpeg',
       name: 'Helman Peter',
-      role: 'Ambassador — Tanzania',
+      role: 'Ambassador, Tanzania',
       country: 'Tanzania',
       flag: '🇹🇿',
       bio: 'Representing AYN in Tanzania, connecting young people through reading and learning.',
@@ -480,7 +480,7 @@ export const cohort = {
   ],
 };
 
-/** DEMO — written to exercise the reference's ribbon/stars/pill card. */
+/** DEMO: written to exercise the reference's ribbon/stars/pill card. */
 export const testimonials = {
   eyebrow: 'Testimonials',
   title: 'What Our Members Say',
@@ -536,7 +536,7 @@ export const volunteer = {
   note: 'Create an account, then build your ambassador profile. An administrator reviews it before it appears in the directory.',
 };
 
-/** DEMO — uses the reference's blog-card pattern. */
+/** DEMO: uses the reference's blog-card pattern. */
 export const events = {
   eyebrow: 'Events',
   title: 'Upcoming & Announcements',
@@ -545,7 +545,7 @@ export const events = {
     {
       img: '/img/team/books-cohort.jpg',
       date: 'Applications open',
-      title: 'Second Reading Cohort — Call for Participants',
+      title: 'Second Reading Cohort: Call for Participants',
     },
     {
       img: '/img/team/evening-group.jpg',
@@ -560,7 +560,7 @@ export const events = {
   ],
 };
 
-/** DEMO — uses the reference's blog-card pattern. */
+/** DEMO: uses the reference's blog-card pattern. */
 export const blog = {
   eyebrow: 'Recent Articles',
   title: 'Stories & Updates',

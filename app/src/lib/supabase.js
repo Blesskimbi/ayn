@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 /**
  * Browser Supabase client.
  *
- * Only the publishable (anon) key belongs here — anything prefixed `VITE_` is
+ * Only the publishable (anon) key belongs here, anything prefixed `VITE_` is
  * compiled into the bundle and shipped to every visitor. The service-role key
  * must never appear in this file or any other frontend module; row access is
  * enforced by RLS in the database, not by which key the client holds.

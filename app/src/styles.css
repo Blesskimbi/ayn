@@ -1,5 +1,5 @@
 /* ==========================================================================
-   African Youth Nexus — Design System
+   African Youth Nexus: Design System
    Brand colours from the official AYN logo:
      Purple  #5B2D8E · Orange #F47920 · Green #3A8C3F
    Fonts: Space Grotesk (headings) · Plus Jakarta Sans (body)
@@ -7,11 +7,11 @@
 
 :root {
   /* ── Brand palette ───────────────────────────────────────────────────── */
-  --purple:   #5B2D8E;   /* primary — nav, card bodies, dark bands         */
-  --purple-d: #3e1d66;   /* darker purple — hover states, deep shadows     */
-  --purple-l: #7c4ab8;   /* lighter purple — gradients                     */
+  --purple:   #5B2D8E;   /* primary: nav, card bodies, dark bands         */
+  --purple-d: #3e1d66;   /* darker purple: hover states, deep shadows     */
+  --purple-l: #7c4ab8;   /* lighter purple: gradients                     */
   --orange:   #F47920;   /* CTA buttons, fills, icons, accents             */
-  --orange-d: #c45e0a;   /* darker orange — button hover                   */
+  --orange-d: #c45e0a;   /* darker orange: button hover                   */
   /* Small orange text on a light background fails WCAG AA: #F47920 on white
      is 2.76:1 against a required 4.5:1. This is the same brand orange taken
      far enough down to pass on both white (5.05:1) and --panel (4.59:1).
@@ -19,8 +19,8 @@
   --orange-t: #b35309;
   /* Same idea for the green: #3A8C3F on the --pill tint is 3.73:1. */
   --green-t:  #2f7233;
-  --green:    #3A8C3F;   /* secondary accent — badges, stats, icons        */
-  --green-l:  #e8f5e9;   /* light green tint — pill backgrounds            */
+  --green:    #3A8C3F;   /* secondary accent: badges, stats, icons        */
+  --green-l:  #e8f5e9;   /* light green tint: pill backgrounds            */
 
   /* ── Token aliases (keeps component code unchanged) ─────────────────── */
   --navy:    var(--purple);
@@ -44,7 +44,7 @@
   --radius:    0px;
   --radius-sm: 0px;
 
-  /* ── Elevation — deeper than before for 3D card feel ─────────────────── */
+  /* ── Elevation, deeper than before for 3D card feel ─────────────────── */
   --sh-1: 0 2px 4px rgba(91,45,142,.06), 0 6px 20px rgba(91,45,142,.09);
   --sh-2: 0 4px 10px rgba(91,45,142,.08), 0 16px 40px rgba(91,45,142,.13);
   --sh-3: 0 8px 24px rgba(91,45,142,.12), 0 32px 64px rgba(91,45,142,.20);
@@ -98,7 +98,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 
 .section { padding-block: var(--section-y); }
 
-/* Eyebrow: 15px / 600 / 1.5px tracking / uppercase — matches the original. */
+/* Eyebrow: 15px / 600 / 1.5px tracking / uppercase, matches the original. */
 .eyebrow {
   margin: 0 0 12px;
   color: var(--orange-t);
@@ -156,7 +156,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .btn--outline:hover { background: var(--white); color: var(--purple); }
 
 /* ==========================================================================
-   Top bar — email left, community CTA right
+   Top bar: email left, community CTA right
    ========================================================================== */
 .topbar {
   background: var(--navy);
@@ -331,7 +331,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
 
 /* ==========================================================================
-   Focus panel — one white block with dividers, icon beside the heading
+   Focus panel: one white block with dividers, icon beside the heading
    ========================================================================== */
 .focus { position: relative; z-index: 2; margin-top: -78px; }
 .focus__panel {
@@ -348,7 +348,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .focus__item p { margin: 14px 0 0; font-size: 15px; }
 
 /* ==========================================================================
-   About — photo | (stat + photo), navy caption bar beneath
+   About: photo | (stat + photo), navy caption bar beneath
    ========================================================================== */
 .about__grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 60px; align-items: stretch; }
 .about__media {
@@ -464,7 +464,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .carousel__btn:disabled { opacity: .35; cursor: default; }
 
 /* ==========================================================================
-   Focus areas — 2x2, filled crimson circles
+   Focus areas: 2x2, filled crimson circles
    ========================================================================== */
 
 .areas__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 38px 56px; }
@@ -483,7 +483,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .area p { margin: 6px 0 0; font-size: 15px; }
 
 /* ==========================================================================
-   Team — navy card bodies, gold roles
+   Team: navy card bodies, gold roles
    ========================================================================== */
 .team__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 /* Ambassador grid: auto-fill at 220px min so cards are consistent widths,
@@ -516,7 +516,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .team__foot { margin-top: 42px; text-align: center; }
 
 /* ==========================================================================
-   Help band — video poster left, copy right
+   Help band: video poster left, copy right
    ========================================================================== */
 .help { position: relative; padding-block: 86px; isolation: isolate; background-size: cover; background-position: center; }
 .help::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(91, 45, 142, .80); }
@@ -543,7 +543,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .help__body p { margin: 0; color: rgba(255, 255, 255, .9); }
 
 /* ==========================================================================
-   Testimonials — crimson ribbon, amber stars, amber author pill
+   Testimonials: crimson ribbon, amber stars, amber author pill
    ========================================================================== */
 .quotes__grid,
 .quotes__grid--desktop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
@@ -663,7 +663,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .post h3:hover { color: var(--orange-t); }
 
 /* ==========================================================================
-   Contact — grey form panel beside a crimson info panel
+   Contact: grey form panel beside a crimson info panel
    ========================================================================== */
 .contact__panel {
   display: grid;
@@ -793,7 +793,7 @@ h4 { font-size: 18px; line-height: 1.4; }
      there it would paint over the drawer and swallow every tap on a nav link.
      Order within the header is backdrop (70) < drawer (80) < toggle (90). */
 
-  /* The drawer panel covers the toggle, so lift the close button over it —
+  /* The drawer panel covers the toggle, so lift the close button over it,
      otherwise the only way out of the menu is the backdrop. */
   .nav-toggle { position: relative; z-index: 90; }
 
@@ -867,7 +867,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 
 
 /* ==========================================================================
-   AYN additions — built from the existing tokens, no new palette
+   AYN additions: built from the existing tokens, no new palette
    ========================================================================== */
 
 .section--tint { background: var(--panel); }
@@ -962,10 +962,10 @@ h4 { font-size: 18px; line-height: 1.4; }
   justify-content: center;
 }
 
-/* Mobile scroll carousel — hidden on desktop via styles-mobile.css */
+/* Mobile scroll carousel: hidden on desktop via styles-mobile.css */
 .amb-scroll { display: none; }
 
-/* See more button — centred below the grid, desktop only */
+/* See more button: centred below the grid, desktop only */
 .amb-see-more {
   display: flex !important;
   justify-content: center;
@@ -974,7 +974,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 }
 .amb-see-more .btn { width: auto; min-width: 200px; }
 
-/* Ambassador card — portrait: image top, text bottom, all same size */
+/* Ambassador card: portrait: image top, text bottom, all same size */
 .amb-card {
   display: flex;
   flex-direction: column;
@@ -1161,7 +1161,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 
 
 /* ==========================================================================
-   Card treatment — one elevation language across every card type
+   Card treatment: one elevation language across every card type
    ========================================================================== */
 .mission__card,
 .involve,
@@ -1223,10 +1223,10 @@ h4 { font-size: 18px; line-height: 1.4; }
    Header auth buttons
    ========================================================================== */
 .auth { display: flex; align-items: center; gap: 8px; flex: none; }
-.nav .auth { display: none; }  /* drawer copy — mobile only */
+.nav .auth { display: none; }  /* drawer copy, mobile only */
 .auth__wrap { position: relative; }
 .auth__login {
-  /* inline-flex with a gap, because the label is its own span now — a JSX
+  /* inline-flex with a gap, because the label is its own span now, a JSX
      space no longer separates the icon from the text, and an icon-only
      version has to centre rather than sit left. */
   display: inline-flex;
@@ -1283,7 +1283,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .auth__pop a:hover { text-decoration: underline; }
 
 /* ==========================================================================
-   Footer — four balanced columns
+   Footer: four balanced columns
    ========================================================================== */
 .footer__top {
   display: grid;
@@ -1389,7 +1389,7 @@ h4 { font-size: 18px; line-height: 1.4; }
    and seven nav items. Measured at 1280px before this block existed, the
    content came to 1278px against a 1140px container: the profile link was
    clipped and "Sign out" sat entirely outside the viewport. Because
-   html/body carry overflow-x: hidden, nothing scrolled and nothing warned —
+   html/body carry overflow-x: hidden, nothing scrolled and nothing warned,
    the controls simply vanished once you signed in.
 
    Three things keep it on one row: a wider container for the header only,
@@ -1405,7 +1405,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 
 /* The container is capped at --container-wide, so a wider viewport buys no
    extra room: full labels overflow at 1920 exactly as they do at 1280. The
-   profile name is therefore dropped at every desktop width — it is the
+   profile name is therefore dropped at every desktop width, it is the
    longest label and the least informative, since the person already knows
    who they are signed in as. The full name stays in the title attribute. */
 .header__inner > .auth > [aria-label='My profile'] .auth__label { display: none; }
@@ -1434,7 +1434,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 }
 
 /* ==========================================================================
-   About — motto, "Who We Are" sub-heading and the "Our Approach" band
+   About: motto, "Who We Are" sub-heading and the "Our Approach" band
    ========================================================================== */
 .about__tagline {
   margin: 0 0 24px;
@@ -1461,7 +1461,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .approach__body p:last-child { margin-bottom: 0; }
 
 /* ==========================================================================
-   Core values — eight numbered cards
+   Core values: eight numbered cards
    ========================================================================== */
 .values__grid {
   display: grid;
@@ -1496,7 +1496,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .value p { margin: 0; font-size: 14.5px; }
 
 /* ==========================================================================
-   What we do — the four key areas, numbered
+   What we do: the four key areas, numbered
    ========================================================================== */
 .work__grid {
   display: grid;
@@ -1526,7 +1526,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .work p { margin: 0; font-size: 15px; }
 
 /* ==========================================================================
-   Strategic pillars — purple band, two lettered cards
+   Strategic pillars: purple band, two lettered cards
    ========================================================================== */
 .strategy { background: var(--purple); }
 .strategy .h2 { color: var(--white); }
@@ -1558,7 +1558,7 @@ h4 { font-size: 18px; line-height: 1.4; }
 .strategy__list svg { flex: none; margin-top: 5px; color: var(--green); }
 
 /* ==========================================================================
-   Be Part of the Nexus — intro and sign-off around the two involve cards
+   Be Part of the Nexus: intro and sign-off around the two involve cards
    ========================================================================== */
 .nexus__intro p { margin: 16px 0 0; }
 .nexus__signoff {

@@ -3,7 +3,7 @@
 #
 #   bash supabase/verify_public_data.sh
 #
-# Reads the project URL and the publishable (anon) key from app/.env.local —
+# Reads the project URL and the publishable (anon) key from app/.env.local,
 # the same pair the browser already ships, so this sees exactly what a visitor
 # sees, through RLS, with no elevated access. Nothing is written and no key is
 # printed.
@@ -17,7 +17,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 env_file="$root/app/.env.local"
 
 if [[ ! -f "$env_file" ]]; then
-  echo "No app/.env.local — copy app/.env.example and fill in the anon key." >&2
+  echo "No app/.env.local, copy app/.env.example and fill in the anon key." >&2
   exit 1
 fi
 
@@ -59,7 +59,7 @@ echo
 echo 'Fixture residue anywhere the public API can reach:'
 fixtures=$(names 'volunteer_directory?select=full_name&full_name=in.(Amara%20Diallo,Kwame%20Mensah,Ngozi%20Okafor,Thandiwe%20Banda,Chidi%20Nwosu,Yusuf%20Kamara)')
 if [[ "$fixtures" == "[]" ]]; then
-  echo '  none — the seeded identities are gone from the public API'
+  echo '  none, the seeded identities are gone from the public API'
 else
   echo "  STILL PRESENT: $fixtures"
 fi

@@ -1,4 +1,4 @@
-# AYN — database
+# AYN: database
 
 **Applied** to project `florlsabrjgzqfuztewb`. Six migrations, verified by
 `supabase db advisors` and `rls_test.sql`.
@@ -7,12 +7,12 @@
 
 | Check | Result |
 |---|---|
-| Security advisors (warn+) | 5 — 4 intentional RPCs + 1 dashboard setting |
+| Security advisors (warn+) | 5: 4 intentional RPCs + 1 dashboard setting |
 | Performance advisors (warn+) | 0 |
 | `rls_test.sql` | 12/12 pass |
 | `seed_verify.sql` | 11/11 pass |
 
-Four warnings are the SECURITY DEFINER RPCs `authenticated` may call —
+Four warnings are the SECURITY DEFINER RPCs `authenticated` may call,
 `admin_list_members`, `admin_review_member`, `my_member_application`,
 `my_volunteer_application`. By design: each checks `is_admin()` or
 `auth.uid()` in its body, so holding EXECUTE is not sufficient to use them.
@@ -20,7 +20,7 @@ The linter cannot see inside a function body.
 
 The fifth is **Leaked Password Protection Disabled**, a project setting rather
 than anything in SQL. Turn it on at Authentication → Providers → Password:
-it checks new passwords against HaveIBeenPwned. Left for you — it changes
+it checks new passwords against HaveIBeenPwned. Left for you, it changes
 project auth behaviour.
 
 ## Commands
@@ -62,7 +62,7 @@ Admin is `public.profiles.role = 'admin'`, checked by `private.is_admin()`.
 **Supabase grants ALL on new public tables by default.** A fresh project ships
 with `alter default privileges in schema public grant all on tables to anon,
 authenticated`, so every table is born with SELECT/INSERT/UPDATE/DELETE for
-both roles — `anon` had DELETE on `profiles`. RLS was blocking it, but that
+both roles, `anon` had DELETE on `profiles`. RLS was blocking it, but that
 left RLS as the only line of defence. `*_tighten_table_grants` revokes the lot
 and re-grants the minimum.
 
@@ -84,7 +84,7 @@ revoke the inherited grant itself.
 filter and a column filter both have to agree. Admin access to those columns
 goes through `admin_list_members()`.
 
-**Role lives in `public.profiles`, never `user_metadata`** — that field is
+**Role lives in `public.profiles`, never `user_metadata`**, that field is
 user-editable, so it is unsafe for authorisation. The `profiles_guard_role`
 trigger blocks role changes from non-admins; the check cannot live in the
 policy because querying `profiles` inside a `profiles` policy raises
@@ -102,14 +102,14 @@ of `supabase/seed.sql`.
 
 | Account | Role | State |
 |---|---|---|
-| `admin@ayn.test` | admin | — |
+| `admin@ayn.test` | admin | n/a |
 | `amara@` `kwame@` `ngozi@` `thandiwe@` | member | approved + consented → in directory |
 | `yusuf@` | member | approved, **consent withheld** → hidden |
 | `chidi@` | member | pending → in review queue |
 | Fatima Bello | no account | pending, applied from the public form |
 
 Plus 2 volunteer applications (1 approved, 1 pending). The spread is
-deliberate — it exercises every RLS branch.
+deliberate, it exercises every RLS branch.
 
 **Delete these before launch.** Anyone with the repo has the password.
 
@@ -120,7 +120,7 @@ delete from auth.users where email like '%@ayn.test';
 ### Promoting a real admin
 
 `profiles.role` defaults to `member`, and `profiles_guard_role` blocks changes
-from non-admins — so the first promotion must come from the SQL editor, which
+from non-admins, so the first promotion must come from the SQL editor, which
 runs as service role:
 
 ```sql
@@ -129,5 +129,5 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 ## Not wired up yet
 
-`app/src/lib/api.js` exists but no component imports it — forms still submit
+`app/src/lib/api.js` exists but no component imports it, forms still submit
 nothing. That is Phase 4.

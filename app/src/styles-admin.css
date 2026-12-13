@@ -141,7 +141,7 @@
 }
 
 /* ==========================================================================
-   Dashboard — overview, drawer, staff
+   Dashboard: overview, drawer, staff
    ========================================================================== */
 
 .admin-cols {
@@ -314,7 +314,7 @@
 }
 
 /* ==========================================================================
-   Your account — the signed-in administrator, above the tabs
+   Your account: the signed-in administrator, above the tabs
    ========================================================================== */
 .admin-account {
   display: grid;

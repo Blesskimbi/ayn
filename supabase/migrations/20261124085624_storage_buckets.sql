@@ -1,10 +1,10 @@
 -- ============================================================================
--- African Youth Nexus — storage buckets and access control
+-- African Youth Nexus: storage buckets and access control
 --
 -- Three buckets:
---   member-photos   private  — applicant photos, visible once approved+consented
---   public-media    public   — event/post/leadership imagery published by admins
---   cohort-videos   private  — testimonial video uploads awaiting consent review
+--   member-photos   private, applicant photos, visible once approved+consented
+--   public-media    public, event/post/leadership imagery published by admins
+--   cohort-videos   private, testimonial video uploads awaiting consent review
 --
 -- Note on upsert: replacing a file needs INSERT + SELECT + UPDATE together.
 -- Granting INSERT alone makes new uploads work while replacement silently

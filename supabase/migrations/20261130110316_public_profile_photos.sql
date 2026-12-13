@@ -3,7 +3,7 @@
 --
 -- The bug: applicants upload into `member-photos`, which is private and
 -- readable only by staff. That is right for review, but it meant an approved
--- member's photo could never be shown — there was no path from the bucket to
+-- member's photo could never be shown, there was no path from the bucket to
 -- a visitor. The volunteer directory only appeared to work because the seed
 -- stores app-relative paths like /img/volunteers/x.svg rather than storage
 -- keys, so the browser was loading bundled files, not storage objects.
@@ -74,7 +74,7 @@ create policy "member photos: owner reads own"
   );
 
 -- A volunteer editing their own profile replaces their photo, which is an
--- upsert — and upsert needs INSERT, SELECT and UPDATE together. INSERT is
+-- upsert, and upsert needs INSERT, SELECT and UPDATE together. INSERT is
 -- already granted to everyone, SELECT comes from the policy above, so only
 -- UPDATE is missing. Without it, replacing a photo fails silently while a
 -- first upload succeeds.

@@ -25,10 +25,10 @@
 --
 -- What deleting an account cascades into
 -- --------------------------------------
---   public.profiles          ON DELETE CASCADE  — the fixture's own row
---   public.reviews           ON DELETE CASCADE  — anything it authored
---   public.post_comments     ON DELETE CASCADE  — anything it authored
---   public.event_attendance  ON DELETE CASCADE  — its own attendance
+--   public.profiles          ON DELETE CASCADE, the fixture's own row
+--   public.reviews           ON DELETE CASCADE, anything it authored
+--   public.post_comments     ON DELETE CASCADE, anything it authored
+--   public.event_attendance  ON DELETE CASCADE, its own attendance
 --   members.reviewed_by      ON DELETE SET NULL
 --   volunteers.reviewed_by   ON DELETE SET NULL  <- fires a BEFORE UPDATE
 --                            trigger that refuses the write unless is_admin();
@@ -103,13 +103,13 @@ delete from public.members
 -- Deleting an auth.users row fails with Supabase's opaque "Database error
 -- deleting user" whenever something still references it. Every foreign key in
 -- AYN's own schema is CASCADE or SET NULL, but storage.objects.owner points at
--- auth.users and in many projects carries no ON DELETE action at all — so any
+-- auth.users and in many projects carries no ON DELETE action at all, so any
 -- file uploaded while signed in as a fixture account pins that account in
 -- place.
 --
 -- Those files are not fixtures. If someone uploaded a real event photo or
--- article image while signed in as admin@ayn.test — entirely likely, since it
--- was the account with the known password and the admin role — the file is
+-- article image while signed in as admin@ayn.test, entirely likely, since it
+-- was the account with the known password and the admin role, the file is
 -- genuine AYN content. So ownership is detached and the objects are kept.
 do $$
 declare
@@ -121,8 +121,8 @@ begin
   end if;
 
   -- Only clear ownership if a storage foreign key would actually block the
-  -- delete. Where there is no such constraint — newer Supabase projects, this
-  -- one included — nulling `owner` would throw away the record of who
+  -- delete. Where there is no such constraint, newer Supabase projects, this
+  -- one included, nulling `owner` would throw away the record of who
   -- uploaded a file for no benefit at all.
   select exists (
     select 1
@@ -166,7 +166,7 @@ end $$;
 -- Postgres issue an UPDATE on public.volunteers. public.volunteers carries a
 -- BEFORE UPDATE trigger, volunteers_guard_review_fields, which raises
 -- 'Only an administrator may change review status or mentor standing' unless
--- private.is_admin() is true — and during a migration there is no auth.uid(),
+-- private.is_admin() is true, and during a migration there is no auth.uid(),
 -- so it never is. The guard is doing its job; it simply cannot tell a
 -- cascade from a member trying to approve themselves.
 --
@@ -250,14 +250,14 @@ commit;
 -- ============================================================================
 -- Deliberately NOT touched
 -- ============================================================================
--- public.posts    — the three seeded rows are real article titles AYN intends
+-- public.posts, the three seeded rows are real article titles AYN intends
 --                   to write. They have empty bodies, so the site already
 --                   treats them as stubs: noindex, no Article structured data
 --                   and absent from sitemap.xml. They become indexable the
 --                   moment someone writes them.
--- public.events   — three seeded announcements with no start date. No Event
+-- public.events, three seeded announcements with no start date. No Event
 --                   structured data is emitted without one, so nothing false
 --                   is published; they need real dates, not deletion.
--- public.leadership — empty.
--- Any row belonging to a real person — the predicate cannot reach one.
+-- public.leadership, empty.
+-- Any row belonging to a real person: the predicate cannot reach one.
 -- ============================================================================

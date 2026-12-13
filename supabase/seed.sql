@@ -1,8 +1,8 @@
 -- ============================================================================
--- AYN — LOCAL DEVELOPMENT SEED. Never run this against production.
+-- AYN: LOCAL DEVELOPMENT SEED. Never run this against production.
 --
 -- This file used to carry one shared password in plain text, in a public
--- repository, for seven accounts — one of which it promotes to `admin`. That
+-- repository, for seven accounts, one of which it promotes to `admin`. That
 -- is why those accounts must be removed from any live database, and why the
 -- password must be treated as burned. It is not coming back into this file.
 --
@@ -23,7 +23,7 @@
 -- reserved by RFC 2606 and can never receive mail, which is what makes them
 -- safe to recognise and delete wholesale.
 --
--- Coverage — the sample set exercises every RLS branch:
+-- Coverage: the sample set exercises every RLS branch:
 --   approved + consented   → visible in member_directory
 --   approved, no consent   → hidden from the directory
 --   pending                → hidden, sits in the admin review queue
@@ -118,7 +118,7 @@ where u.email like '%@ayn.test';
 -- --------------------------------------------------------------- the admin --
 -- profiles rows are created by the on_auth_user_created trigger with the
 -- default role 'member'. Promoting requires stepping around
--- profiles_guard_role, which blocks role changes from non-admins — and here
+-- profiles_guard_role, which blocks role changes from non-admins, and here
 -- auth.uid() is null, so is_admin() is false. Disabling it briefly is the
 -- seed-time equivalent of promoting the first admin from the dashboard.
 alter table public.profiles disable trigger profiles_guard_role;
@@ -160,14 +160,14 @@ values
    array['Writing', 'Communications'], true, 'approved', now(),
    'a0000000-0000-4000-8000-000000000001'),
 
-  -- Approved but did NOT consent — must stay out of the directory.
+  -- Approved but did NOT consent: must stay out of the directory.
   ('a0000000-0000-4000-8000-000000000006', 'Yusuf Kamara', 'yusuf@ayn.test', 'Sierra Leone',
    '+232 76 000 0005', 'Fourah Bay College', 'Graphic Design',
    'Approved member who opted out of public display.',
    array['Design'], false, 'approved', now(),
    'a0000000-0000-4000-8000-000000000001'),
 
-  -- Pending — populates the admin review queue.
+  -- Pending: populates the admin review queue.
   ('a0000000-0000-4000-8000-000000000007', 'Chidi Nwosu', 'chidi@ayn.test', 'Nigeria',
    '+234 81 000 0006', 'Federal University of Technology', 'Engineering',
    'Applied to join the second reading cohort.',
@@ -182,7 +182,7 @@ values
 
 -- ------------------------------------------------- volunteer profiles -----
 -- 20 demo volunteers. Avatars are DiceBear illustrations saved under
--- app/public/img/volunteers/ — deliberately not photographs, so no real
+-- app/public/img/volunteers/, deliberately not photographs, so no real
 -- person is shown under a fabricated name, country and bio.
 insert into public.volunteers (
   user_id, full_name, email, country, institution, occupation, field_of_study,

@@ -251,14 +251,14 @@ otp_expiry = 3600
 # admin_email = "noreply@africanyouthnexus.org"
 # sender_name = "African Youth Nexus"
 
-# The confirmation email is branded — supabase/templates/confirmation.html is
+# The confirmation email is branded: supabase/templates/confirmation.html is
 # the source of truth. `supabase start` renders it, so the local Inbucket inbox
 # shows exactly what a real sign-up receives.
 #
 # The hosted project does NOT read this file. After editing the template, paste
 # the same HTML into Authentication -> Emails -> Templates -> Confirm signup.
 [auth.email.template.confirmation]
-subject = "Welcome to African Youth Nexus – Confirm Your Email"
+subject = "Welcome to African Youth Nexus: Confirm Your Email"
 content_path = "./supabase/templates/confirmation.html"
 
 # Uncomment to customize email template
@@ -392,8 +392,8 @@ allow_dynamic_registration = false
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.
-# `per_worker` (default) — enables hot reload during local development.
-# `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
+# `per_worker` (default), enables hot reload during local development.
+# `oneshot`, fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
 policy = "per_worker"
 # Port to attach the Chrome inspector for debugging edge functions.
 inspector_port = 8083

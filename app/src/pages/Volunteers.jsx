@@ -27,7 +27,7 @@ const PER_PAGE = 12;
 
 /** Monogram stand-in when a volunteer has not uploaded a photo. */
 function Avatar({ name, photo, size = 'md' }) {
-  // A stored photo_path can outlive the file it points at — a portrait
+  // A stored photo_path can outlive the file it points at, a portrait
   // deleted from the repo, or a storage object removed. Fall back to the
   // monogram rather than leaving a broken-image icon on someone's profile.
   const [broken, setBroken] = useState(false);
@@ -46,7 +46,7 @@ function Avatar({ name, photo, size = 'md' }) {
       <img
         className={`vol__photo vol__photo--${size}`}
         src={photo}
-        alt={name ? `${name} — AYN ambassador` : ''}
+        alt={name ? `${name}, AYN ambassador` : ''}
         loading={size === 'lg' ? 'eager' : 'lazy'}
         decoding="async"
         onError={() => setBroken(true)}
@@ -119,7 +119,7 @@ export function VolunteersDirectory() {
           <p className="eyebrow">Our Community</p>
           <h1 className="h2">Ambassadors &amp; Mentors</h1>
           <p>
-            The people who facilitate cohorts, mentor members and keep AYN running — across the
+            The people who facilitate cohorts, mentor members and keep AYN running, across the
             continent. Profiles appear here once their owner opts in and an administrator approves them.
           </p>
         </div>

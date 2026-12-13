@@ -36,10 +36,10 @@ const parseCsv = (s) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-/** Status chip — mirrors the row's review state from the database. */
+/** Status chip: mirrors the row's review state from the database. */
 function StatusChip({ status, isMentor }) {
   const map = {
-    approved: { Icon: ShieldCheck, label: 'Approved — visible in the directory', cls: 'ok' },
+    approved: { Icon: ShieldCheck, label: 'Approved: visible in the directory', cls: 'ok' },
     pending: { Icon: Clock, label: 'Pending review', cls: 'wait' },
     rejected: { Icon: XCircle, label: 'Not approved', cls: 'bad' },
   };
@@ -160,7 +160,7 @@ export default function MyProfile() {
     }
 
     // One call. Whether this creates or updates is decided on the server from
-    // auth.uid(), not from component state — deciding it here is what produced
+    // auth.uid(), not from component state, deciding it here is what produced
     // duplicate profiles when the read of the existing row failed.
     const result = await saveMyVolunteerProfile({ ...form, photoPath });
 
@@ -170,9 +170,9 @@ export default function MyProfile() {
       return;
     }
 
-    // Keep the account avatar in step. The two serve different purposes —
+    // Keep the account avatar in step. The two serve different purposes,
     // this one is private to the account, the volunteer row's copy is what
-    // the directory publishes after approval — but a person who sets their
+    // the directory publishes after approval, but a person who sets their
     // picture here means both.
     if (photoPath !== form.photoPath || photo) {
       await updateMyAvatarPath(photoPath);
@@ -198,7 +198,7 @@ export default function MyProfile() {
           <p className="eyebrow">Your account</p>
           <h1 className="h2">Ambassador profile</h1>
           <p>
-            This is what appears on your public profile — but only once you opt in below and an
+            This is what appears on your public profile, but only once you opt in below and an
             administrator approves it.
           </p>
         </div>
@@ -300,7 +300,7 @@ export default function MyProfile() {
             <label>
               Why you serve as an ambassador
               <textarea rows={3} value={form.motivation} onChange={(e) => set({ motivation: e.target.value })} />
-              <small>Only administrators see this — it is not published.</small>
+              <small>Only administrators see this; it is not published.</small>
             </label>
 
             <label className="consent">
@@ -338,7 +338,7 @@ export default function MyProfile() {
           </form>
 
           <p className="profile-note">
-            Approval status and mentor standing are set by administrators — the database rejects any
+            Approval status and mentor standing are set by administrators; the database rejects any
             attempt to change them here. <Link to="/volunteers">See the ambassador directory</Link>
           </p>
         </div>
