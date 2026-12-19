@@ -92,7 +92,7 @@ export function SignIn() {
   return (
     <AuthShell
       title="Welcome back"
-      lead="Sign in to manage your ambassador profile."
+      lead="Sign in to your AYN account."
       footer={
         <>
           New here? <Link to="/signup">Create an account</Link>
@@ -143,7 +143,15 @@ export function SignIn() {
 export function SignUp() {
   const navigate = useNavigate();
   const { configured } = useAuth();
-  const [form, setForm] = useState({ fullName: '', email: '', password: '' });
+  // communityOptIn defaults to true: the WhatsApp community is free, it is
+  // already linked from every public page, and it is the thing a free account
+  // is actually for. It is still a visible, unticked-able choice.
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    communityOptIn: true,
+  });
   // Held as a File until submit. Uploading on selection would leave an
   // orphaned object in the bucket every time someone changed their mind.
   const [photo, setPhoto] = useState(null);
@@ -178,7 +186,13 @@ export function SignUp() {
       photoPath = up.path;
     }
 
-    const { data, error: err } = await signUp(form.email, form.password, form.fullName, photoPath);
+    const { data, error: err } = await signUp(
+      form.email,
+      form.password,
+      form.fullName,
+      photoPath,
+      form.communityOptIn
+    );
     setBusy(false);
 
     if (err) {
@@ -227,8 +241,8 @@ export function SignUp() {
 
   return (
     <AuthShell
-      title="Join the community"
-      lead="Create an account to build your ambassador profile. An administrator reviews new profiles before they appear in the directory."
+      title="Create your free account"
+      lead="A free AYN account and the general WhatsApp community, at no cost. Official membership, which carries a registration fee, is a separate step you can take whenever you are ready."
       footer={
         <>
           Already have an account? <Link to="/signin">Sign in</Link>
@@ -282,6 +296,28 @@ export function SignUp() {
           label="Profile photo (optional)"
           hint="JPEG, PNG or WebP, up to 5 MB. You can add or change this later."
         />
+
+        {/* The free tier, stated as the free tier. The link is the one
+            general AYN community that already exists; this records the
+            choice, and the dashboard is where the invite is handed over. */}
+        <label className="consent">
+          <input
+            type="checkbox"
+            checked={form.communityOptIn}
+            onChange={(e) => setForm({ ...form, communityOptIn: e.target.checked })}
+          />
+          <span>
+            <strong>Join the AYN General Community.</strong> Free. Once you have signed in you
+            can open the AYN WhatsApp community from your dashboard, where cohort
+            announcements and session reminders happen.
+          </span>
+        </label>
+
+        <p className="auth-card__fineprint">
+          A free account is not official AYN membership. Becoming a registered member carries a
+          one-off registration fee and is a separate step, from your dashboard or{' '}
+          <Link to="/join">the membership page</Link>.
+        </p>
 
         {error && <p className="auth-card__error">{error}</p>}
         {notice && <p className="auth-card__notice">{notice}</p>}

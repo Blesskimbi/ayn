@@ -52,11 +52,27 @@ export function AuthProvider({ children }) {
     let active = true;
 
     (async () => {
-      const { data } = await supabase
+      // community_opt_in arrives with 20261218120000_membership_tiers. If the
+      // bundle reaches production before that migration is applied, naming a
+      // column that does not exist fails the whole select, the profile comes
+      // back null, and the account signs in with no role at all, the exact
+      // breakage ensure_my_profile() was written for. So ask for it, and fall
+      // back to the pre-migration column list if the database says no.
+      //
+      // Remove the fallback once the migration is applied everywhere.
+      let { data, error } = await supabase
         .from('profiles')
-        .select('id, email, full_name, role')
+        .select('id, email, full_name, role, community_opt_in')
         .eq('id', userId)
         .maybeSingle();
+
+      if (error) {
+        ({ data } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, role')
+          .eq('id', userId)
+          .maybeSingle());
+      }
 
       if (!active) return;
       if (data) {
@@ -99,6 +115,11 @@ export function AuthProvider({ children }) {
       canManageContent: is('content_manager', 'admin', 'super_admin'),
       isStaff: is('membership_manager', 'content_manager', 'admin', 'super_admin'),
       isMentor: is('mentor'),
+      // The free general-community choice. Deliberately separate from every
+      // predicate above: it is not a role and it is not membership. Whether
+      // somebody is an official member is a row in public.members with a
+      // verified payment, which the dashboard reads through getMyMembership().
+      communityOptIn: Boolean(profile?.community_opt_in),
       loading,
       configured: isSupabaseConfigured,
       refreshProfile: () => setProfileNonce((n) => n + 1),

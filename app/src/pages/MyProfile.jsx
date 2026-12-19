@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
-import { Loader2, Save, ShieldCheck, Clock, XCircle, Award } from 'lucide-react';
+import { Loader2, Save, ShieldCheck, Clock, XCircle, Award, Lock, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { uploadApplicantPhoto, signedPhotoUrl, updateMyAvatarPath } from '../lib/api.js';
 import { AvatarPicker } from '../components/AvatarPicker.jsx';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
 import {
+  getMyMembership,
   getMyVolunteerProfile,
   saveMyVolunteerProfile,
-  signOut,
 } from '../lib/api.js';
+import { membershipState } from '../lib/membership.js';
 
 const EMPTY = {
   fullName: '',
@@ -60,10 +61,15 @@ function StatusChip({ status, isMentor }) {
 }
 
 export default function MyProfile() {
-  useSeo(pageMeta('/profile'));
+  useSeo(pageMeta('/profile/ambassador'));
 
   const { user, profile, loading: authLoading, configured } = useAuth();
   const [row, setRow] = useState(null);
+  // Volunteering is open to registered members only. The database enforces
+  // that in save_my_volunteer_profile(); this is so somebody who is not
+  // eligible is told why instead of filling in a form that will be refused.
+  const [membership, setMembership] = useState(null);
+  const [membershipLoaded, setMembershipLoaded] = useState(false);
   const [form, setForm] = useState(EMPTY);
   // A newly chosen File, uploaded on save; and a signed URL for whatever is
   // already stored, which is private and so has to be signed to be shown.
@@ -71,6 +77,14 @@ export default function MyProfile() {
   const [savedPhotoUrl, setSavedPhotoUrl] = useState(null);
   const [state, setState] = useState('loading');
   const [msg, setMsg] = useState({ kind: '', text: '' });
+
+  useEffect(() => {
+    if (!user) return;
+    getMyMembership().then(({ data }) => {
+      setMembership(data ?? null);
+      setMembershipLoaded(true);
+    });
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -137,7 +151,44 @@ export default function MyProfile() {
     );
   }
 
-  if (!user) return <Navigate to="/signin" replace state={{ from: '/profile' }} />;
+  if (!user) return <Navigate to="/signin" replace state={{ from: '/profile/ambassador' }} />;
+
+  // An existing ambassador is never locked out of their own profile, even if
+  // they predate paid membership: save_my_volunteer_profile() grants the same
+  // exemption, and withdrawing an ambassador is an administrator's job, not a
+  // side effect of a pricing change.
+  const eligible = membershipState(membership).isPaid || Boolean(row);
+
+  if (state === 'ready' && membershipLoaded && !eligible) {
+    return (
+      <>
+        <section className="page-head">
+          <div className="container">
+            <p className="eyebrow">Members only</p>
+            <h1 className="h2">Volunteering is for registered members</h1>
+          </div>
+        </section>
+        <section className="section">
+          <div className="container profile-wrap">
+            <div className="placeholder">
+              <Lock size={30} strokeWidth={1.5} />
+              <p>
+                Ambassadors facilitate sessions, mentor members and help run the community. To
+                volunteer, complete your official membership registration and have your
+                registration fee confirmed by the membership team.
+              </p>
+              <Link className="btn btn--crimson" to="/join">
+                Register as a member <ArrowRight size={16} />
+              </Link>
+              <Link className="btn btn--outline-navy" to="/profile">
+                Back to your dashboard
+              </Link>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
@@ -195,11 +246,11 @@ export default function MyProfile() {
     <>
       <section className="page-head">
         <div className="container">
-          <p className="eyebrow">Your account</p>
+          <p className="eyebrow">Members only</p>
           <h1 className="h2">Ambassador profile</h1>
           <p>
-            This is what appears on your public profile, but only once you opt in below and an
-            administrator approves it.
+            Your interest in volunteering with AYN. This is what appears on your public profile,
+            but only once you opt in below and an administrator approves it.
           </p>
         </div>
       </section>
@@ -324,16 +375,9 @@ export default function MyProfile() {
                 {state === 'saving' ? <Loader2 size={18} className="spin" /> : <Save size={18} />}
                 {state === 'saving' ? 'Saving…' : row ? 'Save changes' : 'Submit profile'}
               </button>
-              <button
-                type="button"
-                className="btn btn--outline-navy"
-                onClick={async () => {
-                  await signOut();
-                  window.location.href = '/';
-                }}
-              >
-                Sign out
-              </button>
+              <Link className="btn btn--outline-navy" to="/profile">
+                <ArrowLeft size={16} /> Back to your dashboard
+              </Link>
             </div>
           </form>
 

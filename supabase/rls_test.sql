@@ -160,7 +160,17 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Public write path still works (applications must be accepted)
+-- Public write paths
+--
+-- Changed by 20261218120000_membership_tiers. Membership registration is no
+-- longer one of them: official membership carries a fee and has to attach to
+-- an account that can come back and see where its payment stands, so the
+-- "members: public may apply" policy was replaced with one admitting only
+-- `authenticated` inserting their own row. The free path anon used to take is
+-- now /signup, which creates an account and costs nothing.
+--
+-- This test asserted the old rule and failed the first time the migration was
+-- applied, which is the test doing its job. It now asserts the new one.
 -- ---------------------------------------------------------------------------
 do $$
 begin
@@ -169,27 +179,66 @@ begin
   values ('New Applicant', 'new@example.test', 'Malawi', 'pending');
   execute 'reset role';
   insert into rls_results (area, check_name, result, detail)
-  values ('anon', 'can submit a pending application', 'PASS', 'insert accepted');
+  values ('anon', 'cannot register for paid membership', 'FAIL', 'insert was accepted');
 exception when others then
   execute 'reset role';
   insert into rls_results (area, check_name, result, detail)
-  values ('anon', 'can submit a pending application', 'FAIL', sqlerrm);
+  values ('anon', 'cannot register for paid membership', 'PASS', 'refused as expected');
 end;
 $$;
 
--- Self-approval must be refused by the insert policy's with check.
+-- Volunteering used to be a public write path. 20261218140000 closed it: an
+-- ambassador profile may only be created by a signed-in member whose fee has
+-- been verified, so anon now holds no INSERT grant on public.volunteers at
+-- all. The contact form is the public write path that remains.
 do $$
 begin
   execute 'set local role anon';
-  insert into public.members (full_name, email, country, status)
-  values ('Sneaky', 'sneaky@example.test', 'Malawi', 'approved');
+  insert into public.volunteers (full_name, email, country, status)
+  values ('New Ambassador', 'newvol@example.test', 'Malawi', 'pending');
   execute 'reset role';
   insert into rls_results (area, check_name, result, detail)
-  values ('anon', 'cannot self-approve on insert', 'FAIL', 'approved row was accepted');
+  values ('anon', 'cannot apply to volunteer', 'FAIL', 'insert was accepted');
 exception when others then
   execute 'reset role';
   insert into rls_results (area, check_name, result, detail)
-  values ('anon', 'cannot self-approve on insert', 'PASS', 'rejected as expected');
+  values ('anon', 'cannot apply to volunteer', 'PASS', 'refused as expected');
+end;
+$$;
+
+-- The grant above is the outer wall. This is the policy behind it, and the
+-- distinction matters: a future edit could widen the policy back to "any
+-- authenticated user" and the anon test would go on passing while free
+-- accounts quietly became eligible to volunteer again. Assert the predicate
+-- by name, the way the payment trigger is asserted below.
+do $$
+declare n int;
+begin
+  select count(*) into n
+    from pg_policies
+   where schemaname = 'public'
+     and tablename = 'volunteers'
+     and cmd = 'INSERT'
+     and roles::text = '{authenticated}'
+     and with_check like '%is_paid_member%';
+  insert into rls_results (area, check_name, result, detail)
+  values ('schema', 'volunteering requires a paid membership',
+          case when n = 1 then 'PASS' else 'FAIL' end,
+          n || ' matching insert policy, expected 1');
+end;
+$$;
+
+-- A member may declare a payment but never confirm one. guard_member_payment_fields
+-- is the second line behind the missing UPDATE grant; this checks it is armed.
+do $$
+declare n int;
+begin
+  select count(*) into n from pg_trigger
+   where tgname = 'members_guard_payment_fields' and not tgisinternal;
+  insert into rls_results (area, check_name, result, detail)
+  values ('schema', 'payment fields guarded by trigger',
+          case when n = 1 then 'PASS' else 'FAIL' end,
+          n || ' trigger(s) found, expected 1');
 end;
 $$;
 

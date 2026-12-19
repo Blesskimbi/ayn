@@ -28,6 +28,7 @@ const SignUp = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.S
 const AuthCallback = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.AuthCallback })));
 const ForgotPassword = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.ForgotPassword })));
 const UpdatePassword = lazy(() => import('./pages/Auth.jsx').then((m) => ({ default: m.UpdatePassword })));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const MyProfile = lazy(() => import('./pages/MyProfile.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 
@@ -62,7 +63,12 @@ export default function App() {
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/update-password" element={<UpdatePassword />} />
-            <Route path="/profile" element={<MyProfile />} />
+            {/* /profile is the account's home: which of the three tiers
+                it holds (free community, paid membership, volunteering).
+                The ambassador form it used to open directly now sits one
+                level down, because volunteering requires paid membership. */}
+            <Route path="/profile" element={<Dashboard />} />
+            <Route path="/profile/ambassador" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
             {/* Was a redirect to "/", which answered every mistyped URL with
                 a 200 and the home page, a soft 404. Search engines treat

@@ -59,8 +59,9 @@ export const nav = [
     label: 'Get Involved',
     href: '/#join',
     children: [
-      { label: 'Become a Member', href: '/join' },
-      { label: 'Apply as an Ambassador', href: '/signup' },
+      { label: 'Join the General Community', href: '/signup' },
+      { label: 'Become a Registered Member', href: '/join' },
+      { label: 'Volunteer as an Ambassador', href: '/profile' },
       { label: 'Ambassadors & Mentors', href: '/volunteers' },
     ],
   },
@@ -79,11 +80,11 @@ export const hero = {
   secondaryCta: { label: 'Watch Our Story', href: '#cohort' },
   slides: [
     '/img/team/students-laptops.jpg',
-    '/img/team/reading-circle.jpg',
-    '/img/team/youth-gathering.jpg',
+    '/img/team/group-workshop.jpg',
+    '/img/team/bench-session.jpg',
     '/img/team/lecture-hall.jpg',
     '/img/team/community-gathering.jpg',
-    '/img/team/evening-group.jpg',
+    '/img/team/member-speaking.jpg',
   ],
 };
 
@@ -136,8 +137,8 @@ export const about = {
     title: 'Our First Reading Cohort',
     body: '30 participants · 6 African countries · 3 months',
   },
-  photoTall: '/img/team/reading-circle.jpg',
-  photoTallAlt: 'Young people sitting in a circle reading together at an AYN session',
+  photoTall: '/img/team/classroom-session.jpg',
+  photoTallAlt: 'Members seated at desks during an AYN session',
   photoWide: '/img/team/books-cohort.jpg',
   photoWideAlt: 'Books read by the first AYN reading cohort',
   cta: { label: 'Read More', href: '#mission' },
@@ -332,7 +333,7 @@ export const programmes = {
         'still in formal education.',
     },
     {
-      img: '/img/team/ai-classroom.jpg',
+      img: '/img/team/students-laptops.jpg',
       tag: 'SDG 8',
       title: 'Digital & Career Skills',
       body:
@@ -471,8 +472,8 @@ export const cohort = {
     'Over three months, 30 participants from six African countries read together, met for ' +
     'discussion and completed the challenge as a group. Video feedback recorded by participants ' +
     'will be published here.',
-  poster: '/img/team/reading-circle.jpg',
-  background: '/img/team/youth-gathering.jpg',
+  poster: '/img/team/art-session.jpg',
+  background: '/img/team/bench-session.jpg',
   stats: [
     { value: 30, label: 'Participants' },
     { value: 6, label: 'Countries' },
@@ -503,37 +504,104 @@ export const testimonials = {
   ],
 };
 
-export const membership = {
-  eyebrow: 'Get Involved',
-  title: 'Become a Member',
+/**
+ * Three ways in, and they are not the same thing.
+ *
+ *   generalCommunity  free. An account, and the WhatsApp community.
+ *   membership        paid. Official AYN membership, fee verified by the team.
+ *   volunteer         for registered members only.
+ *
+ * The order below is the order they appear in "Get Involved", which is also
+ * the order someone moves through them.
+ */
+export const generalCommunity = {
+  eyebrow: 'Free',
+  title: 'Join the General Community',
   body:
-    'Membership is open to young Africans who want to read more, build practical skills and be part ' +
-    'of a community that takes their growth seriously. Applications are reviewed before a profile ' +
-    'is published.',
+    'Create a free AYN account. No fee, no application to wait on. You get the WhatsApp ' +
+    'community, where cohort announcements, reading discussions and session reminders happen.',
+  points: [
+    'Free to create, takes a minute',
+    'The AYN WhatsApp community',
+    'Hear about cohorts and sessions first',
+    'Upgrade to official membership whenever you are ready',
+  ],
+  cta: { label: 'Create a free account', href: '/signup' },
+  note: 'A free account is not official membership and carries no member benefits.',
+};
+
+export const membership = {
+  eyebrow: 'Official membership',
+  title: 'Become a Registered Member',
+  body:
+    'Official membership is for young Africans who want to belong properly: cohorts, member ' +
+    'sessions and the member directory. It carries a one-off registration fee, which the ' +
+    'membership team confirms before your account is marked as a registered member.',
   points: [
     'Join cohort-based reading challenges',
     'Access employability and digital skills sessions',
-    'Take part in debates and conversations',
     'Appear in the public member directory (optional)',
+    'Become eligible to volunteer as an ambassador',
   ],
-  cta: { label: 'Apply for Membership', href: '/join' },
-  note: 'No account needed. The membership team reviews every application.',
+  cta: { label: 'Register as a member', href: '/join' },
+  note: 'Requires a free AYN account and a one-off registration fee.',
+};
+
+/**
+ * The registration fee and how it is paid.
+ *
+ * There is no payment gateway in this stack. Someone pays through one of the
+ * channels below, submits the transaction reference, and the membership team
+ * confirms it against the account. Edit the amount, the currency and the
+ * channels here; nothing else needs to change.
+ *
+ * `ready` is the switch for that: while it is false the payment step says the
+ * details are being finalised rather than sending anybody money to a number
+ * nobody owns. Set it false again if a channel below stops working.
+ */
+export const membershipFee = {
+  ready: true,
+  amount: 10000,
+  currency: 'XAF',
+  /** What a member sees next to the amount. */
+  display: '10,000 FCFA',
+  blurb:
+    'A one-off registration fee. It covers the running costs of cohorts, facilitation and the ' +
+    'materials AYN shares with its members.',
+  // Only channels AYN can actually receive money on belong here. Orange Money
+  // and a bank account were listed as placeholders and have been removed
+  // rather than shipped as REPLACE_ME: a payment channel nobody owns is worse
+  // than one that is absent. Add them back when AYN has them.
+  channels: [
+    {
+      id: 'momo',
+      label: 'MTN Mobile Money',
+      detail: '+237 678 20 81 00',
+    },
+    {
+      id: 'other',
+      label: 'Another way',
+      detail:
+        'If you arranged a different way to pay with the team, say which in the reference field.',
+    },
+  ],
 };
 
 export const volunteer = {
-  eyebrow: 'Get Involved',
-  title: 'Become an Ambassador',
+  eyebrow: 'Members only',
+  title: 'Volunteer as an Ambassador',
   body:
     'AYN is built by ambassadors. If you can facilitate sessions, mentor members, design, write or ' +
-    'help run the community, we would like to hear from you.',
+    'help run the community, we would like to hear from you. Volunteering is open to registered ' +
+    'members whose registration fee has been confirmed.',
   points: [
     'Facilitate reading or skills sessions',
     'Mentor members one-to-one',
     'Contribute design, writing or communications',
     'Help coordinate cohorts and events',
   ],
-  cta: { label: 'Apply as an Ambassador', href: '/signup' },
-  note: 'Create an account, then build your ambassador profile. An administrator reviews it before it appears in the directory.',
+  cta: { label: 'Go to your dashboard', href: '/profile' },
+  note: 'Register and pay as a member first, then express interest from your dashboard.',
 };
 
 /** DEMO: uses the reference's blog-card pattern. */
@@ -548,12 +616,12 @@ export const events = {
       title: 'Second Reading Cohort: Call for Participants',
     },
     {
-      img: '/img/team/evening-group.jpg',
+      img: '/img/team/group-workshop.jpg',
       date: 'Monthly',
       title: 'Employability Clinic: CVs, Cover Letters and Interviews',
     },
     {
-      img: '/img/team/youth-gathering.jpg',
+      img: '/img/team/member-speaking.jpg',
       date: 'Quarterly',
       title: 'AYN Debate Night: Youth Employment Across Africa',
     },
@@ -610,8 +678,9 @@ export const footer = {
   involve: [
     { label: 'Programmes', href: '/programmes' },
     { label: 'Board of Directors', href: '/#ambassadors' },
-    { label: 'Become a Member', href: '/join' },
-    { label: 'Become an Ambassador', href: '/signup' },
+    { label: 'Join the General Community', href: '/signup' },
+    { label: 'Become a Registered Member', href: '/join' },
+    { label: 'Volunteer as an Ambassador', href: '/profile' },
     { label: 'Blog', href: '/blog' },
   ],
 };

@@ -150,6 +150,25 @@ export async function reviewMember(id, status, note = null) {
   );
 }
 
+/**
+ * Confirm or reject a member's registration fee.
+ *
+ * Confirming is what makes somebody an official member, so the database
+ * approves the membership in the same statement rather than leaving a second
+ * step for someone to forget. A suspended membership stays suspended.
+ */
+export async function verifyMemberPayment(id, verified, note = null) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(
+    await guard.client.rpc('admin_verify_member_payment', {
+      p_id: id,
+      p_verified: verified,
+      p_note: note,
+    })
+  );
+}
+
 export async function listVolunteers(status = null) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);

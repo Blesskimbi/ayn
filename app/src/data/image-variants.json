@@ -203,20 +203,6 @@
       }
     ]
   },
-  "/img/team/ai-classroom.jpg": {
-    "width": 736,
-    "height": 981,
-    "variants": [
-      {
-        "width": 400,
-        "src": "/img/team/ai-classroom-400.webp"
-      },
-      {
-        "width": 736,
-        "src": "/img/team/ai-classroom-736.webp"
-      }
-    ]
-  },
   "/img/team/art-session.jpg": {
     "width": 736,
     "height": 1308,
@@ -228,6 +214,20 @@
       {
         "width": 736,
         "src": "/img/team/art-session-736.webp"
+      }
+    ]
+  },
+  "/img/team/bench-session.jpg": {
+    "width": 735,
+    "height": 406,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/bench-session-400.webp"
+      },
+      {
+        "width": 735,
+        "src": "/img/team/bench-session-735.webp"
       }
     ]
   },
@@ -246,6 +246,20 @@
       {
         "width": 1200,
         "src": "/img/team/books-cohort-1200.webp"
+      }
+    ]
+  },
+  "/img/team/classroom-session.jpg": {
+    "width": 736,
+    "height": 920,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/team/classroom-session-400.webp"
+      },
+      {
+        "width": 736,
+        "src": "/img/team/classroom-session-736.webp"
       }
     ]
   },
@@ -281,17 +295,17 @@
       }
     ]
   },
-  "/img/team/evening-group.jpg": {
+  "/img/team/group-workshop.jpg": {
     "width": 736,
     "height": 736,
     "variants": [
       {
         "width": 400,
-        "src": "/img/team/evening-group-400.webp"
+        "src": "/img/team/group-workshop-400.webp"
       },
       {
         "width": 736,
-        "src": "/img/team/evening-group-736.webp"
+        "src": "/img/team/group-workshop-736.webp"
       }
     ]
   },
@@ -309,17 +323,17 @@
       }
     ]
   },
-  "/img/team/reading-circle.jpg": {
-    "width": 736,
-    "height": 981,
+  "/img/team/member-speaking.jpg": {
+    "width": 735,
+    "height": 490,
     "variants": [
       {
         "width": 400,
-        "src": "/img/team/reading-circle-400.webp"
+        "src": "/img/team/member-speaking-400.webp"
       },
       {
-        "width": 736,
-        "src": "/img/team/reading-circle-736.webp"
+        "width": 735,
+        "src": "/img/team/member-speaking-735.webp"
       }
     ]
   },
@@ -338,38 +352,6 @@
       {
         "width": 1080,
         "src": "/img/team/students-laptops-1080.webp"
-      }
-    ]
-  },
-  "/img/team/unity-bracelets.jpg": {
-    "width": 736,
-    "height": 981,
-    "variants": [
-      {
-        "width": 400,
-        "src": "/img/team/unity-bracelets-400.webp"
-      },
-      {
-        "width": 736,
-        "src": "/img/team/unity-bracelets-736.webp"
-      }
-    ]
-  },
-  "/img/team/youth-gathering.jpg": {
-    "width": 1200,
-    "height": 1200,
-    "variants": [
-      {
-        "width": 400,
-        "src": "/img/team/youth-gathering-400.webp"
-      },
-      {
-        "width": 800,
-        "src": "/img/team/youth-gathering-800.webp"
-      },
-      {
-        "width": 1200,
-        "src": "/img/team/youth-gathering-1200.webp"
       }
     ]
   }

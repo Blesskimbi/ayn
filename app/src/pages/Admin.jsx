@@ -23,6 +23,8 @@ import {
   Upload,
   CalendarCheck,
   ArrowLeft,
+  BadgeCheck,
+  CreditCard,
   AlertTriangle,
   Save,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ import {
   getRecentActivity,
   listMembers,
   reviewMember,
+  verifyMemberPayment,
   updateMember,
   setMemberVisibility,
   listVolunteers,
@@ -53,6 +56,7 @@ import {
   slugify,
 } from '../lib/admin.js';
 import { publicMediaUrl, updateMyProfileName } from '../lib/api.js';
+import { paymentState } from '../lib/membership.js';
 import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
@@ -507,10 +511,117 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
             </form>
           )}
 
+          {!isVolunteer && <PaymentReview row={row} busy={busy} act={act} />}
+
           <ErrorNote>{error}</ErrorNote>
           {note && <p className="auth-card__notice" role="status">{note}</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A member's fee, in the drawer.
+ *
+ * Kept visually separate from the approve/reject row above it because the two
+ * decisions are different: approving a membership is about the person,
+ * confirming a payment is about money arriving. Confirming the fee also
+ * approves the membership, which is what the button says.
+ */
+function PaymentReview({ row, busy, act }) {
+  const [note, setNote] = useState('');
+  const pay = paymentState(row);
+  const declared = row.payment_status !== 'unpaid';
+
+  return (
+    <div className="pay-review">
+      <h4 className="vol-profile__h">
+        <CreditCard size={17} /> Registration fee
+      </h4>
+
+      <div className="status-row">
+        <span className={`status-chip status-chip--${pay.tone}`}>{pay.label}</span>
+        {!row.has_account && (
+          <span className="status-chip status-chip--wait">No account linked</span>
+        )}
+      </div>
+
+      {declared ? (
+        <ul className="vol-profile__facts">
+          <li><strong>Method</strong> <span>{row.payment_method || 'n/a'}</span></li>
+          <li><strong>Reference</strong> <span>{row.payment_reference || 'n/a'}</span></li>
+          <li>
+            <strong>Amount</strong>{' '}
+            <span>
+              {row.payment_amount != null
+                ? `${row.payment_amount} ${row.payment_currency ?? ''}`.trim()
+                : 'n/a'}
+            </span>
+          </li>
+          {row.payment_submitted_at && (
+            <li><strong>Declared</strong> <span>{prettyDate(row.payment_submitted_at)}</span></li>
+          )}
+          {row.paid_at && (
+            <li><strong>Confirmed</strong> <span>{prettyDate(row.paid_at)}</span></li>
+          )}
+          {row.payment_note && (
+            <li><strong>Note</strong> <span>{row.payment_note}</span></li>
+          )}
+        </ul>
+      ) : (
+        <p className="admin-dim">
+          This member has not declared a payment yet, so there is nothing to check.
+        </p>
+      )}
+
+      {row.payment_proof_path && <PhotoReview path={row.payment_proof_path} />}
+
+      {declared && (
+        <>
+          <label className="admin-span">
+            Note to the member (optional)
+            <input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g. reference did not match any payment on that date"
+            />
+          </label>
+
+          <div className="drawer__actions">
+            {row.payment_status !== 'verified' && (
+              <button
+                className="btn btn--crimson"
+                disabled={busy}
+                title="Confirms the fee and approves the membership"
+                onClick={() =>
+                  act(
+                    () => verifyMemberPayment(row.id, true, note || null),
+                    'Payment confirmed. They are now a registered member.'
+                  )
+                }
+              >
+                <BadgeCheck size={16} /> Confirm payment
+              </button>
+            )}
+            {row.payment_status !== 'rejected' && (
+              <button
+                className="btn btn--outline-navy"
+                disabled={busy}
+                title="Sends them back to the payment step so they can correct the reference"
+                onClick={() =>
+                  act(
+                    () => verifyMemberPayment(row.id, false, note || null),
+                    'Payment rejected. They can submit a new reference.'
+                  )
+                }
+              >
+                <X size={16} /> Can’t match this payment
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -524,6 +635,7 @@ function Applications({ kind }) {
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('');
   const [mentorsOnly, setMentorsOnly] = useState(false);
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
   const [open, setOpen] = useState(null);
@@ -564,12 +676,13 @@ function Applications({ kind }) {
     return rows.filter((r) => {
       if (country && r.country !== country) return false;
       if (mentorsOnly && !r.is_mentor) return false;
+      if (awaitingPayment && r.payment_status !== 'submitted') return false;
       if (!q) return true;
       return [r.full_name, r.email, r.country, r.institution, r.occupation, r.field_of_study]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
-  }, [rows, search, country, mentorsOnly]);
+  }, [rows, search, country, mentorsOnly, awaitingPayment]);
 
   if (open) {
     return <ApplicationDetail row={open} kind={kind} onClose={() => setOpen(null)} onChanged={load} />;
@@ -609,6 +722,16 @@ function Applications({ kind }) {
             <Award size={14} /> Mentors only
           </button>
         )}
+        {/* The queue that actually needs a human: fees declared and not yet
+            checked. admin_list_members already sorts these to the top. */}
+        {!isVolunteer && (
+          <button
+            className={`vol-chip${awaitingPayment ? ' is-on' : ''}`}
+            onClick={() => setAwaitingPayment((v) => !v)}
+          >
+            <CreditCard size={14} /> Awaiting payment check
+          </button>
+        )}
       </div>
 
       <ErrorNote>{error}</ErrorNote>
@@ -635,6 +758,7 @@ function Applications({ kind }) {
                   <th>Email</th>
                   <th>Country</th>
                   <th>{isVolunteer ? 'Occupation' : 'Field'}</th>
+                  {!isVolunteer && <th>Fee</th>}
                   <th>Public</th>
                   <th>Status</th>
                   <th aria-label="Actions" />
@@ -654,6 +778,13 @@ function Applications({ kind }) {
                     <td className="admin-dim">
                       {isVolunteer ? r.occupation || 'n/a' : r.field_of_study || 'n/a'}
                     </td>
+                    {!isVolunteer && (
+                      <td>
+                        <span className={`status-chip status-chip--${paymentState(r).tone}`}>
+                          {paymentState(r).label}
+                        </span>
+                      </td>
+                    )}
                     <td>{r.consent_public ? 'Yes' : 'No'}</td>
                     <td><StatusChip status={r.status} /></td>
                     <td className="admin-actions">

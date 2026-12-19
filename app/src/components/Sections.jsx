@@ -13,6 +13,7 @@ import {
   Check,
   Users,
   HandHeart,
+  MessageCircle,
   Star,
   Quote,
   ChevronLeft,
@@ -40,6 +41,7 @@ import {
   ambassadors,
   cohort,
   testimonials,
+  generalCommunity,
   membership,
   volunteer,
   events,
@@ -749,7 +751,10 @@ export function Cohort() {
 
 /* ---------------------------------------------------------- Get involved */
 export function GetInvolved() {
+  // Three tiers, in the order someone moves through them: a free account,
+  // then paid membership, then volunteering, which the first two gate.
   const blocks = [
+    { data: generalCommunity, id: 'community', icon: MessageCircle },
     { data: membership, id: 'join', icon: Users },
     { data: volunteer, id: 'volunteer', icon: HandHeart },
   ];

@@ -258,7 +258,7 @@ export const PAGES = {
     description:
       'African Youth Nexus is a youth-led association based in Cameroon, working across '
       + 'Africa on reading, leadership and employability. Our mission, vision, values.',
-    image: '/img/team/reading-circle.jpg',
+    image: '/img/team/group-workshop.jpg',
     imageAlt: 'Young people reading together at an AYN cohort session',
     label: 'About',
     schemaType: 'AboutPage',
@@ -268,7 +268,7 @@ export const PAGES = {
     description:
       'The programmes African Youth Nexus runs for young Africans: reading cohorts, '
       + 'employability and digital skills sessions, and leadership development.',
-    image: '/img/team/ai-classroom.jpg',
+    image: '/img/team/lecture-hall.jpg',
     imageAlt: 'An AYN digital skills session in progress',
     label: 'Programmes',
     schemaType: 'CollectionPage',
@@ -278,8 +278,8 @@ export const PAGES = {
     description:
       'Contact African Youth Nexus by email or phone, or send the team a message. '
       + 'Head office in Cameroon, working across the continent.',
-    image: '/img/team/community-gathering.jpg',
-    imageAlt: 'Members of the AYN community together',
+    image: '/img/team/member-speaking.jpg',
+    imageAlt: 'An AYN member addressing the room at a session',
     label: 'Contact',
     schemaType: 'ContactPage',
   },
@@ -288,18 +288,19 @@ export const PAGES = {
     description:
       'Meet the AYN ambassadors and mentors who facilitate reading cohorts and mentor '
       + 'members across Africa. Search profiles by country, field or mentor role.',
-    image: '/img/team/youth-gathering.jpg',
+    image: '/img/team/bench-session.jpg',
     imageAlt: 'AYN members and ambassadors at a youth gathering',
     label: 'Ambassadors & Mentors',
   },
   '/join': {
-    title: 'Become a Member | African Youth Nexus (AYN)',
+    title: 'Become a Registered Member | African Youth Nexus (AYN)',
     description:
-      'Apply to join African Youth Nexus. Membership is open to young Africans who want to '
-      + 'read more, build practical skills and belong to a Pan-African community.',
+      'Register as an official member of African Youth Nexus. Membership carries a one-off '
+      + 'registration fee and is open to young Africans who want to read more, build practical '
+      + 'skills and belong to a Pan-African community.',
     image: '/img/team/books-cohort.jpg',
     imageAlt: 'Books read by the first AYN cohort',
-    label: 'Become a Member',
+    label: 'Become a Registered Member',
   },
   '/blog': {
     title: 'Blog: Youth Development Across Africa | AYN',
@@ -317,8 +318,10 @@ export const PAGES = {
     index: false,
   },
   '/signup': {
-    title: 'Create an account | African Youth Nexus',
-    description: 'Create an AYN account to build an ambassador profile.',
+    title: 'Create a free account | African Youth Nexus',
+    description:
+      'Create a free AYN account and join the general community. Official membership is a '
+      + 'separate, paid step.',
     index: false,
   },
   '/forgot-password': {
@@ -337,8 +340,13 @@ export const PAGES = {
     index: false,
   },
   '/profile': {
+    title: 'Your account | African Youth Nexus',
+    description: 'Your AYN community, membership and volunteering status.',
+    index: false,
+  },
+  '/profile/ambassador': {
     title: 'Your ambassador profile | African Youth Nexus',
-    description: 'Manage your AYN ambassador profile.',
+    description: 'Manage your AYN ambassador profile. Open to registered members.',
     index: false,
   },
   '/admin': {

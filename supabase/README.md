@@ -1,24 +1,33 @@
 # AYN: database
 
-**Applied** to project `florlsabrjgzqfuztewb`. Six migrations, verified by
-`supabase db advisors` and `rls_test.sql`.
+**Applied** to project `florlsabrjgzqfuztewb`, through
+`20261218130000`. Verified by `supabase db advisors` and `rls_test.sql`.
 
 ## Current state
 
+*Measured 2026-12-18, after `*_membership_tiers`.*
+
 | Check | Result |
 |---|---|
-| Security advisors (warn+) | 5: 4 intentional RPCs + 1 dashboard setting |
-| Performance advisors (warn+) | 0 |
-| `rls_test.sql` | 12/12 pass |
-| `seed_verify.sql` | 11/11 pass |
+| Security advisors (warn+) | 26: 25 intentional RPCs + 1 dashboard setting |
+| Performance advisors (warn+) | 0 — "No issues found" |
+| `rls_test.sql` | 15/15 pass |
+| `seed_verify.sql` | 11/11 pass (not re-run since the demo content was removed) |
+| Local vs remote migration history | in step, every version on both sides |
 
-Four warnings are the SECURITY DEFINER RPCs `authenticated` may call,
-`admin_list_members`, `admin_review_member`, `my_member_application`,
-`my_volunteer_application`. By design: each checks `is_admin()` or
-`auth.uid()` in its body, so holding EXECUTE is not sufficient to use them.
-The linter cannot see inside a function body.
+The 25 are every SECURITY DEFINER RPC `authenticated` may call: the fifteen
+`admin_*` functions, and `ensure_my_profile`, `my_member_application`,
+`my_membership`, `my_volunteer_application`, `my_volunteer_profile`,
+`save_my_membership`, `save_my_volunteer_profile`,
+`set_my_community_opt_in` and `submit_my_membership_payment`.
 
-The fifth is **Leaked Password Protection Disabled**, a project setting rather
+By design, and the count growing is not itself a finding: each one checks
+`private.is_admin()`, `private.can_manage_members()` or `auth.uid()` in its
+own body, so holding EXECUTE is never sufficient to use it. The linter cannot
+see inside a function body. What would be a finding is a definer function
+whose body checks *nothing*; there is none.
+
+The 26th is **Leaked Password Protection Disabled**, a project setting rather
 than anything in SQL. Turn it on at Authentication → Providers → Password:
 it checks new passwords against HaveIBeenPwned. Left for you, it changes
 project auth behaviour.
@@ -46,13 +55,54 @@ unless Docker is running.
 | `*_grant_directory_filter_columns` | grants the 2 columns the view filters on |
 | `*_tighten_table_grants` | revokes Supabase's blanket default grants |
 | `*_consolidate_select_policies` | one SELECT policy per table per role |
+| `*_read_own_volunteer_profile` | `my_volunteer_profile()`. Recovered from production, see below |
+| `*_membership_tiers` | free community opt-in, paid membership + payment verification, volunteering gated on paid membership |
+| `*_drop_redundant_member_update_policy` | removes an unreachable policy the migration above added |
+
+### Migration history was repaired on 2026-12-18
+
+The local directory and the remote history had drifted, and `supabase db push`
+refused to run anything at all until it was reconciled. Recorded here because
+the repair rewrote the history table, and because of what it turned up.
+
+What was wrong: three migrations had been applied under version labels that
+did not match their filenames, `remove_demo_content` had been applied by hand
+and never recorded (confirmed: zero `%@ayn.test` rows remained), and
+`read_own_volunteer_profile` was **running in production with no file in this
+repo**. That last one defines `public.my_volunteer_profile()`, which
+`app/src/lib/api.js` calls on every visit to the ambassador form, so a rebuild
+from these files alone would have produced a database the app could not use.
+
+What was done:
+
+1. `20261211125822_read_own_volunteer_profile.sql` was read back verbatim from
+   `supabase_migrations.schema_migrations` and committed. It carries a header
+   saying so; do not reformat it, its only job is to match production.
+2. The four genuinely-applied local files were marked `applied`, and the three
+   duplicate remote labels `reverted`. Both commands touch only the history
+   table: no schema, no data.
+3. `supabase db push` then applied `*_membership_tiers` alone, confirmed by
+   `--dry-run` first. Nothing re-ran.
+
+```bash
+supabase migration repair --status applied 20261130122655 20261210120000     20261211090000 20261211140000 20261211125822
+supabase migration repair --status reverted 20261130122733 20261210214105 20261211125520
+supabase db push --linked --dry-run   # read the plan, then drop --dry-run
+```
+
+`supabase migration list --linked` now shows every version on both sides.
+
+**The lesson worth keeping:** applying SQL through the dashboard, or renaming a
+migration after pushing it, is what produced this. Both are easy to do and
+leave no trace until the next push fails. Prefer `supabase db push`, and treat
+a history mismatch as something to read before repairing, not after.
 
 ## Access model
 
 | Role | Can |
 |---|---|
-| `anon` | read published leadership/events/testimonials/posts + `member_directory`; insert applications and contact messages. Nothing else. |
-| `authenticated` | the above, plus their own application row and their own profile |
+| `anon` | read published leadership/events/testimonials/posts + `member_directory`; insert volunteer applications and contact messages. Nothing else. **Membership registration is no longer open to `anon`:** it carries a fee and must attach to an account. |
+| `authenticated` | the above, plus their own application row and their own profile. Official membership and payment columns only through `my_membership()`. |
 | admin | everything; member PII only through the two admin RPCs |
 
 Admin is `public.profiles.role = 'admin'`, checked by `private.is_admin()`.

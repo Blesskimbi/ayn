@@ -198,59 +198,28 @@ export async function getMemberDirectory({ search = '', country = '', page = 0, 
 
 /* ------------------------------------------------------------ submissions */
 
-/**
- * Membership application. Always lands as `pending`; RLS enforces that too.
+/*
+ * submitMembership() used to live here: an anonymous INSERT into
+ * public.members straight from /join, which was free and needed no account.
  *
- * No .select() here either, for a subtler reason than contact_messages: anon
- * does hold a column grant on members, but the SELECT policy only matches
- * `status = 'approved' and consent_public`. A row that has just been inserted
- * is pending, so RETURNING matches zero rows and .single() fails, the
- * application is saved and the caller still sees an error.
+ * Official membership now costs a fee and has to attach to an account that
+ * can come back and see where its payment stands, so the "members: public
+ * may apply" policy was replaced in 20261218120000 and this function would
+ * now fail for anon. Registration goes through saveMyMembership() below.
+ *
+ * The free path it used to serve has not disappeared; it is /signup.
  */
-export async function submitMembership(form) {
-  const guard = requireClient();
-  if (!guard.ok) return fail(guard.error);
 
-  const { error } = await guard.client
-    .from('members')
-    .insert({
-      full_name: form.fullName,
-      email: form.email,
-      country: form.country,
-      phone: form.phone || null,
-      photo_path: form.photoPath || null,
-      institution: form.institution || null,
-      field_of_study: form.fieldOfStudy || null,
-      bio: form.bio || null,
-      interests: form.interests ?? [],
-      consent_public: Boolean(form.consentPublic),
-      status: 'pending',
-    });
-
-  return { data: null, error: error?.message ?? null };
-}
-
-/** Same RETURNING caveat as submitMembership: see the note there. */
-export async function submitVolunteer(form) {
-  const guard = requireClient();
-  if (!guard.ok) return fail(guard.error);
-
-  const { error } = await guard.client
-    .from('volunteers')
-    .insert({
-      full_name: form.fullName,
-      email: form.email,
-      country: form.country,
-      photo_path: form.photoPath || null,
-      skills: form.skills ?? [],
-      interests: form.interests ?? [],
-      motivation: form.motivation || null,
-      availability: form.availability || null,
-      status: 'pending',
-    });
-
-  return { data: null, error: error?.message ?? null };
-}
+/**
+ * submitVolunteer() lived here: an anonymous insert straight into
+ * public.volunteers, for a public form no component still rendered.
+ *
+ * It is gone because volunteering is members-only. 20261218120000 put that
+ * rule inside save_my_volunteer_profile(), and 20261218140000 put it on the
+ * table, where anon no longer holds INSERT at all, so this function could
+ * only ever have returned an error. Ambassador profiles are created by
+ * saveMyVolunteerProfile() below, which requires a verified payment.
+ */
 
 /**
  * Contact message. Deliberately does NOT chain .select(), these tables are
@@ -423,7 +392,7 @@ export function authRedirectTo(next = '') {
   return next ? `${base}?next=${encodeURIComponent(next)}` : base;
 }
 
-export async function signUp(email, password, fullName, photoPath = null) {
+export async function signUp(email, password, fullName, photoPath = null, communityOptIn = false) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
@@ -439,7 +408,16 @@ export async function signUp(email, password, fullName, photoPath = null) {
       // no session either. The trigger refuses a path that any other profile,
       // member or volunteer already claims, because this metadata is
       // attacker-controlled.
-      data: { full_name: fullName, photo_path: photoPath || null },
+      // community_opt_in is the free "Join the AYN General Community" choice
+      // from the end of the sign-up form. Unlike photo_path it is harmless if
+      // forged: the worst a forged value does to the account making it is opt
+      // it in to a public WhatsApp link. It is NOT membership, and nothing
+      // downstream reads it as such.
+      data: {
+        full_name: fullName,
+        photo_path: photoPath || null,
+        community_opt_in: Boolean(communityOptIn),
+      },
       emailRedirectTo: authRedirectTo('/profile'),
     },
   });
@@ -557,6 +535,98 @@ export async function getCurrentUser() {
     data: { ...userData.user, profile, isAdmin: profile?.role === 'admin' },
     error: null,
   };
+}
+
+/* ------------------------------------------------------------- membership */
+
+/**
+ * The three tiers, and what reads each of them.
+ *
+ *   free account        public.profiles. Created by signing up. Carries
+ *                       community_opt_in, the WhatsApp community choice.
+ *   paid membership     public.members, through the functions below. Official
+ *                       only once payment_status is 'verified'.
+ *   volunteering        public.volunteers, which the database now refuses to
+ *                       create for anyone who is not a paid member.
+ *
+ * Membership reads go through RPCs for the same reason the volunteer ones do:
+ * `authenticated` holds no grant on user_id, email, phone or any payment
+ * column, so a client select naming them fails with "permission denied for
+ * table members" before RLS is ever consulted.
+ */
+
+/** The signed-in account's membership, or null if they have not registered. */
+export async function getMyMembership() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.rpc('my_membership');
+  // Returns a set of at most one row: members_user_unique guarantees it.
+  const row = Array.isArray(data) ? data[0] ?? null : data ?? null;
+  return { data: row, error: error?.message ?? null };
+}
+
+/**
+ * Create or update the caller's own membership registration.
+ *
+ * One call, like saveMyVolunteerProfile: whether this is a create or an
+ * update is decided on the server from auth.uid(), not from component state.
+ * status and every payment field are deliberately not parameters.
+ */
+export async function saveMyMembership(form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.rpc('save_my_membership', {
+    p_full_name: form.fullName,
+    p_email: form.email,
+    p_country: form.country,
+    p_phone: form.phone || null,
+    p_institution: form.institution || null,
+    p_field_of_study: form.fieldOfStudy || null,
+    p_bio: form.bio || null,
+    p_interests: form.interests ?? [],
+    p_photo_path: form.photoPath || null,
+    p_consent_public: Boolean(form.consentPublic),
+  });
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * Declare a registration-fee payment, for the membership team to confirm.
+ *
+ * This records a claim, not money arriving. The database refuses to let this
+ * path reach 'verified'; only admin_verify_member_payment can do that.
+ */
+export async function submitMembershipPayment(form) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.rpc('submit_my_membership_payment', {
+    p_method: form.method,
+    p_reference: form.reference,
+    p_amount: form.amount ?? null,
+    p_currency: form.currency || null,
+    p_proof_path: form.proofPath || null,
+  });
+
+  return { data, error: error?.message ?? null };
+}
+
+/**
+ * Opt in or out of the general WhatsApp community. Free, and unrelated to
+ * membership: this flag grants nothing and costs nothing.
+ */
+export async function setCommunityOptIn(optIn) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client.rpc('set_my_community_opt_in', {
+    p_opt_in: Boolean(optIn),
+  });
+
+  return { data, error: error?.message ?? null };
 }
 
 /* ------------------------------------------------------- volunteer profiles */

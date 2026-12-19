@@ -1110,7 +1110,10 @@ h4 { font-size: 18px; line-height: 1.4; }
 .team__grid--five .member__role { font-size: 11px; }
 
 /* ---------- Get involved ---------- */
-.involve__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+/* auto-fit, not a fixed pair: Get Involved carries three tiers now
+   (free community, paid membership, volunteering) and a hard 1fr 1fr
+   left the third card stranded on its own row. */
+.involve__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 30px; }
 .involve { padding: 40px 36px; background: var(--white); border: 1px solid var(--line); }
 .involve .area__icon { margin-bottom: 22px; }
 .involve .eyebrow { margin-bottom: 6px; }
