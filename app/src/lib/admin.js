@@ -90,6 +90,24 @@ export async function setMemberVisibility(id, isPublic) {
   );
 }
 
+/**
+ * Grant or withdraw the Ambassador designation.
+ *
+ * A designation, not a permission and not a payment: a member may be an
+ * ambassador whether or not their registration fee is confirmed, and whether
+ * or not they also hold a volunteer profile.
+ */
+export async function setMemberAmbassador(id, isAmbassador) {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+  return unwrap(
+    await guard.client.rpc('admin_set_member_ambassador', {
+      p_id: id,
+      p_is: isAmbassador,
+    })
+  );
+}
+
 /* ---------------------------------------------------- event registrations */
 
 export async function listEventRegistrations(eventId = null) {

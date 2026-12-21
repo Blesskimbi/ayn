@@ -37,6 +37,7 @@ import {
   verifyMemberPayment,
   updateMember,
   setMemberVisibility,
+  setMemberAmbassador,
   listVolunteers,
   reviewVolunteer,
   listMessages,
@@ -426,6 +427,24 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
                 }
               >
                 <Award size={16} /> {row.is_mentor ? 'Remove mentor' : 'Make mentor'}
+              </button>
+            )}
+            {!isVolunteer && (
+              <button
+                className="btn btn--outline-navy"
+                disabled={busy}
+                title="Ambassador is a designation on this member. It is independent of their fee and of any volunteer profile."
+                onClick={() =>
+                  act(
+                    () => setMemberAmbassador(row.id, !row.is_ambassador),
+                    row.is_ambassador
+                      ? 'Ambassador designation removed.'
+                      : 'Ambassador designation granted.'
+                  )
+                }
+              >
+                <Globe size={16} />
+                {row.is_ambassador ? 'Remove ambassador' : 'Make ambassador'}
               </button>
             )}
             {!isVolunteer && (

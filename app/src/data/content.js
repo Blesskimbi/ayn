@@ -62,8 +62,9 @@ export const nav = [
     children: [
       { label: 'Join the General Community', href: '/signup' },
       { label: 'Become a Registered Member', href: '/join' },
-      { label: 'Volunteer as an Ambassador', href: '/profile' },
+      { label: 'Volunteer with AYN', href: '/profile' },
       { label: 'Ambassadors', href: '/ambassadors' },
+      { label: 'Volunteers', href: '/volunteers' },
     ],
   },
   { label: 'Blog', href: '/blog' },
@@ -667,7 +668,7 @@ export const membership = {
     'Join cohort-based reading challenges',
     'Access employability and digital skills sessions',
     'Appear in the public member directory',
-    'Become eligible to volunteer as an ambassador',
+    'Become eligible to volunteer with AYN',
   ],
   cta: { label: 'Register as a member', href: '/join' },
   note: 'Requires a free AYN account and a one-off registration fee.',
@@ -738,11 +739,11 @@ export const membershipFee = {
 
 export const volunteer = {
   eyebrow: 'Members only',
-  title: 'Volunteer as an Ambassador',
+  title: 'Volunteer with AYN',
   body:
-    'AYN is built by ambassadors. If you can facilitate sessions, mentor members, design, write or ' +
-    'help run the community, we would like to hear from you. Volunteering is open to registered ' +
-    'members whose registration fee has been confirmed.',
+    'AYN is built by its volunteers. If you can facilitate sessions, mentor members, design, write '
+    + 'or help run the community, we would like to hear from you. Volunteering is a designation '
+    + 'added to your member profile, open to registered members whose fee has been confirmed.',
   points: [
     'Facilitate reading or skills sessions',
     'Mentor members one-to-one',
@@ -830,9 +831,9 @@ export const footer = {
     { label: 'Board of Directors', href: '/#ambassadors' },
     { label: 'Join the General Community', href: '/signup' },
     { label: 'Become a Registered Member', href: '/join' },
-    { label: 'Volunteer as an Ambassador', href: '/profile' },
+    { label: 'Volunteer with AYN', href: '/profile' },
     { label: 'Ambassadors', href: '/ambassadors' },
-    { label: 'Ambassadors & Mentors', href: '/volunteers' },
+    { label: 'Volunteers', href: '/volunteers' },
     { label: 'Blog', href: '/blog' },
   ],
 };

@@ -430,6 +430,22 @@
 }
 .photo-pick .btn { width: auto; }
 
+/* Designation badges on a member card. Four independent facts, so four
+   colours rather than one status pill: registered (the fee confirmed),
+   ambassador, volunteer, mentor. The base .vol-badge above keeps its green
+   for the mentor badge on a volunteer profile. */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.badge-row .vol-badge { margin-bottom: 0; }
+.vol-badge--paid   { background: rgba(58,140,63,.15);  color: #1e6b22; }
+.vol-badge--amb    { background: rgba(91,45,142,.12);  color: var(--purple); }
+.vol-badge--vol    { background: rgba(244,121,32,.15); color: var(--orange-t); }
+.vol-badge--mentor { background: rgba(10,32,64,.08);   color: var(--navy); }
+
 /* Checkbox and its explanation sit side by side, not stacked as a label. */
 .checkbox-row {
   display: grid !important;

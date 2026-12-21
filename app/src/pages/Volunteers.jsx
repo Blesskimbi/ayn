@@ -113,14 +113,16 @@ export function VolunteersDirectory() {
           <Breadcrumbs
             items={[
               { name: 'Home', path: '/' },
-              { name: 'Ambassadors & Mentors', path: '/volunteers' },
+              { name: 'Volunteers', path: '/volunteers' },
             ]}
           />
           <p className="eyebrow">Our Community</p>
-          <h1 className="h2">Ambassadors &amp; Mentors</h1>
+          <h1 className="h2">Our Volunteers</h1>
           <p>
-            The people who facilitate cohorts, mentor members and keep AYN running, across the
-            continent. Profiles appear here once their owner opts in and an administrator approves them.
+            Members who give their time to AYN: facilitating cohorts, mentoring members, and
+            keeping the community running across the continent. Volunteering is a designation on
+            an existing member profile, and a profile appears here once an administrator approves
+            it. Mentors are volunteers who also mentor members one to one.
           </p>
         </div>
       </section>
@@ -183,8 +185,8 @@ export function VolunteersDirectory() {
               <Inbox size={30} strokeWidth={1.5} />
               <p>
                 {active
-                  ? 'No ambassadors match those filters yet.'
-                  : 'No ambassador profiles have been published yet.'}
+                  ? 'No volunteers match those filters yet.'
+                  : 'No volunteer profiles have been published yet.'}
               </p>
             </div>
           )}
@@ -198,7 +200,7 @@ export function VolunteersDirectory() {
           {state === 'ready' && rows.length > 0 && (
             <>
               {/* Card names are h3; without this the outline jumps h1 -> h3. */}
-              <h2 className="sr-only">Published ambassador and mentor profiles</h2>
+              <h2 className="sr-only">Published volunteer and mentor profiles</h2>
               <div className="vol-grid">
               {rows.map((v) => (
                 <Link className="vol-card" key={v.id} to={`/volunteers/${v.id}`}>

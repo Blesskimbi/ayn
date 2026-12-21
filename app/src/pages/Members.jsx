@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
-  MapPin,
-  GraduationCap,
   ArrowLeft,
   ArrowRight,
   Loader2,
   Inbox,
+  Globe,
+  Award,
+  HandHeart,
 } from 'lucide-react';
 import {
   getMemberDirectory,
   getMemberCountries,
   resolvePhotoUrls,
 } from '../lib/api.js';
+import { MemberCard } from '../components/MemberCard.jsx';
 import { WhatsAppCta } from '../components/WhatsApp.jsx';
 import { Breadcrumbs } from '../components/Breadcrumbs.jsx';
 import { useSeo } from '../lib/useSeo.js';
@@ -22,54 +24,29 @@ import { pageMeta } from '../lib/seo.js';
 /**
  * The public member directory.
  *
- * Registered members who ticked the directory box on /join, and nobody else.
- * public.member_directory is a view over public.members that exposes only the
- * consented columns, so this page cannot leak an email, a phone number or
- * anything about a member who did not opt in, whatever it asks for.
+ * Every member profile AYN has not turned down or withdrawn, free or paid.
+ * It reads list_directory_members(), which projects only the columns the
+ * public directory was always allowed to show; email, phone, institution,
+ * every payment detail and the account id itself are unreachable from here,
+ * whatever this page asks for.
  *
- * Deliberately not clickable: unlike an ambassador, a member has no profile
- * page. Everything the directory is allowed to show is already on the card.
+ * Deliberately not clickable: a member has no profile page of their own.
+ * Everything the directory is allowed to show is already on the card.
  *
- * The ambassadors have their own page, /volunteers. The two are different
- * groups and are kept apart in the navigation as well: members under About
- * Us, ambassadors under Get Involved.
+ * Ambassador and Volunteer are designations on a member, not separate kinds
+ * of account, so they appear here as badges rather than as a different list.
+ * /ambassadors and /volunteers are this same directory filtered; see
+ * docs/superpowers/specs/2026-12-21-member-designations-design.md.
  */
 
 const PER_PAGE = 12;
 
-/** Monogram stand-in when a member has not uploaded a photo. */
-function Avatar({ name, photo }) {
-  // A stored photo_path can outlive the file it points at. Fall back to the
-  // monogram rather than leaving a broken-image icon on someone's card.
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [photo]);
-
-  const initials = (name || '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
-
-  if (photo && !broken) {
-    return (
-      <img
-        className="vol__photo vol__photo--md"
-        src={photo}
-        alt={name ? `${name}, AYN member` : ''}
-        loading="lazy"
-        decoding="async"
-        onError={() => setBroken(true)}
-      />
-    );
-  }
-  return (
-    <div className="vol__photo vol__photo--md vol__photo--fallback" aria-hidden="true">
-      <span>{initials}</span>
-    </div>
-  );
-}
+/** The designation filters, in the order someone is likely to want them. */
+const DESIGNATIONS = [
+  { value: 'ambassador', label: 'Ambassadors', Icon: Globe },
+  { value: 'volunteer', label: 'Volunteers', Icon: HandHeart },
+  { value: 'mentor', label: 'Mentors', Icon: Award },
+];
 
 export default function MembersDirectory() {
   useSeo(pageMeta('/members'));
@@ -80,7 +57,7 @@ export default function MembersDirectory() {
   const [photos, setPhotos] = useState({});
   const [count, setCount] = useState(0);
   const [countries, setCountries] = useState([]);
-  const [filters, setFilters] = useState({ search: '', country: '' });
+  const [filters, setFilters] = useState({ search: '', country: '', designation: null });
   const [page, setPage] = useState(0);
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
@@ -118,7 +95,7 @@ export default function MembersDirectory() {
   };
 
   const pages = Math.max(1, Math.ceil(count / PER_PAGE));
-  const active = filters.search || filters.country;
+  const active = filters.search || filters.country || filters.designation;
 
   return (
     <>
@@ -134,8 +111,9 @@ export default function MembersDirectory() {
           <p className="eyebrow">Our Community</p>
           <h1 className="h2">Our Members</h1>
           <p>
-            Registered members of African Youth Nexus, from across the continent. A member appears
-            here only if they chose to be listed; emails and phone numbers are never published.
+            Everyone who has registered a member profile with African Youth Nexus, from across the
+            continent. Badges show who has completed the official registration and who holds an
+            Ambassador or Volunteer designation. Emails and phone numbers are never published.
           </p>
         </div>
       </section>
@@ -167,11 +145,25 @@ export default function MembersDirectory() {
               ))}
             </select>
 
+            {DESIGNATIONS.map(({ value, label, Icon }) => (
+              <button
+                type="button"
+                key={value}
+                className={`vol-chip${filters.designation === value ? ' is-on' : ''}`}
+                aria-pressed={filters.designation === value}
+                onClick={() =>
+                  setFilter({ designation: filters.designation === value ? null : value })
+                }
+              >
+                <Icon size={16} /> {label}
+              </button>
+            ))}
+
             {active && (
               <button
                 type="button"
                 className="vol-filters__clear"
-                onClick={() => setFilter({ search: '', country: '' })}
+                onClick={() => setFilter({ search: '', country: '', designation: null })}
               >
                 Clear
               </button>
@@ -190,7 +182,7 @@ export default function MembersDirectory() {
               <p>
                 {active
                   ? 'No members match those filters yet.'
-                  : 'No members have chosen to appear in the directory yet.'}
+                  : 'No member profiles yet. They appear here as soon as someone registers.'}
               </p>
               {!active && (
                 <Link className="btn btn--crimson" to="/join">
@@ -212,23 +204,7 @@ export default function MembersDirectory() {
               <h2 className="sr-only">Listed members</h2>
               <div className="vol-grid">
                 {rows.map((m) => (
-                  <article className="vol-card vol-card--static" key={m.id}>
-                    <Avatar name={m.full_name} photo={photos[m.photo_path]} />
-                    <div className="vol-card__body">
-                      <h3>{m.full_name}</h3>
-                      {m.country && (
-                        <p className="vol-card__meta">
-                          <MapPin size={14} /> {m.country}
-                        </p>
-                      )}
-                      {m.field_of_study && (
-                        <p className="vol-card__meta">
-                          <GraduationCap size={14} /> {m.field_of_study}
-                        </p>
-                      )}
-                      {m.bio && <p className="vol-card__bio">{m.bio}</p>}
-                    </div>
-                  </article>
+                  <MemberCard key={m.id} row={m} photo={photos[m.photo_path]} />
                 ))}
               </div>
             </>

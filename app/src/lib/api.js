@@ -171,50 +171,61 @@ export async function getTestimonials() {
 }
 
 /**
- * Public member directory. Reads the view, which exposes only consented
- * columns, with keyset-friendly ordering and a server-side range for paging.
+ * The member directory, and the two designation views built from it.
+ *
+ * One call serves /members, /ambassadors and /volunteers, because they are
+ * the same profiles filtered differently rather than three separate
+ * directories. `designation` is null for everyone, or 'ambassador',
+ * 'volunteer' or 'mentor'.
+ *
+ * Each row carries four booleans the card renders as badges: is_paid (the
+ * 5,000 FCFA registration confirmed), is_ambassador, is_volunteer, is_mentor.
+ * They are independent of each other, which is the whole point.
+ *
+ * Goes through list_directory_members() rather than the member_directory
+ * view: the designations need members joined to volunteers on user_id, and
+ * user_id is granted to nobody. See the migration for why that is a definer
+ * function. `total_count` rides along on every row, so paging needs no
+ * second request.
  */
-export async function getMemberDirectory({ search = '', country = '', page = 0, perPage = 12 } = {}) {
+export async function getMemberDirectory({
+  search = '',
+  country = '',
+  designation = null,
+  page = 0,
+  perPage = 12,
+} = {}) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  let query = guard.client
-    .from('member_directory')
-    .select('id, full_name, country, field_of_study, bio, photo_path', { count: 'exact' });
+  const { data, error } = await guard.client.rpc('list_directory_members', {
+    p_search: search.trim() || null,
+    p_country: country || null,
+    p_designation: designation || null,
+    p_limit: perPage,
+    p_offset: page * perPage,
+  });
 
-  if (search.trim()) {
-    const term = `%${search.trim()}%`;
-    query = query.or(`full_name.ilike.${term},field_of_study.ilike.${term}`);
-  }
-  if (country) query = query.eq('country', country);
+  if (error) return { data: null, count: 0, error: error.message };
 
-  const from = page * perPage;
-  const { data, error, count } = await query
-    .order('full_name', { ascending: true })
-    .range(from, from + perPage - 1);
-
-  return { data, count, error: error?.message ?? null };
+  const rows = data ?? [];
+  return { data: rows, count: Number(rows[0]?.total_count ?? 0), error: null };
 }
 
 /**
- * Countries that appear in the public member directory, for its filter.
+ * Countries present in the member directory, for its filter.
  *
- * A distinct over the view rather than an RPC, exactly as
- * getVolunteerCountries does it: the view already hides everything a member
- * has not consented to publish, and the list is short enough that pulling one
- * column is cheaper than maintaining a function for it.
+ * Shares the directory's own row rule by living next to it in the database,
+ * so the dropdown cannot offer a country that returns nothing.
  */
 export async function getMemberCountries() {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
-  const { data, error } = await guard.client
-    .from('member_directory')
-    .select('country')
-    .order('country', { ascending: true });
+  const { data, error } = await guard.client.rpc('directory_member_countries');
 
   if (error) return { data: null, error: error.message };
-  return { data: [...new Set((data ?? []).map((r) => r.country).filter(Boolean))], error: null };
+  return { data: (data ?? []).map((r) => r.country).filter(Boolean), error: null };
 }
 
 /* ------------------------------------------------------------ submissions */

@@ -305,13 +305,13 @@ export const PAGES = {
     schemaType: 'ContactPage',
   },
   '/volunteers': {
-    title: 'Ambassadors & Mentors | African Youth Nexus',
+    title: 'Our Volunteers | African Youth Nexus',
     description:
       'Meet the AYN ambassadors and mentors who facilitate reading cohorts and mentor '
       + 'members across Africa. Search profiles by country, field or mentor role.',
     image: '/img/team/bench-session.jpg',
     imageAlt: 'AYN members and ambassadors at a youth gathering',
-    label: 'Ambassadors & Mentors',
+    label: 'Volunteers',
   },
   '/join': {
     title: 'Become a Registered Member | African Youth Nexus (AYN)',
@@ -503,7 +503,7 @@ export function volunteerMeta(v) {
       personSchema(v),
       breadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'Ambassadors & Mentors', path: '/volunteers' },
+        { name: 'Volunteers', path: '/volunteers' },
         { name: v.full_name, path },
       ]),
     ],
