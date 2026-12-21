@@ -352,13 +352,15 @@ h4 { font-size: 18px; line-height: 1.4; }
 /* ==========================================================================
    About: photo | (stat + photo), navy caption bar beneath
    ========================================================================== */
-/* align-items: start, so a long body column cannot stretch the collage. */
-.about__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.about__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; }
+/* Rows: the two photographs at their own ratios, then the caption bar, which
+   is the 1fr that absorbs whatever height the body column asks for. */
 .about__media {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
   gap: 14px;
+  height: 100%;
 }
 /* 4:5 is this photograph's own ratio (736x920), so it is never cropped, and
    spanning two rows it is what gives the collage its height. */
@@ -380,9 +382,17 @@ h4 { font-size: 18px; line-height: 1.4; }
 }
 .about__stat-num { display: block; font-size: 28px; font-weight: 700; line-height: 1.1; }
 .about__stat-label { font-size: 15px; color: rgba(255, 255, 255, .92); }
-.about__wide { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.about__wide {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
 .about__caption {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: 24px 26px;
   background: var(--navy);
   color: var(--white);

@@ -119,20 +119,18 @@ export const about = {
   title: 'About African Youth Nexus (AYN)',
   tagline: ORG.slogan,
   heading: 'Who We Are',
+  // Kept short on purpose: this column sits beside the photo collage, and the
+  // two are balanced against each other. Adding a paragraph here lengthens
+  // the navy caption bar opposite it rather than breaking the layout, but it
+  // is still the place to check if the section starts looking lopsided.
   body:
-    'African Youth Nexus (AYN) is a youth-led Pan-African development initiative committed to '
-    + 'connecting, equipping and empowering young Africans to become knowledgeable, skilled, '
-    + 'purposeful and socially responsible individuals.\n\n'
-    + 'We believe that Africa\'s future depends not only on the opportunities available to its '
-    + 'young people but also on their ability to recognise opportunities, develop their potential '
-    + 'and take meaningful action.\n\n'
-    + 'AYN provides a platform where young people can learn, exchange ideas, develop practical '
-    + 'skills, build meaningful connections and collaborate on initiatives that address real '
-    + 'societal challenges.\n\n'
-    + 'Our work focuses on three interconnected areas: educational and literacy development, '
-    + 'employability development, and social impact.\n\n'
-    + 'We are building a community where young Africans do not simply prepare for the future but '
-    + 'actively participate in shaping it.',
+    'African Youth Nexus (AYN) is a youth-led Pan-African initiative connecting, equipping and '
+    + 'empowering young Africans to become knowledgeable, skilled and socially responsible.\n\n'
+    + 'We provide a platform to learn, exchange ideas, build practical skills and collaborate on '
+    + 'initiatives that address real societal challenges, across three interconnected areas: '
+    + 'educational and literacy development, employability development, and social impact.\n\n'
+    + 'We are building a community where young Africans do not simply prepare for the future, '
+    + 'but actively shape it.',
   /**
    * The community total, and the one number the home page leads with.
    *
