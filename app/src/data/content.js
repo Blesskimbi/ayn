@@ -436,9 +436,9 @@ export const ambassadors = {
       bio: 'Leads AYN\'s overall direction, vision and growth across the continent.',
     },
     {
-      initials: 'NK',
+      initials: 'MG',
       img: '/img/ambassadors/ambassador-2.jpeg',
-      name: 'Ngina Kasiva Faith',
+      name: 'Mercy Njeri Gichohi',
       role: 'Vice Secretary General',
       country: 'Kenya',
       flag: '🇰🇪',
