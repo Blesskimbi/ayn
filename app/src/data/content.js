@@ -134,42 +134,6 @@ export const about = {
     + 'We are building a community where young Africans do not simply prepare for the future but '
     + 'actively participate in shaping it.',
   /**
-   * Our Approach: the intro, then the four verbs the approach combines.
-   * `steps` renders as a four-up grid inside the approach band; see
-   * components/Sections.jsx and the .approach__steps rules in styles.css.
-   */
-  approach: {
-    heading: 'Our Approach',
-    body:
-      'At AYN, we believe that youth development requires more than motivation. It requires '
-      + 'access to knowledge, practical learning, meaningful connections and opportunities to '
-      + 'take action.\n\n'
-      + 'Our approach combines:',
-    steps: [
-      {
-        label: 'Learn',
-        body:
-          'Acquiring knowledge, developing intellectual capacity and cultivating a lifelong '
-          + 'learning culture.',
-      },
-      {
-        label: 'Develop',
-        body: 'Building practical, professional, personal and leadership competencies.',
-      },
-      {
-        label: 'Connect',
-        body:
-          'Creating meaningful relationships, exchanging ideas and collaborating across borders.',
-      },
-      {
-        label: 'Act',
-        body:
-          'Applying knowledge and skills to address challenges and create positive change in '
-          + 'society.',
-      },
-    ],
-  },
-  /**
    * The community total, and the one number the home page leads with.
    *
    * Rendered as written, not counted up: the count-up animation started at

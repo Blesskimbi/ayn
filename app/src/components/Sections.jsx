@@ -247,28 +247,6 @@ export function About() {
           </a>
         </div>
       </div>
-
-      <div className="container">
-        <div className="approach">
-          <h3 className="approach__title">{about.approach.heading}</h3>
-          <div className="approach__body">
-            {about.approach.body.split('\n\n').map((para) => (
-              <p key={para.slice(0, 32)}>{para}</p>
-            ))}
-
-            {/* Learn, Develop, Connect, Act. An ordered list because AYN
-                states them as a sequence, not as four separate offers. */}
-            <ol className="approach__steps">
-              {about.approach.steps.map((step) => (
-                <li key={step.label}>
-                  <h4>{step.label}</h4>
-                  <p>{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }
