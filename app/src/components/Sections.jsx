@@ -39,6 +39,7 @@ import {
   programmes,
   team,
   ambassadors,
+  countryAmbassadors,
   cohort,
   testimonials,
   generalCommunity,
@@ -49,9 +50,9 @@ import {
   contact,
   site,
 } from '../data/content.js';
-import { useReveal, useCountUp, useInterval, useRemote } from '../hooks.js';
+import { useReveal, useInterval, useRemote } from '../hooks.js';
 import { Img, variantAtLeast } from './Img.jsx';
-import { sortBoard } from '../lib/board-order.js';
+import { sortBoard, isCountryAmbassador } from '../lib/board-order.js';
 import { useJsonLd } from '../lib/useSeo.js';
 import { eventSchema } from '../lib/seo.js';
 import {
@@ -142,7 +143,11 @@ export function Hero() {
       <div className="container hero__inner">
         <p className="eyebrow">{hero.eyebrow}</p>
         <h1 className="hero__title">{hero.title}</h1>
-        <p className="hero__body">{hero.body}</p>
+        <div className="hero__body">
+          {hero.body.split('\n\n').map((para) => (
+            <p key={para.slice(0, 32)}>{para}</p>
+          ))}
+        </div>
         <div className="hero__actions">
           <a className="btn btn--crimson" href={hero.primaryCta.href}>
             {hero.primaryCta.label} <ArrowRight size={18} />
@@ -190,7 +195,6 @@ export function Pillars() {
 /* ------------------------------------------------------------------ About */
 export function About() {
   const ref = useReveal();
-  const [statRef, statValue] = useCountUp(about.stat.value);
 
   return (
     <section className="section" id="about">
@@ -203,11 +207,14 @@ export function About() {
             sizes="(max-width: 900px) 92vw, 36vw"
           />
 
-          <div className="about__stat" ref={statRef}>
+          {/* Written out rather than counted up: a count-up starts at zero,
+              and zero is what the prerendered HTML showed to crawlers and
+              link previews. See about.stat in data/content.js. */}
+          <div className="about__stat">
             <Users size={40} strokeWidth={1.5} />
             <span>
               <b className="about__stat-num">
-                {statValue}
+                {about.stat.value}
                 {about.stat.suffix}
               </b>
               <span className="about__stat-label">{about.stat.label}</span>
@@ -248,6 +255,17 @@ export function About() {
             {about.approach.body.split('\n\n').map((para) => (
               <p key={para.slice(0, 32)}>{para}</p>
             ))}
+
+            {/* Learn, Develop, Connect, Act. An ordered list because AYN
+                states them as a sequence, not as four separate offers. */}
+            <ol className="approach__steps">
+              {about.approach.steps.map((step) => (
+                <li key={step.label}>
+                  <h4>{step.label}</h4>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>
@@ -350,6 +368,8 @@ export function StrategicPillars() {
             <article className="strategy__card" key={item.label}>
               <span className="strategy__label" aria-hidden="true">{item.label}</span>
               <h3>{item.title}</h3>
+              {item.body && <p className="strategy__lead">{item.body}</p>}
+              <p className="strategy__activities">Our activities include:</p>
               <ul className="strategy__list">
                 {item.points.map((pt) => (
                   <li key={pt}>
@@ -604,65 +624,97 @@ export function Team() {
   );
 }
 
-export function Ambassadors() {
+/**
+ * One portrait card, for the board and the country ambassadors alike.
+ *
+ * The two data sources name the same fields differently: a published row in
+ * public.leadership has full_name/role_title/photo_path, the fallback list in
+ * content.js has name/role/img. `fromDb` says which, and nothing downstream
+ * has to care.
+ */
+function AmbassadorCard({ member: m, fromDb }) {
+  const photo = fromDb ? publicMediaUrl(m.photo_path) : m.img;
+  const name = fromDb ? m.full_name : m.name;
+  const role = fromDb ? m.role_title : m.role;
+  const initials = fromDb ? (m.initials || initialsOf(m.full_name)) : m.initials;
+
+  return (
+    <article className="amb-card">
+      <div className="amb-card__img-wrap">
+        {photo ? (
+          <Img
+            className="amb-card__img"
+            src={photo}
+            alt={name}
+            sizes="(max-width: 760px) 70vw, (max-width: 1024px) 44vw, 280px"
+          />
+        ) : (
+          <div className="amb-card__fallback" aria-hidden="true">
+            <span>{initials}</span>
+          </div>
+        )}
+      </div>
+      <div className="amb-card__body">
+        <span className="amb-card__role">{role}</span>
+        <h3 className="amb-card__name">{name}</h3>
+        {(m.flag || m.country) && (
+          <p className="amb-card__country">
+            {m.flag && <span className="amb-card__flag">{m.flag}</span>}
+            {m.country}
+          </p>
+        )}
+        {m.bio && <p className="amb-card__bio">{m.bio}</p>}
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Published ambassador rows, split into the board and the country
+ * representatives.
+ *
+ * Both sections read the same `kind: 'ambassador'` rows and fall back to the
+ * same two lists in content.js, so the split is done once here. They are
+ * never on the same page, so fetching per section costs nothing.
+ */
+function useAmbassadorSplit(fallback) {
   const { state, data, error, reload } = useRemote(() => getLeadership({ kind: 'ambassador' }), []);
-  const members = (state === 'ready' && data.length > 0) ? data : null;
+  const rows = (state === 'ready' && data.length > 0) ? data : null;
+
+  return {
+    state,
+    error,
+    reload,
+    fromDb: Boolean(rows),
+    members: rows
+      ? rows.filter((m) => isCountryAmbassador(m.role_title) === fallback.countries)
+      : fallback.members,
+  };
+}
+
+export function Ambassadors() {
+  // Office holders only. Country ambassadors are shown with the ambassadors
+  // and mentors on /volunteers; see isCountryAmbassador in lib/board-order.js.
+  const { state, error, reload, fromDb, members } = useAmbassadorSplit({
+    countries: false,
+    members: ambassadors.members,
+  });
 
   // Leadership order, not alphabetical and not insertion order: president,
   // vice president, secretary general, the rest of the office holders, then
   // everyone else. Applied to whichever source is in play so the section
   // reads the same whether it is coming from the database or the fallback
   // list. See lib/board-order.js to add a position.
-  const list = members
-    ? sortBoard(members, (m) => m.role_title)
-    : sortBoard(ambassadors.members, (m) => m.role);
+  const list = sortBoard(members, (m) => (fromDb ? m.role_title : m.role));
   const [showAll, setShowAll] = useState(false);
 
   const INITIAL_COUNT = 8;
   const hasMore = list.length > INITIAL_COUNT;
   const visibleList = showAll ? list : list.slice(0, INITIAL_COUNT);
 
-  const renderCard = (m, i) => {
-    const photo = members ? publicMediaUrl(m.photo_path) : m.img;
-    const name = members ? m.full_name : m.name;
-    const role = members ? m.role_title : m.role;
-    const country = m.country;
-    const flag = m.flag ?? null;
-    const bio = m.bio;
-    const initials = members
-      ? (m.initials || name.split(' ').filter(Boolean).slice(0,2).map(w => w[0]?.toUpperCase() ?? '').join(''))
-      : m.initials;
-
-    return (
-      <article className="amb-card" key={members ? m.id : i}>
-        <div className="amb-card__img-wrap">
-          {photo ? (
-            <Img
-              className="amb-card__img"
-              src={photo}
-              alt={name}
-              sizes="(max-width: 760px) 70vw, (max-width: 1024px) 44vw, 280px"
-            />
-          ) : (
-            <div className="amb-card__fallback" aria-hidden="true">
-              <span>{initials}</span>
-            </div>
-          )}
-        </div>
-        <div className="amb-card__body">
-          <span className="amb-card__role">{role}</span>
-          <h3 className="amb-card__name">{name}</h3>
-          {(flag || country) && (
-            <p className="amb-card__country">
-              {flag && <span className="amb-card__flag">{flag}</span>}
-              {country}
-            </p>
-          )}
-          {bio && <p className="amb-card__bio">{bio}</p>}
-        </div>
-      </article>
-    );
-  };
+  const renderCard = (m, i) => (
+    <AmbassadorCard key={fromDb ? m.id : i} member={m} fromDb={fromDb} />
+  );
 
   return (
     <section className="section section--tint" id="ambassadors">
@@ -670,7 +722,13 @@ export function Ambassadors() {
         <div className="center">
           <p className="eyebrow">{ambassadors.eyebrow}</p>
           <h2 className="h2">{ambassadors.title}</h2>
-          <p style={{ marginBottom: 0 }}>{ambassadors.body}</p>
+          <p>{ambassadors.body}</p>
+          <p className="amb-pointer">
+            {ambassadors.ambassadorsNote}{' '}
+            <Link to={ambassadors.ambassadorsLink.href}>
+              {ambassadors.ambassadorsLink.label} <ArrowRight size={15} />
+            </Link>
+          </p>
         </div>
 
         {state === 'loading' && (
@@ -708,6 +766,67 @@ export function Ambassadors() {
             {/* Mobile horizontal scroll carousel: always shows all */}
             <div className="amb-scroll" aria-label="Board of Directors">
               {list.map((m, i) => renderCard(m, i))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Country ambassadors, for /volunteers.
+ *
+ * Deliberately not on the home page: the board is the leadership the home
+ * page introduces, and these are the people who run AYN in each country,
+ * which is what somebody on the ambassadors page came to see. Ordered as
+ * content.js lists them, which is the order they were appointed, rather than
+ * by board rank, which means nothing here.
+ */
+export function CountryAmbassadors() {
+  const { state, error, reload, fromDb, members } = useAmbassadorSplit({
+    countries: true,
+    members: countryAmbassadors.members,
+  });
+
+  if (state === 'ready' && members.length === 0) return null;
+
+  return (
+    <section className="section" id="country-ambassadors">
+      <div className="container">
+        <div className="center">
+          <p className="eyebrow">{countryAmbassadors.eyebrow}</p>
+          <h2 className="h2">{countryAmbassadors.title}</h2>
+          <p style={{ marginBottom: 0 }}>{countryAmbassadors.body}</p>
+        </div>
+
+        {state === 'loading' && (
+          <div className="vol-loading" role="status" aria-live="polite">
+            <Loader2 size={26} className="spin" />
+            <span className="sr-only">Loading…</span>
+          </div>
+        )}
+
+        {state === 'error' && (
+          <SectionState state={state} error={error} onRetry={reload} empty={null} />
+        )}
+
+        {state !== 'loading' && (
+          <>
+            <div
+              className="ambassadors__grid ambassadors__grid--desktop"
+              style={{ marginTop: '2.5rem' }}
+            >
+              {members.map((m, i) => (
+                <AmbassadorCard key={fromDb ? m.id : i} member={m} fromDb={fromDb} />
+              ))}
+            </div>
+
+            {/* Mobile scroll carousel, same pattern as the board. */}
+            <div className="amb-scroll" aria-label="Country ambassadors">
+              {members.map((m, i) => (
+                <AmbassadorCard key={fromDb ? m.id : i} member={m} fromDb={fromDb} />
+              ))}
             </div>
           </>
         )}

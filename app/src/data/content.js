@@ -21,7 +21,9 @@ import { ORG } from '../lib/seo.js';
 export const site = {
   name: ORG.name,
   shortName: ORG.alternateName,
-  tagline: 'Read. Learn. Grow. Together.',
+  // AYN's official slogan. Written down once, in lib/seo.js, because the
+  // Organization structured data emits it as `slogan` too.
+  tagline: ORG.slogan,
   // Contact details and social accounts live in lib/seo.js, which is also
   // what the Organization structured data is built from. Keeping one copy
   // means the footer, the contact panel and the schema cannot disagree.
@@ -48,9 +50,8 @@ export const nav = [
     children: [
       { label: 'Mission & Vision', href: '/about#mission' },
       { label: 'Core Values', href: '/about#values' },
-      { label: 'What We Do', href: '/about#what-we-do' },
       { label: 'Strategic Pillars', href: '/about#strategic-pillars' },
-      { label: 'Ambassadors & Mentors', href: '/volunteers' },
+      { label: 'Members', href: '/members' },
     ],
   },
   { label: 'Programmes', href: '/programmes' },
@@ -62,7 +63,7 @@ export const nav = [
       { label: 'Join the General Community', href: '/signup' },
       { label: 'Become a Registered Member', href: '/join' },
       { label: 'Volunteer as an Ambassador', href: '/profile' },
-      { label: 'Ambassadors & Mentors', href: '/volunteers' },
+      { label: 'Ambassadors', href: '/ambassadors' },
     ],
   },
   { label: 'Blog', href: '/blog' },
@@ -70,12 +71,17 @@ export const nav = [
 ];
 
 export const hero = {
-  eyebrow: 'A Pan-African Youth Community',
-  title: 'BUILDING A GENERATION THAT READS, LEARNS AND LEADS',
+  eyebrow: 'A Pan-African Youth Development Community',
+  title:
+    'CONNECTING YOUNG AFRICANS. EQUIPPING THEM WITH SKILLS. '
+    + 'INSPIRING THEM TO CREATE IMPACT.',
+  // Two paragraphs, split on the blank line by components/Sections.jsx.
   body:
-    'African Youth Nexus (AYN) brings young Africans together through reading, learning, ' +
-    'meaningful conversation and skills development, so that every member grows the knowledge ' +
-    'and competencies to contribute to their community and compete in the job market.',
+    'African Youth Nexus (AYN) brings young Africans together to learn, develop practical '
+    + 'skills, explore opportunities and take action on issues affecting their communities.\n\n'
+    + 'Through education, employability development and social impact initiatives, we equip '
+    + 'young people with the knowledge, competencies and connections they need to grow, access '
+    + 'opportunities and contribute meaningfully to society.',
   primaryCta: { label: 'Join the Community', href: '#join' },
   secondaryCta: { label: 'Watch Our Story', href: '#cohort' },
   slides: [
@@ -110,29 +116,67 @@ export const pillars = [
 export const about = {
   eyebrow: 'About Us',
   title: 'About African Youth Nexus (AYN)',
-  tagline: 'Connecting Young Africans. Empowering Leaders. Creating Impact.',
+  tagline: ORG.slogan,
   heading: 'Who We Are',
   body:
-    'African Youth Nexus (AYN) is a youth-led association committed to connecting, equipping, and '
-    + 'empowering young Africans to become purposeful, skilled, and socially responsible individuals '
-    + 'who contribute meaningfully to their communities and society.\n\n'
-    + 'We believe that Africa\'s future depends not only on the opportunities available to its young '
-    + 'people but also on their capacity to recognise opportunities, develop their potential, and '
-    + 'take action.\n\n'
+    'African Youth Nexus (AYN) is a youth-led Pan-African development initiative committed to '
+    + 'connecting, equipping and empowering young Africans to become knowledgeable, skilled, '
+    + 'purposeful and socially responsible individuals.\n\n'
+    + 'We believe that Africa\'s future depends not only on the opportunities available to its '
+    + 'young people but also on their ability to recognise opportunities, develop their potential '
+    + 'and take meaningful action.\n\n'
     + 'AYN provides a platform where young people can learn, exchange ideas, develop practical '
-    + 'skills, build meaningful connections, and collaborate on initiatives that address real '
-    + 'societal challenges.',
+    + 'skills, build meaningful connections and collaborate on initiatives that address real '
+    + 'societal challenges.\n\n'
+    + 'Our work focuses on three interconnected areas: educational and literacy development, '
+    + 'employability development, and social impact.\n\n'
+    + 'We are building a community where young Africans do not simply prepare for the future but '
+    + 'actively participate in shaping it.',
+  /**
+   * Our Approach: the intro, then the four verbs the approach combines.
+   * `steps` renders as a four-up grid inside the approach band; see
+   * components/Sections.jsx and the .approach__steps rules in styles.css.
+   */
   approach: {
     heading: 'Our Approach',
     body:
-      'At AYN, we believe that empowerment goes beyond inspiration. It requires access to knowledge, '
-      + 'practical learning, meaningful relationships, and opportunities to take action.\n\n'
-      + 'We therefore create spaces where young people do not simply participate but also contribute, '
-      + 'collaborate, lead, and translate what they learn into meaningful action.\n\n'
-      + 'Through our programmes, partnerships, and community initiatives, we seek to make youth '
-      + 'development practical, inclusive, and impactful.',
+      'At AYN, we believe that youth development requires more than motivation. It requires '
+      + 'access to knowledge, practical learning, meaningful connections and opportunities to '
+      + 'take action.\n\n'
+      + 'Our approach combines:',
+    steps: [
+      {
+        label: 'Learn',
+        body:
+          'Acquiring knowledge, developing intellectual capacity and cultivating a lifelong '
+          + 'learning culture.',
+      },
+      {
+        label: 'Develop',
+        body: 'Building practical, professional, personal and leadership competencies.',
+      },
+      {
+        label: 'Connect',
+        body:
+          'Creating meaningful relationships, exchanging ideas and collaborating across borders.',
+      },
+      {
+        label: 'Act',
+        body:
+          'Applying knowledge and skills to address challenges and create positive change in '
+          + 'society.',
+      },
+    ],
   },
-  stat: { value: 30, suffix: '', label: 'Participants' },
+  /**
+   * The community total, and the one number the home page leads with.
+   *
+   * Rendered as written, not counted up: the count-up animation started at
+   * zero, so the prerendered HTML said "0+" to every crawler and link
+   * preview. The first cohort's own figures are in `caption` below and in
+   * `cohort`, and are a record of that cohort rather than this total.
+   */
+  stat: { value: 300, suffix: '+', label: 'Participants' },
   caption: {
     title: 'Our First Reading Cohort',
     body: '30 participants · 6 African countries · 3 months',
@@ -183,7 +227,18 @@ export const coreValues = {
   ],
 };
 
-/** The four areas AYN's work is centred around. */
+/**
+ * SUPERSEDED, and no longer rendered by any page.
+ *
+ * AYN's new "Who We Are" copy says its work focuses on *three* interconnected
+ * areas, and `strategicPillars` above now names exactly those three with
+ * AYN's own lead sentences and activity lists. Rendering this four-area
+ * version alongside it put "four key areas" and "three interconnected areas"
+ * on the same page. It is kept here, unrendered, so the wording is not lost
+ * if AYN wants the fourth area (Leadership Development) back as its own
+ * section: re-adding it means importing <WhatWeDo /> in Home.jsx and
+ * Organisation.jsx again and restoring the nav entry.
+ */
 export const whatWeDo = {
   eyebrow: 'Our Work',
   title: 'What We Do',
@@ -218,32 +273,62 @@ export const whatWeDo = {
   ],
 };
 
-/** AYN's two strategic pillars, lettered A and B as AYN lists them. */
+/**
+ * AYN's three strategic pillars, lettered A, B and C as AYN lists them.
+ *
+ * Each carries the lead sentence AYN writes for the pillar plus the
+ * activities under it, so this section is the whole statement of what AYN
+ * does. It supersedes the older four-area "What We Do" section, which said
+ * four areas where "Who We Are" now says three; see `whatWeDo` below.
+ */
 export const strategicPillars = {
   eyebrow: 'Strategic Pillars',
-  title: 'AYN\'s Strategic Pillars',
+  title: 'Our Three Strategic Pillars',
   items: [
     {
       label: 'A',
       title: 'Educational and Literacy Development',
+      body:
+        'We promote a culture of reading, continuous learning, knowledge sharing and '
+        + 'intellectual growth among young Africans.',
       points: [
-        'Promoting reading culture and literacy.',
-        'Establishing reading clubs and learning communities.',
-        'Organising reading sessions, book discussions, and debates.',
-        'Encouraging critical thinking and intellectual development.',
-        'Creating opportunities for knowledge exchange and mentorship.',
+        'Reading challenges and reading communities.',
+        'Educational campaigns and school sensitization.',
+        'Knowledge-sharing sessions and webinars.',
+        'Book discussions and learning activities.',
+        'Access to educational resources and learning opportunities.',
       ],
     },
     {
       label: 'B',
-      title: 'Youth Leadership and Employability Development',
+      title: 'Employability Development',
+      body:
+        'We equip young people with practical competencies and professional skills that improve '
+        + 'their readiness for the job market, entrepreneurship and the changing world of work.',
       points: [
-        'Developing leadership and communication skills.',
-        'Promoting professional readiness and employability.',
-        'Supporting CV writing and interview preparation.',
-        'Providing digital and practical skills development opportunities.',
-        'Encouraging networking, mentorship, and responsible citizenship.',
-        'Supporting youth participation in community development.',
+        'CV and cover letter development.',
+        'Job interview preparation and simulations.',
+        'Communication and public speaking.',
+        'Personal branding and professional development.',
+        'Digital and workplace skills development.',
+        'Career guidance and employability training.',
+        'Exposure to professional experiences and opportunities.',
+      ],
+    },
+    {
+      label: 'C',
+      title: 'Social Impact and Community Development',
+      body:
+        'We encourage young people to become active contributors to their communities by '
+        + 'identifying societal challenges and participating in initiatives that create '
+        + 'meaningful change.',
+      points: [
+        'Community outreach and school visits.',
+        'Public awareness and sensitization campaigns.',
+        'Youth-led community projects.',
+        'Volunteerism and civic engagement.',
+        'Social responsibility initiatives.',
+        'Collaborative projects addressing community needs.',
       ],
     },
   ],
@@ -259,7 +344,7 @@ export const nexus = {
     + 'a difference, there is a place for you within the Nexus.\n\n'
     + 'Together, we can connect ideas, develop potential, and create impact.',
   signoff:
-    'African Youth Nexus: Connecting Young Africans. Empowering Leaders. Creating Impact.',
+    `African Youth Nexus: ${ORG.slogan}`,
 };
 
 /**
@@ -357,12 +442,26 @@ export const team = {
   title: 'Our Team',
 };
 
+/**
+ * The Board of Directors: office holders only.
+ *
+ * AYN's country ambassadors used to sit in this list. They are a different
+ * thing, one representative per country rather than a seat on the board, so
+ * they now live in `countryAmbassadors` below and are shown with the
+ * ambassadors and mentors on /volunteers. Both this list and the published
+ * rows in public.leadership are split by isCountryAmbassador() in
+ * lib/board-order.js, so a row published through the admin console lands in
+ * the right section without anybody having to remember the rule.
+ */
 export const ambassadors = {
   eyebrow: 'Board of Directors',
   title: 'Meet Our Board of Directors',
   body:
     'Our Board of Directors leads AYN with vision, dedication and a deep commitment to ' +
     'connecting and empowering African youth across the continent.',
+  /** Shown under the board, pointing at the country representatives. */
+  ambassadorsNote: 'Our country ambassadors represent AYN nationally.',
+  ambassadorsLink: { label: 'Meet our ambassadors', href: '/ambassadors' },
   members: [
     {
       initials: 'SG',
@@ -427,6 +526,25 @@ export const ambassadors = {
       flag: '🇿🇦',
       bio: 'Maintains AYN\'s records, governance and official correspondence.',
     },
+  ],
+};
+
+/**
+ * Country ambassadors: one official representative per country.
+ *
+ * Listed with the ambassadors and mentors on /volunteers rather than on the
+ * Board of Directors, because representing AYN in a country is not a seat on
+ * the board. They all carry the same official description, with the country
+ * filled in.
+ */
+export const countryAmbassadors = {
+  eyebrow: 'Country Ambassadors',
+  title: 'AYN Across the Continent',
+  body:
+    'Our country ambassadors are AYN\'s official representatives on the ground. Each one leads '
+    + 'AYN\'s activities in their country, from reading cohorts and school visits to community '
+    + 'projects and partnerships.',
+  members: [
     {
       initials: 'PM',
       img: '/img/ambassadors/ambassador-8.jpeg',
@@ -434,7 +552,9 @@ export const ambassadors = {
       role: 'Ambassador, Cameroon',
       country: 'Cameroon',
       flag: '🇨🇲',
-      bio: 'Represents AYN in Cameroon, championing youth literacy and community growth.',
+      bio:
+        'Serves as the official representative of African Youth Nexus in Cameroon, '
+        + 'overseeing all AYN activities within the country.',
     },
     {
       initials: 'NM',
@@ -443,7 +563,9 @@ export const ambassadors = {
       role: 'Ambassador, Kenya',
       country: 'Kenya',
       flag: '🇰🇪',
-      bio: 'Connecting young Kenyans through reading culture and community engagement.',
+      bio:
+        'Serves as the official representative of African Youth Nexus in Kenya, '
+        + 'overseeing all AYN activities within the country.',
     },
     {
       initials: 'CN',
@@ -452,7 +574,9 @@ export const ambassadors = {
       role: 'Ambassador, Nigeria',
       country: 'Nigeria',
       flag: '🇳🇬',
-      bio: 'Championing youth empowerment and literacy across Nigeria.',
+      bio:
+        'Serves as the official representative of African Youth Nexus in Nigeria, '
+        + 'overseeing all AYN activities within the country.',
     },
     {
       initials: 'HP',
@@ -461,7 +585,9 @@ export const ambassadors = {
       role: 'Ambassador, Tanzania',
       country: 'Tanzania',
       flag: '🇹🇿',
-      bio: 'Representing AYN in Tanzania, connecting young people through reading and learning.',
+      bio:
+        'Serves as the official representative of African Youth Nexus in Tanzania, '
+        + 'overseeing all AYN activities within the country.',
     },
   ],
 };
@@ -540,7 +666,7 @@ export const membership = {
   points: [
     'Join cohort-based reading challenges',
     'Access employability and digital skills sessions',
-    'Appear in the public member directory (optional)',
+    'Appear in the public member directory',
     'Become eligible to volunteer as an ambassador',
   ],
   cta: { label: 'Register as a member', href: '/join' },
@@ -561,13 +687,36 @@ export const membership = {
  */
 export const membershipFee = {
   ready: true,
-  amount: 10000,
+  amount: 5000,
   currency: 'XAF',
   /** What a member sees next to the amount. */
-  display: '10,000 FCFA',
+  display: '5,000 FCFA',
   blurb:
     'A one-off registration fee. It covers the running costs of cohorts, facilitation and the ' +
     'materials AYN shares with its members.',
+
+  /**
+   * Paying in two halves, for members for whom the full amount at once is hard.
+   *
+   * This is not only copy: the member declares which instalment they are
+   * paying and the membership team confirms each one. Membership is confirmed
+   * only once the full fee has arrived, which the database enforces rather
+   * than the browser; see submit_my_membership_payment() and
+   * admin_verify_member_payment() in the membership-instalments migration.
+   *
+   * Set `allowed: false` to withdraw the option: the payment form then offers
+   * the full amount only, and part-paid memberships already in flight still
+   * finish correctly.
+   */
+  instalments: {
+    allowed: true,
+    count: 2,
+    amount: 2500,
+    display: '2,500 FCFA',
+    note:
+      'If paying the full amount at once is difficult, you can pay in two instalments of '
+      + '2,500 FCFA. Your membership is confirmed once the full 5,000 FCFA has been received.',
+  },
   // Only channels AYN can actually receive money on belong here. Orange Money
   // and a bank account were listed as placeholders and have been removed
   // rather than shipped as REPLACE_ME: a payment channel nobody owns is worse
@@ -673,6 +822,7 @@ export const footer = {
     { label: 'Mission & Vision', href: '/about#mission' },
     { label: 'Core Values', href: '/about#values' },
     { label: 'Strategic Pillars', href: '/about#strategic-pillars' },
+    { label: 'Members', href: '/members' },
     { label: 'Contact', href: '/contact' },
   ],
   involve: [
@@ -681,6 +831,8 @@ export const footer = {
     { label: 'Join the General Community', href: '/signup' },
     { label: 'Become a Registered Member', href: '/join' },
     { label: 'Volunteer as an Ambassador', href: '/profile' },
+    { label: 'Ambassadors', href: '/ambassadors' },
+    { label: 'Ambassadors & Mentors', href: '/volunteers' },
     { label: 'Blog', href: '/blog' },
   ],
 };

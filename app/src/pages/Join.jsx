@@ -54,18 +54,60 @@ const EMPTY = {
   fieldOfStudy: '',
   bio: '',
   interests: '',
-  consentPublic: false,
+  // Appearing in the member directory is part of being a registered member,
+  // not a box to tick: see the notice in the form below. Only the four
+  // columns member_directory exposes are published; email and phone are not
+  // granted to anon at all, so they cannot be.
+  consentPublic: true,
 };
 
-/** The fee, the channels, and an honest notice while they are placeholders. */
-function FeePanel() {
+/** How much of the fee this row has settled, in the fee's own currency. */
+function paidSoFar(row) {
+  const n = Number(row?.payment_paid_total ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** What is left to pay on this row, never below zero. */
+function balanceOf(row) {
+  return Math.max(membershipFee.amount - paidSoFar(row), 0);
+}
+
+/** Format an amount the way the fee itself is written. */
+function money(amount) {
+  return `${amount.toLocaleString('en-US')} FCFA`;
+}
+
+/**
+ * The fee, the channels, and an honest notice while they are placeholders.
+ *
+ * `row` is optional: on the public intro there is no membership yet, so the
+ * panel shows the full fee. Once there is a row it shows what is left, which
+ * is what somebody mid-instalments actually needs to know.
+ */
+function FeePanel({ row = null }) {
+  const paid = paidSoFar(row);
+  const balance = balanceOf(row);
+  const partPaid = paid > 0 && balance > 0;
+  const instalments = membershipFee.instalments;
+
   return (
     <div className="fee-panel">
       <div className="fee-panel__amount">
-        <span className="fee-panel__label">Registration fee</span>
-        <strong>{membershipFee.display}</strong>
+        <span className="fee-panel__label">
+          {partPaid ? 'Balance to pay' : 'Registration fee'}
+        </span>
+        <strong>{partPaid ? money(balance) : membershipFee.display}</strong>
       </div>
+      {partPaid && (
+        <p className="fee-panel__paid">
+          {money(paid)} of {membershipFee.display} confirmed so far.
+        </p>
+      )}
       <p>{membershipFee.blurb}</p>
+
+      {instalments?.allowed && !partPaid && (
+        <p className="fee-panel__instalments">{instalments.note}</p>
+      )}
 
       {membershipFee.ready ? (
         <ul className="fee-panel__channels">
@@ -137,6 +179,18 @@ function PaymentStep({ row, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // What is still owed, and whether paying it in two goes is still on offer.
+  // Once the first instalment is in, the balance is the only amount left to
+  // declare, so the choice disappears rather than offering a third payment.
+  const balance = balanceOf(row);
+  const instalments = membershipFee.instalments;
+  const canSplit =
+    Boolean(instalments?.allowed)
+    && paidSoFar(row) === 0
+    && instalments.amount < balance;
+
+  const [amount, setAmount] = useState(balance);
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -158,7 +212,7 @@ function PaymentStep({ row, onDone }) {
     const { error: err } = await submitMembershipPayment({
       method,
       reference,
-      amount: membershipFee.amount,
+      amount,
       currency: membershipFee.currency,
       proofPath,
     });
@@ -175,7 +229,7 @@ function PaymentStep({ row, onDone }) {
     <form className="profile-form" onSubmit={onSubmit}>
       <h3 className="vol-profile__h">Step 2: your payment</h3>
 
-      <FeePanel />
+      <FeePanel row={row} />
 
       <p className="admin-dim">
         Pay through one of the channels above, then tell us the transaction reference. Someone on
@@ -188,6 +242,40 @@ function PaymentStep({ row, onDone }) {
       )}
 
       <div className="profile-grid">
+        {canSplit ? (
+          <fieldset className="admin-span fee-choice">
+            <legend>How much are you paying now? *</legend>
+            <label className="checkbox-row">
+              <input
+                type="radio"
+                name="fee-amount"
+                checked={amount === balance}
+                onChange={() => setAmount(balance)}
+              />
+              <span>
+                <strong>{money(balance)}</strong> — the full fee, in one payment.
+              </span>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="radio"
+                name="fee-amount"
+                checked={amount === instalments.amount}
+                onChange={() => setAmount(instalments.amount)}
+              />
+              <span>
+                <strong>{instalments.display}</strong> — the first of{' '}
+                {instalments.count} instalments. You pay the balance later, and your membership is
+                confirmed once the full fee has arrived.
+              </span>
+            </label>
+          </fieldset>
+        ) : (
+          <p className="admin-span admin-dim">
+            Amount for this payment: <strong>{money(balance)}</strong>.
+          </p>
+        )}
+
         <label>
           How did you pay? *
           <select value={method} onChange={(e) => setMethod(e.target.value)} required>
@@ -275,7 +363,10 @@ export default function Join() {
           fieldOfStudy: data.field_of_study ?? '',
           bio: data.bio ?? '',
           interests: (data.interests ?? []).join(', '),
-          consentPublic: Boolean(data.consent_public),
+          // Not read back from the row: listing is no longer optional, so a
+          // member who registered under the old opt-in form is brought in
+          // line the next time they save their details.
+          consentPublic: true,
         });
       } else {
         setForm((f) => ({
@@ -459,13 +550,11 @@ export default function Join() {
                 />
               </div>
 
-              <label className="admin-span checkbox-row">
-                <input type="checkbox" checked={form.consentPublic} onChange={set('consentPublic')} />
-                <span>
-                  Show my name, country, field and photo in the public member directory once my
-                  membership is confirmed. Your email and phone are never published.
-                </span>
-              </label>
+              <p className="admin-span profile-note">
+                <strong>Your membership is public.</strong> Once your membership is confirmed, your
+                name, country, field of study, photo and the paragraph above appear in AYN&rsquo;s
+                public member directory. Your email address and phone number are never published.
+              </p>
             </div>
 
             <div className="profile-actions">

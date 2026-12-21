@@ -225,7 +225,11 @@ export default function Dashboard() {
                     </>
                   ) : (
                     <Link className="btn btn--crimson" to="/join">
-                      {membership ? 'Continue your registration' : 'Register as a member'}{' '}
+                      {member.key === 'part-paid'
+                        ? 'Pay the balance'
+                        : membership
+                          ? 'Continue your registration'
+                          : 'Register as a member'}{' '}
                       <ArrowRight size={16} />
                     </Link>
                   )}

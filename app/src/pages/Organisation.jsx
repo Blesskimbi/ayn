@@ -4,7 +4,6 @@ import {
   About,
   Mission,
   CoreValues,
-  WhatWeDo,
   StrategicPillars,
   Programmes,
   FocusAreas,
@@ -65,7 +64,6 @@ export function AboutPage() {
       <About />
       <Mission />
       <CoreValues />
-      <WhatWeDo />
       <StrategicPillars />
       <WhatsAppCta />
     </>

@@ -4,7 +4,6 @@ import {
   About,
   Mission,
   CoreValues,
-  WhatWeDo,
   StrategicPillars,
   FocusAreas,
   Programmes,
@@ -33,7 +32,6 @@ export default function Home() {
       <About />
       <Mission />
       <CoreValues />
-      <WhatWeDo />
       <StrategicPillars />
       <FocusAreas />
       <Programmes />

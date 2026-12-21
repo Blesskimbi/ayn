@@ -53,3 +53,20 @@ export function boardRank(roleTitle) {
 export function sortBoard(members, roleOf) {
   return [...(members ?? [])].sort((a, b) => boardRank(roleOf(a)) - boardRank(roleOf(b)));
 }
+
+/**
+ * Does this role title belong to a country ambassador rather than the board?
+ *
+ * A country ambassador represents AYN in one country ("Ambassador, Kenya").
+ * That is not a seat on the Board of Directors, so the two are shown in
+ * different places: the board on the home and about pages, the country
+ * ambassadors with the ambassadors and mentors on /volunteers.
+ *
+ * The test lives here, next to the ordering, because it answers the same
+ * question for the same two data sources: published rows in public.leadership
+ * and the fallback lists in data/content.js. One rule, both sources, so a row
+ * published through the admin console lands in the right section on its own.
+ */
+export function isCountryAmbassador(roleTitle) {
+  return /^ambassador\b/.test(String(roleTitle ?? '').trim().toLowerCase());
+}

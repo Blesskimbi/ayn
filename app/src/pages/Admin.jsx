@@ -57,6 +57,7 @@ import {
 } from '../lib/admin.js';
 import { publicMediaUrl, updateMyProfileName } from '../lib/api.js';
 import { paymentState } from '../lib/membership.js';
+import { membershipFee } from '../data/content.js';
 import { optimiseImage, prettyBytes } from '../lib/optimise-image.js';
 import { useSeo } from '../lib/useSeo.js';
 import { pageMeta } from '../lib/seo.js';
@@ -528,11 +529,28 @@ function ApplicationDetail({ row, kind, onClose, onChanged }) {
  * decisions are different: approving a membership is about the person,
  * confirming a payment is about money arriving. Confirming the fee also
  * approves the membership, which is what the button says.
+ *
+ * With instalments there are two ways to confirm, and they are not the same
+ * decision either: "fee fully paid" makes somebody a member, "instalment
+ * only" records the money and leaves them part paid with the balance still
+ * to come. The balance below is worked out from membershipFee, which is the
+ * one place the amount is written down.
  */
 function PaymentReview({ row, busy, act }) {
   const [note, setNote] = useState('');
   const pay = paymentState(row);
   const declared = row.payment_status !== 'unpaid';
+
+  const paidTotal = Number(row.payment_paid_total ?? 0) || 0;
+  const declaredAmount = Number(row.payment_amount ?? 0) || 0;
+  // What the total becomes if this declaration is confirmed, and whether
+  // that still leaves something owing. Used only to pick the sensible
+  // default for the team; they can always override it with either button.
+  const wouldTotal = row.payment_status === 'submitted'
+    ? paidTotal + declaredAmount
+    : paidTotal;
+  const wouldSettle = wouldTotal >= membershipFee.amount;
+  const log = Array.isArray(row.payment_instalments) ? row.payment_instalments : [];
 
   return (
     <div className="pay-review">
@@ -565,6 +583,13 @@ function PaymentReview({ row, busy, act }) {
           {row.paid_at && (
             <li><strong>Confirmed</strong> <span>{prettyDate(row.paid_at)}</span></li>
           )}
+          <li>
+            <strong>Confirmed so far</strong>{' '}
+            <span>
+              {paidTotal.toLocaleString('en-US')} of{' '}
+              {membershipFee.amount.toLocaleString('en-US')} {membershipFee.currency}
+            </span>
+          </li>
           {row.payment_note && (
             <li><strong>Note</strong> <span>{row.payment_note}</span></li>
           )}
@@ -573,6 +598,25 @@ function PaymentReview({ row, busy, act }) {
         <p className="admin-dim">
           This member has not declared a payment yet, so there is nothing to check.
         </p>
+      )}
+
+      {log.length > 0 && (
+        <>
+          <p className="admin-dim">Instalments confirmed</p>
+          <ul className="vol-profile__facts">
+            {log.map((entry, i) => (
+              <li key={`${entry.reference ?? 'ref'}-${i}`}>
+                <strong>
+                  {Number(entry.amount ?? 0).toLocaleString('en-US')} {entry.currency ?? ''}
+                </strong>{' '}
+                <span>
+                  {entry.method ?? 'n/a'} · {entry.reference ?? 'n/a'}
+                  {entry.confirmed_at ? ` · ${prettyDate(entry.confirmed_at)}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {row.payment_proof_path && <PhotoReview path={row.payment_proof_path} />}
@@ -591,17 +635,38 @@ function PaymentReview({ row, busy, act }) {
           <div className="drawer__actions">
             {row.payment_status !== 'verified' && (
               <button
-                className="btn btn--crimson"
+                className={wouldSettle ? 'btn btn--crimson' : 'btn btn--outline-navy'}
                 disabled={busy}
-                title="Confirms the fee and approves the membership"
+                title="Confirms the fee in full and approves the membership"
                 onClick={() =>
                   act(
-                    () => verifyMemberPayment(row.id, true, note || null),
+                    () => verifyMemberPayment(row.id, true, note || null, true),
                     'Payment confirmed. They are now a registered member.'
                   )
                 }
               >
-                <BadgeCheck size={16} /> Confirm payment
+                <BadgeCheck size={16} /> Confirm, fee paid in full
+              </button>
+            )}
+
+            {/* Only offered while the fee is genuinely unsettled. Confirming
+                an instalment on a row that already covers the fee would
+                leave a paid-up member stuck at "part paid". */}
+            {membershipFee.instalments?.allowed
+              && row.payment_status === 'submitted'
+              && !wouldSettle && (
+              <button
+                className="btn btn--crimson"
+                disabled={busy}
+                title="Records this instalment and leaves the balance to come. Not membership yet."
+                onClick={() =>
+                  act(
+                    () => verifyMemberPayment(row.id, true, note || null, false),
+                    'Instalment confirmed. They can now pay the balance.'
+                  )
+                }
+              >
+                <BadgeCheck size={16} /> Confirm instalment only
               </button>
             )}
             {row.payment_status !== 'rejected' && (

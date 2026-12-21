@@ -196,6 +196,27 @@ export async function getMemberDirectory({ search = '', country = '', page = 0, 
   return { data, count, error: error?.message ?? null };
 }
 
+/**
+ * Countries that appear in the public member directory, for its filter.
+ *
+ * A distinct over the view rather than an RPC, exactly as
+ * getVolunteerCountries does it: the view already hides everything a member
+ * has not consented to publish, and the list is short enough that pulling one
+ * column is cheaper than maintaining a function for it.
+ */
+export async function getMemberCountries() {
+  const guard = requireClient();
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await guard.client
+    .from('member_directory')
+    .select('country')
+    .order('country', { ascending: true });
+
+  if (error) return { data: null, error: error.message };
+  return { data: [...new Set((data ?? []).map((r) => r.country).filter(Boolean))], error: null };
+}
+
 /* ------------------------------------------------------------ submissions */
 
 /*

@@ -267,6 +267,7 @@ img, svg, video { max-width: 100%; }
   .values__grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .approach { grid-template-columns: 1fr; gap: 20px; padding: 36px 30px; margin-top: 46px; }
   .approach__title { font-size: 23px; }
+  .strategy__grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .strategy__card { padding: 34px 28px; }
 }
 
@@ -274,6 +275,7 @@ img, svg, video { max-width: 100%; }
   .about__tagline { font-size: 16px; margin-bottom: 20px; }
   .about__sub { font-size: 18px; }
   .approach { padding: 28px 22px; }
+  .approach__steps { grid-template-columns: 1fr; gap: 18px; }
 
   .values__grid { gap: 18px; }
   .value { padding: 24px 20px 22px; }

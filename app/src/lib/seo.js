@@ -46,10 +46,12 @@ export const ORG = {
   /** Head office. There is no verified street address, so none is published. */
   country: 'Cameroon',
   countryCode: 'CM',
+  /** AYN's official slogan. data/content.js reads it as site.tagline. */
+  slogan: 'Connect. Empower. Impact.',
   description:
-    'African Youth Nexus (AYN) is a youth-led Pan-African association that connects, equips '
-    + 'and empowers young Africans through reading, learning, leadership development, '
-    + 'employability and digital skills.',
+    'African Youth Nexus (AYN) is a youth-led Pan-African development initiative that connects, '
+    + 'equips and empowers young Africans through educational and literacy development, '
+    + 'employability development and social impact initiatives.',
   areaServed: 'Africa',
 
   /**
@@ -86,6 +88,7 @@ export function organizationSchema() {
     '@id': SITE_URL + '/#organization',
     name: ORG.name,
     alternateName: ORG.alternateName,
+    slogan: ORG.slogan,
     url: SITE_URL,
     email: ORG.email,
     telephone: ORG.telephone,
@@ -252,6 +255,24 @@ export const PAGES = {
     image: DEFAULT_IMAGE,
     imageAlt: 'Young Africans together at an AYN community gathering',
     label: 'Home',
+  },
+  '/ambassadors': {
+    title: 'AYN Ambassadors | Our Representatives Across Africa',
+    description:
+      'Meet the African Youth Nexus country ambassadors. Each one is AYN\'s official '
+      + 'representative, leading its activities and programmes in their country.',
+    image: DEFAULT_IMAGE,
+    imageAlt: 'Young Africans together at an AYN community gathering',
+    label: 'Ambassadors',
+  },
+  '/members': {
+    title: 'Our Members | African Youth Nexus',
+    description:
+      'Registered members of African Youth Nexus from across the continent. Members appear in '
+      + 'this directory only if they chose to be listed.',
+    image: DEFAULT_IMAGE,
+    imageAlt: 'Young Africans together at an AYN community gathering',
+    label: 'Members',
   },
   '/about': {
     title: 'About AYN: A Youth-Led Pan-African Association',

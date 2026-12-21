@@ -11,7 +11,8 @@
  *   an official AYN member is status 'approved' AND payment_status 'verified'
  *
  * Either one alone is not membership. A free account is not a membership row
- * at all.
+ * at all, and neither is a part-paid one: 'part_paid' means the team has
+ * confirmed an instalment but the fee is not settled yet.
  */
 
 /** Tones map onto the existing .status-chip--ok / --wait / --bad styles. */
@@ -83,6 +84,22 @@ export function membershipState(row) {
           canPay: false,
         };
 
+    case 'part_paid':
+      // An instalment has arrived and been confirmed, but the fee is not
+      // settled, so this is not membership yet. canPay is true because the
+      // next instalment is declared through the same payment step.
+      return {
+        key: 'part-paid',
+        label: 'Part paid, one instalment to go',
+        tone: WAIT,
+        detail:
+          row.payment_note
+          || 'Your first instalment is confirmed. Pay the balance and submit the reference to '
+            + 'complete your membership.',
+        isPaid: false,
+        canPay: true,
+      };
+
     case 'submitted':
       return {
         key: 'checking',
@@ -123,6 +140,7 @@ export function membershipState(row) {
 export function paymentState(row) {
   const map = {
     verified: { label: 'Paid', tone: OK },
+    part_paid: { label: 'Part paid', tone: WAIT },
     submitted: { label: 'Awaiting check', tone: WAIT },
     rejected: { label: 'Payment rejected', tone: BAD },
     unpaid: { label: 'Unpaid', tone: WAIT },

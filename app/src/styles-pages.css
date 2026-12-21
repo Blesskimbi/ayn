@@ -109,6 +109,10 @@
   transform: translateY(-6px);
   box-shadow: var(--sh-card-h);
 }
+/* A member card is an <article>, not a link: there is no member profile page
+   to open. It keeps the shape of a volunteer card and drops the lift, so it
+   does not invite a click that goes nowhere. */
+.vol-card--static:hover { transform: none; box-shadow: var(--sh-card); }
 .vol__photo {
   width: 100%;
   height: auto;
@@ -435,7 +439,8 @@
   font-weight: 400;
   line-height: 1.55;
 }
-.checkbox-row input[type='checkbox'] {
+.checkbox-row input[type='checkbox'],
+.checkbox-row input[type='radio'] {
   width: 18px;
   height: 18px;
   min-height: 0;
@@ -811,6 +816,35 @@
 }
 .fee-panel__channels li:last-child { border-bottom: 0; padding-bottom: 0; }
 .fee-panel__channels span { color: var(--text); }
+
+/* Instalments: the standing offer, and what a part-paid member has settled
+   so far. Both sit between the amount and the channel list. */
+.fee-panel__instalments {
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1px dashed var(--line);
+}
+.fee-panel__paid {
+  margin-top: -4px;
+  color: var(--green-t);
+  font-weight: 600;
+}
+
+/* Full fee or first instalment, on the member's payment step. */
+.fee-choice {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+}
+.fee-choice legend {
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fee-choice .checkbox-row { align-items: flex-start; font-size: 14.5px; }
+.fee-choice .checkbox-row strong { color: var(--crimson); }
 
 /* ---------- Payment review, in the admin drawer ---------- */
 .pay-review {

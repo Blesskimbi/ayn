@@ -157,7 +157,15 @@ export async function reviewMember(id, status, note = null) {
  * approves the membership in the same statement rather than leaving a second
  * step for someone to forget. A suspended membership stays suspended.
  */
-export async function verifyMemberPayment(id, verified, note = null) {
+/**
+ * Confirm or reject a declared registration-fee payment.
+ *
+ * `settlesFee` is the instalment decision: true means this payment completes
+ * the fee, which confirms the membership; false means the money arrived but
+ * the fee is not settled, which leaves the member part-paid and free to
+ * declare the next instalment. It is ignored when `verified` is false.
+ */
+export async function verifyMemberPayment(id, verified, note = null, settlesFee = true) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
   return unwrap(
@@ -165,6 +173,7 @@ export async function verifyMemberPayment(id, verified, note = null) {
       p_id: id,
       p_verified: verified,
       p_note: note,
+      p_settles_fee: settlesFee,
     })
   );
 }
