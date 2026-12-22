@@ -40,11 +40,21 @@ export default function AmbassadorsPage() {
           />
           <p className="eyebrow">Our Representatives</p>
           <h1 className="h2">AYN Ambassadors</h1>
+          <p className="page-head__lead">
+            AYN Ambassadors are youth representatives who support the growth and activities of
+            African Youth Nexus in their respective countries. They promote AYN&rsquo;s vision,
+            connect young people to opportunities, encourage participation in our programmes and
+            support the coordination of activities within their communities.
+          </p>
           <p>
-            Every country AYN works in has an official representative. They lead AYN&rsquo;s
-            activities on the ground, from reading cohorts and school visits to community projects
-            and local partnerships. Ambassadors are members who have been given the designation by
-            AYN, so they keep their member profile and may volunteer as well.
+            As representatives of AYN, ambassadors serve as a link between the organisation and
+            young people in their countries. They contribute to outreach, community engagement,
+            programme implementation and the promotion of AYN&rsquo;s mission of connecting,
+            empowering and creating impact among young Africans.
+          </p>
+          <p>
+            Our ambassadors are part of a growing network of young leaders committed to advancing
+            education, employability and social impact across Africa.
           </p>
         </div>
       </section>

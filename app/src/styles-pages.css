@@ -15,6 +15,14 @@
 .page-head .eyebrow { color: var(--gold); }
 .page-head h1 { color: var(--white); margin-bottom: 14px; }
 .page-head p { max-width: 70ch; margin: 0; font-size: 16px; }
+/* Most page heads carry one paragraph, where margin:0 is right. Where there
+   are several, they need separating, and the first one carries the summary
+   a reader should get without reading the rest. */
+.page-head p + p { margin-top: 14px; }
+.page-head__lead { font-size: 17px; color: rgba(255, 255, 255, .95); }
+@media (max-width: 767px) {
+  .page-head__lead { font-size: 16px; }
+}
 
 /* ---------- Filters ---------- */
 .vol-filters {
@@ -250,8 +258,19 @@
   font-weight: 600;
 }
 .auth-form input,
+.auth-form select,
 .profile-form input,
+.profile-form select,
 .profile-form textarea {
+  /* A form control carries an intrinsic width that does not shrink, and the
+     labels are grid items, whose default min-width:auto refuses to go below
+     it. One <input type="file"> was therefore pinning the whole payment form
+     to 433px on a 390px phone, where overflow-x:hidden on <body> cut the
+     right-hand side off instead of scrolling. width + min-width:0 is what
+     lets these follow the column instead of setting it. */
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 13px 16px;
   background: #f7f8fa;
   border: 1px solid #dfe2e8;
@@ -261,11 +280,20 @@
   color: var(--navy);
 }
 .auth-form input:focus,
+.auth-form select:focus,
 .profile-form input:focus,
+.profile-form select:focus,
 .profile-form textarea:focus {
   outline: none;
   background: var(--white);
   border-color: var(--crimson);
+}
+/* A file input's "Choose file" button plus filename is the widest control of
+   the lot, so it also gets room to put the filename on its own line. */
+.auth-form input[type='file'],
+.profile-form input[type='file'] {
+  padding: 11px 12px;
+  font-size: 13.5px;
 }
 .auth-form small,
 .profile-form small { color: var(--text); font-size: 12.5px; font-weight: 400; }
@@ -282,7 +310,20 @@
   border: 1px solid var(--line);
   box-shadow: var(--sh-1);
 }
-.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+/* minmax(0, 1fr) rather than 1fr: the implicit minimum is min-content, which
+   is how one unshrinkable control widens the whole form. Belt and braces with
+   the min-width:0 on the items themselves, since a <fieldset> ignores it. */
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.auth-form > *,
+.profile-form > *,
+.profile-grid > * { min-width: 0; }
+/* Fieldsets default to min-inline-size:min-content, which overrides the rule
+   above, so they need it spelled out. */
+.profile-form fieldset { min-inline-size: 0; }
 .profile-form textarea { resize: vertical; }
 .profile-form .vol-profile__h { margin: 10px 0 0; }
 
@@ -810,11 +851,23 @@
 .fee-panel p { margin: 0 0 14px; font-size: 14.5px; }
 .fee-panel__amount {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px;
+  gap: 4px 12px;
   margin-bottom: 10px;
 }
-.fee-panel__amount strong { font-size: 1.5rem; color: var(--crimson); }
+/* The amount never breaks mid-figure: "5,000" above "FCFA" reads as two
+   numbers. The label is what moves to its own line when the row is tight. */
+.fee-panel__amount strong {
+  font-size: 1.5rem;
+  color: var(--crimson);
+  white-space: nowrap;
+}
+.fee-panel__label { white-space: nowrap; }
+@media (max-width: 560px) {
+  .fee-panel { padding: 18px 16px; }
+  .fee-panel__amount { display: grid; justify-items: start; gap: 2px; }
+}
 .fee-panel__label {
   font-size: 12px;
   font-weight: 700;

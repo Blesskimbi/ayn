@@ -179,13 +179,20 @@ img, svg, video { max-width: 100%; }
 
   /* ---- Forms: 16px prevents iOS zooming on focus ---- */
   .auth-form input,
+  .auth-form select,
   .profile-form input,
+  .profile-form select,
   .profile-form textarea,
   .contact__form input,
   .contact__form textarea,
   .contact__form select,
   .vol-filters__search input,
   .vol-filters select { font-size: 16px; min-height: 48px; }
+  /* 16px on a file input makes its button and filename wider than the
+     column; it is a tap target, not a field you type into, so it keeps a
+     comfortable height without the type-size rule. */
+  .auth-form input[type='file'],
+  .profile-form input[type='file'] { font-size: 13.5px; }
   .profile-form textarea,
   .contact__form textarea { min-height: 120px; }
 
