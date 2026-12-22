@@ -874,3 +874,292 @@
 .pay-review input { width: 100%; }
 
 .auth-card__fineprint { margin: 0; font-size: 13px; color: var(--text); }
+
+/* ==========================================================================
+   The founder's profile, /founder
+   --------------------------------------------------------------------------
+   An editorial page rather than another card grid: one large portrait, a
+   strip of facts, then alternating text-and-photograph blocks. Every block
+   collapses to a single column at 860px, which is where the two-column
+   layout stops leaving room for readable line lengths next to a photograph.
+   ========================================================================== */
+
+/* ---------- Hero: portrait beside the name ---------- */
+.founder-hero {
+  padding-block: 56px 60px;
+  background: linear-gradient(160deg, #3d1a6e 0%, var(--navy) 100%);
+  color: rgba(255, 255, 255, .84);
+}
+.founder-hero .eyebrow { color: var(--gold); }
+
+.founder-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 420px);
+  gap: 54px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.founder-hero__name {
+  margin: 0 0 10px;
+  color: var(--white);
+  font-size: clamp(32px, 5.2vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -.5px;
+}
+.founder-hero__role {
+  margin: 0 0 6px;
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+.founder-hero__country {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  font-size: 15px;
+}
+.founder-hero__standfirst {
+  max-width: 54ch;
+  margin: 0;
+  padding-top: 22px;
+  border-top: 3px solid var(--orange);
+  font-size: 18px;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, .92);
+}
+
+/* The portrait sits on a tinted block offset behind it, so a square photo
+   does not read as a floating sticker on the gradient. */
+.founder-hero__figure {
+  position: relative;
+  margin: 0;
+}
+.founder-hero__figure::before {
+  content: '';
+  position: absolute;
+  inset: 16px -16px -16px 16px;
+  border: 3px solid var(--orange);
+  z-index: 0;
+}
+.founder-hero__img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  box-shadow: var(--sh-3);
+}
+
+/* ---------- Facts strip ---------- */
+.founder-facts {
+  padding-block: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.founder-facts__list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border-inline: 1px solid var(--line);
+}
+.founder-facts__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px 22px;
+  background: var(--white);
+}
+.founder-facts__list svg { flex-shrink: 0; color: var(--orange); margin-top: 2px; }
+.founder-facts__label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.founder-facts__value {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--navy);
+}
+
+/* ---------- Story blocks ---------- */
+.founder-story .founder-block + .founder-block { margin-top: 88px; }
+
+.founder-block {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 440px);
+  gap: 56px;
+  align-items: center;
+}
+/* Odd-numbered blocks put the photograph first, so the page alternates. */
+.founder-block--flip { grid-template-columns: minmax(280px, 440px) 1fr; }
+.founder-block--flip .founder-block__figure { order: -1; }
+
+/* A block with no photograph is a single readable column, not a half-width
+   one with empty space beside it. */
+.founder-block--plain {
+  grid-template-columns: minmax(0, 76ch);
+  justify-content: center;
+}
+
+.founder-block__h {
+  margin: 0 0 16px;
+  font-size: clamp(23px, 3vw, 30px);
+}
+.founder-block__h::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 14px;
+  background: var(--orange);
+}
+.founder-block__text p { margin: 0 0 16px; font-size: 16.5px; line-height: 1.75; }
+.founder-block__text p:last-child { margin-bottom: 0; }
+
+.founder-block__figure { margin: 0; }
+.founder-block__img {
+  width: 100%;
+  height: auto;
+  /* Capped, because the photographs are different shapes: an uncapped
+     portrait makes its block twice as tall as the one above it and leaves
+     the paragraph floating in white space. A landscape shot is shorter than
+     the cap and is untouched. */
+  max-height: 480px;
+  object-fit: cover;
+  object-position: center top;
+  box-shadow: var(--sh-2);
+  border-bottom: 4px solid var(--orange);
+}
+
+/* ---------- Recognitions ---------- */
+.founder-honours {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+.founder-honours li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border-left: 3px solid var(--green);
+}
+.founder-honours svg { flex-shrink: 0; color: var(--green-t); margin-top: 2px; }
+.founder-honours strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  color: var(--navy);
+}
+.founder-honours span { display: block; font-size: 14.5px; }
+.founder-honours__year {
+  padding: 2px 8px;
+  background: var(--green-l);
+  color: var(--green-t);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+/* ---------- Philosophy ---------- */
+.founder-philosophy { background: var(--panel); text-align: center; }
+.founder-philosophy .eyebrow { color: var(--orange-t); }
+
+.founder-quote {
+  max-width: 62ch;
+  margin: 18px auto 24px;
+  padding: 0;
+}
+.founder-quote svg { color: var(--orange); margin-bottom: 14px; }
+.founder-quote p {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(21px, 3.1vw, 30px);
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--navy);
+}
+.founder-philosophy__body {
+  max-width: 64ch;
+  margin: 0 auto;
+  font-size: 16.5px;
+  line-height: 1.75;
+}
+
+/* ---------- Closing vision band ---------- */
+.founder-vision {
+  padding-block: 64px;
+  background: linear-gradient(160deg, var(--navy) 0%, #3d1a6e 100%);
+  color: var(--white);
+  text-align: center;
+}
+.founder-vision .eyebrow { color: var(--gold); }
+.founder-vision__text {
+  max-width: 48ch;
+  margin: 10px auto 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 3.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.34;
+  color: var(--white);
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1024px) {
+  .founder-hero__grid { gap: 36px; }
+  .founder-facts__list { grid-template-columns: repeat(2, 1fr); }
+  .founder-block,
+  .founder-block--flip { gap: 36px; }
+  .founder-story .founder-block + .founder-block { margin-top: 64px; }
+}
+
+@media (max-width: 860px) {
+  .founder-hero { padding-block: 40px 46px; }
+  /* Portrait above the words, and capped so it does not fill a phone screen
+     before the name is reached. */
+  .founder-hero__grid { grid-template-columns: 1fr; gap: 30px; }
+  .founder-hero__figure { order: -1; max-width: 340px; }
+  .founder-hero__figure::before { inset: 12px -12px -12px 12px; }
+  .founder-hero__standfirst { font-size: 16.5px; padding-top: 18px; }
+
+  .founder-block,
+  .founder-block--flip,
+  .founder-block--plain {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  /* Photograph under the text on every block, so the reading order is the
+     same all the way down. */
+  .founder-block--flip .founder-block__figure { order: 0; }
+  .founder-block__figure { max-width: 520px; }
+  .founder-story .founder-block + .founder-block { margin-top: 56px; }
+
+  .founder-vision { padding-block: 48px; }
+}
+
+@media (max-width: 560px) {
+  .founder-facts__list {
+    grid-template-columns: 1fr;
+    border-inline: 0;
+  }
+  .founder-facts__list li { padding: 18px 16px; }
+  .founder-hero__figure { max-width: none; }
+  .founder-block__text p { font-size: 16px; }
+  .founder-honours strong { flex-wrap: wrap; gap: 8px; }
+}

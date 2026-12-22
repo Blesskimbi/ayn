@@ -203,6 +203,56 @@
       }
     ]
   },
+  "/img/founder/founder-casual.jpeg": {
+    "width": 902,
+    "height": 1133,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/founder/founder-casual-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/founder/founder-casual-800.webp"
+      },
+      {
+        "width": 902,
+        "src": "/img/founder/founder-casual-902.webp"
+      }
+    ]
+  },
+  "/img/founder/founder-fieldwork.jpeg": {
+    "width": 720,
+    "height": 403,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/founder/founder-fieldwork-400.webp"
+      },
+      {
+        "width": 720,
+        "src": "/img/founder/founder-fieldwork-720.webp"
+      }
+    ]
+  },
+  "/img/founder/founder-portrait.jpeg": {
+    "width": 1080,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 400,
+        "src": "/img/founder/founder-portrait-400.webp"
+      },
+      {
+        "width": 800,
+        "src": "/img/founder/founder-portrait-800.webp"
+      },
+      {
+        "width": 1080,
+        "src": "/img/founder/founder-portrait-1080.webp"
+      }
+    ]
+  },
   "/img/team/art-session.jpg": {
     "width": 736,
     "height": 1308,

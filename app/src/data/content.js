@@ -16,7 +16,7 @@
  *   - AYN is NOT yet registered, copy says "working towards registration".
  */
 
-import { ORG } from '../lib/seo.js';
+import { ORG, FOUNDER } from '../lib/seo.js';
 
 export const site = {
   name: ORG.name,
@@ -48,6 +48,7 @@ export const nav = [
     label: 'About Us',
     href: '/about',
     children: [
+      { label: 'Meet the Founder', href: '/founder' },
       { label: 'Mission & Vision', href: '/about#mission' },
       { label: 'Core Values', href: '/about#values' },
       { label: 'Strategic Pillars', href: '/about#strategic-pillars' },
@@ -493,6 +494,137 @@ export const ambassadors = {
 };
 
 /**
+ * The founder's profile page, /founder.
+ *
+ * Her card in the Board of Directors section links here, which is the only
+ * board card that is a link: she is the one office holder with a page of her
+ * own. Everything on that page is written here rather than in the component,
+ * for the same reason as every other section, so the words can be changed
+ * without touching JSX.
+ *
+ * `boardName` is what ties the two together. components/Sections.jsx links a
+ * board card to /founder when the name on the card matches it, so the link
+ * survives the row being republished through the admin console, where the id
+ * changes but the name does not.
+ */
+export const founder = {
+  path: '/founder',
+  /** Matched against the name on a board card; see the note above. */
+  boardName: FOUNDER.name,
+
+  eyebrow: 'Meet the Founder',
+  name: FOUNDER.name,
+  role: `${FOUNDER.jobTitle}, African Youth Nexus`,
+  country: FOUNDER.country,
+  flag: '🇨🇲',
+
+  /** The opening line, set larger than the body text. */
+  standfirst:
+    'Shey Courage Gooh is a Cameroonian pharmacy student, youth advocate and emerging leader '
+    + 'passionate about education, leadership, employability and social impact.',
+
+  portrait: {
+    src: FOUNDER.image,
+    alt: 'Shey Courage Gooh, President and Founder of African Youth Nexus',
+  },
+
+  /** The four facts worth reading before the prose. `icon` → lucide name. */
+  facts: [
+    {
+      icon: 'GraduationCap',
+      label: 'Studying',
+      value: 'Level 4 Pharm D, University of Dschang',
+    },
+    { icon: 'MapPin', label: 'Based in', value: 'Cameroon' },
+    { icon: 'Users', label: 'Founded', value: 'African Youth Nexus (AYN)' },
+    { icon: 'Mic', label: 'Recognised as', value: 'Best Orator, West Region of Cameroon' },
+  ],
+
+  /**
+   * The profile itself, in reading order. Each section is a heading and one
+   * or more paragraphs, optionally with a photograph beside it.
+   */
+  sections: [
+    {
+      id: 'study',
+      heading: 'Study, and what comes after it',
+      body: [
+        'She is currently a Level 4 Pharm D student at the Faculty of Medicine and '
+        + 'Pharmaceutical Sciences, University of Dschang, Cameroon.',
+        'Beyond her academic pursuits, Shey is committed to personal development, youth '
+        + 'empowerment and creating opportunities that enable young people to discover their '
+        + 'potential, develop relevant skills and become active contributors to their '
+        + 'communities.',
+      ],
+      image: {
+        src: '/img/founder/founder-casual.jpeg',
+        alt: 'Shey Courage Gooh, founder of African Youth Nexus',
+      },
+    },
+    {
+      id: 'leadership',
+      heading: 'Leadership, communication and advocacy',
+      body: [
+        'Her interest in leadership and communication has seen her take up various roles in '
+        + 'youth-led initiatives and organisations, where she has contributed to programme '
+        + 'development, communication, advocacy and community engagement.',
+      ],
+      /** Rendered as a short list of named recognitions under the paragraph. */
+      honours: [
+        { title: 'Best Orator', detail: 'West Region of Cameroon', year: '2026' },
+        {
+          title: 'Second Best Debater',
+          detail: 'Faculty of Medicine and Pharmaceutical Sciences',
+        },
+      ],
+    },
+    {
+      id: 'ayn',
+      heading: 'Founding African Youth Nexus',
+      body: [
+        'Driven by the conviction that young Africans need more than academic qualifications to '
+        + 'thrive, Shey founded African Youth Nexus (AYN), a youth initiative established to '
+        + 'connect, equip and empower young Africans through educational and literacy '
+        + 'development, employability development and social impact.',
+        'Through AYN, she hopes to build a community where young people can access learning '
+        + 'opportunities, develop practical competencies, exchange ideas, discover their purpose '
+        + 'and translate their potential into meaningful contributions to society.',
+      ],
+      image: {
+        src: '/img/founder/founder-fieldwork.jpeg',
+        alt: 'Community fieldwork, part of African Youth Nexus’s social impact work',
+      },
+    },
+  ],
+
+  /** Set apart from the prose, because it is the thing she is quoted on. */
+  philosophy: {
+    heading: 'Her leadership philosophy',
+    quote:
+      'Young people should not simply wait for opportunities to come their way; they should be '
+      + 'equipped to create opportunities, take responsibility and become part of the solutions '
+      + 'their communities need.',
+    body:
+      'As the founder of African Youth Nexus, Shey continues to champion a generation of '
+      + 'informed, skilled, purposeful and socially responsible young Africans.',
+  },
+
+  /** The closing line, on its own band. */
+  vision: {
+    label: 'Her vision is simple',
+    text:
+      'To see young Africans not only prepared for the future but actively shaping it.',
+  },
+
+  cta: {
+    heading: 'Be part of what she is building',
+    body:
+      'AYN is open to young Africans who want to read more, build practical skills and belong '
+      + 'to a community that takes them seriously.',
+  },
+};
+
+/**
  * Country ambassadors: one official representative per country.
  *
  * Listed with the ambassadors and mentors on /volunteers rather than on the
@@ -782,6 +914,7 @@ export const footer = {
   explore: [
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/about' },
+    { label: 'Meet the Founder', href: '/founder' },
     { label: 'Mission & Vision', href: '/about#mission' },
     { label: 'Core Values', href: '/about#values' },
     { label: 'Strategic Pillars', href: '/about#strategic-pillars' },

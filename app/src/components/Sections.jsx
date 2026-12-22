@@ -40,6 +40,7 @@ import {
   team,
   ambassadors,
   countryAmbassadors,
+  founder,
   cohort,
   testimonials,
   generalCommunity,
@@ -616,8 +617,14 @@ function AmbassadorCard({ member: m, fromDb }) {
   const role = fromDb ? m.role_title : m.role;
   const initials = fromDb ? (m.initials || initialsOf(m.full_name)) : m.initials;
 
-  return (
-    <article className="amb-card">
+  // The founder is the one person on the board with a page of her own, so
+  // hers is the one card that is a link. Matched on the name rather than on
+  // an id, because republishing her row through the admin console changes
+  // the id; see data/content.js.
+  const href = name === founder.boardName ? founder.path : null;
+
+  const card = (
+    <>
       <div className="amb-card__img-wrap">
         {photo ? (
           <Img
@@ -642,8 +649,23 @@ function AmbassadorCard({ member: m, fromDb }) {
           </p>
         )}
         {m.bio && <p className="amb-card__bio">{m.bio}</p>}
+        {href && (
+          <span className="amb-card__more">
+            Read her story <ArrowRight size={15} />
+          </span>
+        )}
       </div>
-    </article>
+    </>
+  );
+
+  // Same markup either way, so a linked card and a plain one are the same
+  // size and the grid stays even.
+  return href ? (
+    <Link className="amb-card amb-card--linked" to={href}>
+      {card}
+    </Link>
+  ) : (
+    <article className="amb-card">{card}</article>
   );
 }
 

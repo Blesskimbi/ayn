@@ -8,6 +8,7 @@ import Home from './pages/Home.jsx';
 import { VolunteersDirectory, VolunteerProfile } from './pages/Volunteers.jsx';
 import MembersDirectory from './pages/Members.jsx';
 import AmbassadorsPage from './pages/Ambassadors.jsx';
+import FounderPage from './pages/Founder.jsx';
 import { BlogIndex, BlogArticle } from './pages/Blog.jsx';
 import { AboutPage, ProgrammesPage, ContactPage } from './pages/Organisation.jsx';
 import Join from './pages/Join.jsx';
@@ -55,6 +56,10 @@ export default function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/members" element={<MembersDirectory />} />
             <Route path="/ambassadors" element={<AmbassadorsPage />} />
+            {/* The founder's profile, linked from her card in the Board of
+                Directors section. A fixed route, not /volunteers/:id: it is
+                written content, not a published member row. */}
+            <Route path="/founder" element={<FounderPage />} />
             <Route path="/volunteers" element={<VolunteersDirectory />} />
             <Route path="/volunteers/:id" element={<VolunteerProfile />} />
             <Route path="/blog" element={<BlogIndex />} />

@@ -70,6 +70,31 @@ export const ORG = {
   // registration status. Add them here once AYN supplies them.
 };
 
+/**
+ * AYN's founder, for the Person schema on /founder.
+ *
+ * Here rather than in data/content.js because content.js already imports this
+ * file for ORG, so the dependency only runs one way. content.js reads these
+ * back out for the page copy, which is why her name is written once.
+ *
+ * Verified and supplied by AYN. Nothing in here may be guessed: a jobTitle or
+ * an affiliation in schema is a published claim about a real person.
+ */
+export const FOUNDER = {
+  name: 'Shey Courage Gooh',
+  jobTitle: 'President & Founder',
+  nationality: 'Cameroonian',
+  country: 'Cameroon',
+  /** Where she studies. Named in the profile text as well. */
+  affiliation: 'University of Dschang',
+  image: '/img/founder/founder-portrait.jpeg',
+  description:
+    'Cameroonian pharmacy student, youth advocate and founder of African Youth Nexus, '
+    + 'working on education, leadership, employability and social impact for young Africans.',
+  // Absent until AYN supplies them: date of birth, personal social profiles,
+  // any email or phone of her own.
+};
+
 /** Official profile URLs, for Organization.sameAs. Blank entries dropped. */
 export const SAME_AS = ORG.socials.map((s) => s.url).filter(Boolean);
 
@@ -114,6 +139,7 @@ export function organizationSchema() {
       availableLanguage: ['English'],
     },
     areaServed: { '@type': 'Place', name: ORG.areaServed },
+    founder: { '@id': SITE_URL + '/founder#person' },
     knowsAbout: [
       'Youth empowerment',
       'Youth leadership',
@@ -211,6 +237,32 @@ export function personSchema(v) {
   };
 }
 
+/**
+ * The founder, for /founder.
+ *
+ * Separate from personSchema(): that one describes a published volunteer row
+ * at /volunteers/:id, this one describes a written profile page and says she
+ * founded the organisation, which is the fact worth publishing.
+ */
+export function founderSchema() {
+  const path = '/founder';
+  return {
+    '@type': 'Person',
+    '@id': abs(path) + '#person',
+    name: FOUNDER.name,
+    url: abs(path),
+    image: abs(FOUNDER.image),
+    jobTitle: FOUNDER.jobTitle,
+    description: FOUNDER.description,
+    nationality: { '@type': 'Country', name: FOUNDER.country },
+    homeLocation: { '@type': 'Place', name: FOUNDER.country },
+    // affiliation, not alumniOf: she is a current student, not a graduate.
+    affiliation: { '@type': 'CollegeOrUniversity', name: FOUNDER.affiliation },
+    worksFor: { '@id': SITE_URL + '/#organization' },
+    memberOf: { '@id': SITE_URL + '/#organization' },
+  };
+}
+
 /** A published event, only when it has the fields Event actually requires. */
 export function eventSchema(e) {
   if (!e || !e.title || !e.starts_at) return null;
@@ -264,6 +316,16 @@ export const PAGES = {
     image: DEFAULT_IMAGE,
     imageAlt: 'Young Africans together at an AYN community gathering',
     label: 'Ambassadors',
+  },
+  '/founder': {
+    title: 'Meet the Founder: Shey Courage Gooh | African Youth Nexus',
+    description:
+      'Shey Courage Gooh is the founder and President of African Youth Nexus, a pharmacy '
+      + 'student at the University of Dschang and an award-winning orator from Cameroon.',
+    image: '/img/founder/founder-portrait.jpeg',
+    imageAlt: 'Shey Courage Gooh, President and Founder of African Youth Nexus',
+    label: 'Meet the Founder',
+    schemaType: 'ProfilePage',
   },
   '/members': {
     title: 'Our Members | African Youth Nexus',
@@ -418,6 +480,13 @@ export function pageMeta(path) {
           { name: page.label || page.title, path },
         ]),
       ];
+
+  // The founder's page adds the Person it is about, which is what connects
+  // her name to AYN for a search engine. mainEntity points the WebPage at it.
+  if (path === '/founder') {
+    nodes[0].mainEntity = { '@id': abs(path) + '#person' };
+    nodes.push(founderSchema());
+  }
 
   return {
     title: page.title,
