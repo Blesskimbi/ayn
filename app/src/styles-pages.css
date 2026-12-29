@@ -124,13 +124,17 @@
 .vol__photo {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  /* cover, not contain: member photos arrive in every shape, and contain
-     letterboxed a portrait into grey bars rather than filling the card.
-     Anchored to the top because these are nearly all head-and-shoulders
-     shots, and a centre crop takes the forehead off. Matches .member__img
-     and .amb-card__img, which already did this. */
+  /* The frame is portrait because the photographs are. These arrive from
+     phones (3:4) or as square avatars, and the 4:3 LANDSCAPE frame this used
+     to be kept barely half of a portrait's height: the earlier `contain`
+     hid that behind grey bars, and switching to `cover` exposed it as faces
+     cropped at the hairline and the chin. 4:5 keeps about nine tenths of a
+     3:4 photo and all of its height on a square one, so the crop stops being
+     something anyone notices. */
+  aspect-ratio: 4 / 5;
   object-fit: cover;
+  /* Top, not centre: whatever still has to go should come off the chest
+     rather than the head. */
   object-position: center top;
   background: #f2f3f7;
   border-bottom: 1px solid var(--line);

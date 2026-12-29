@@ -203,10 +203,10 @@ img, svg, video { max-width: 100%; }
   .vol-chip { width: 100%; justify-content: center; }
   .vol-filters__clear { width: 100%; padding: 12px; }
   .vol-grid { grid-template-columns: 1fr; gap: 18px; }
-  /* 16/10 was readable while the photo was letterboxed inside it. Now that
-     it fills the frame, that slit crops a standing portrait to a chin, so
-     the card keeps the same 4/3 it uses on desktop. */
-  .vol__photo { aspect-ratio: 4 / 3; }
+  /* One card per row on a phone, so a 4/5 frame would run most of the
+     screen height before the name is reached. 1/1 is the compromise: still
+     portrait enough to keep a face whole, short enough to scroll. */
+  .vol__photo { aspect-ratio: 1 / 1; }
   .vol-profile__side { max-width: none; }
   .vol-profile__facts { padding: 18px; }
 
