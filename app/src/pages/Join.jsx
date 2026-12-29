@@ -551,9 +551,11 @@ export default function Join() {
               </div>
 
               <p className="admin-span profile-note">
-                <strong>Your membership is public.</strong> Once your membership is confirmed, your
-                name, country, field of study, photo and the paragraph above appear in AYN&rsquo;s
-                public member directory. Your email address and phone number are never published.
+                <strong>Your profile is public.</strong> Your name, country, field of study, photo
+                and the paragraph above appear in AYN&rsquo;s public member directory, and the
+                changes you save here show there straight away. Confirming your registration fee
+                adds the <em>Registered member</em> badge; it is not what puts you on the page.
+                Your email address and phone number are never published.
               </p>
             </div>
 

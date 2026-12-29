@@ -111,9 +111,10 @@ export default function MembersDirectory() {
           <p className="eyebrow">Our Community</p>
           <h1 className="h2">Our Members</h1>
           <p>
-            Everyone who has registered a member profile with African Youth Nexus, from across the
-            continent. Badges show who has completed the official registration and who holds an
-            Ambassador or Volunteer designation. Emails and phone numbers are never published.
+            Everyone with an African Youth Nexus account, from across the continent. A profile
+            appears here as soon as somebody joins; badges show who has completed the official
+            registration and who holds an Ambassador or Volunteer designation. Emails and phone
+            numbers are never published.
           </p>
         </div>
       </section>

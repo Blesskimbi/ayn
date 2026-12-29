@@ -424,7 +424,14 @@ export function authRedirectTo(next = '') {
   return next ? `${base}?next=${encodeURIComponent(next)}` : base;
 }
 
-export async function signUp(email, password, fullName, photoPath = null, communityOptIn = false) {
+export async function signUp(
+  email,
+  password,
+  fullName,
+  photoPath = null,
+  communityOptIn = false,
+  country = ''
+) {
   const guard = requireClient();
   if (!guard.ok) return fail(guard.error);
 
@@ -449,6 +456,11 @@ export async function signUp(email, password, fullName, photoPath = null, commun
         full_name: fullName,
         photo_path: photoPath || null,
         community_opt_in: Boolean(communityOptIn),
+        // Optional at sign-up, and the only profile detail collected there.
+        // handle_new_user() copies it onto the member row the account gets,
+        // which is what lets a brand-new account answer the directory's
+        // country filter. Left blank it is simply absent from the card.
+        country: (country || '').trim() || null,
       },
       emailRedirectTo: authRedirectTo('/profile'),
     },

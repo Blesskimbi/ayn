@@ -150,6 +150,7 @@ export function SignUp() {
     fullName: '',
     email: '',
     password: '',
+    country: '',
     communityOptIn: true,
   });
   // Held as a File until submit. Uploading on selection would leave an
@@ -191,7 +192,8 @@ export function SignUp() {
       form.password,
       form.fullName,
       photoPath,
-      form.communityOptIn
+      form.communityOptIn,
+      form.country
     );
     setBusy(false);
 
@@ -289,6 +291,20 @@ export function SignUp() {
           <small>At least 8 characters.</small>
         </label>
 
+        {/* The only profile detail sign-up asks for, and optional, because
+            the complaint this form exists to answer is that joining is too
+            much work. Blank is fine: the card simply omits the line. */}
+        <label>
+          Country (optional)
+          <input
+            type="text"
+            autoComplete="country-name"
+            value={form.country}
+            onChange={(e) => setForm({ ...form, country: e.target.value })}
+          />
+          <small>Shown on your member profile, and used by the country filter.</small>
+        </label>
+
         <AvatarPicker
           value={photo}
           onChange={setPhoto}
@@ -296,6 +312,15 @@ export function SignUp() {
           label="Profile photo (optional)"
           hint="JPEG, PNG or WebP, up to 5 MB. You can add or change this later."
         />
+
+        {/* Said before the button, not after it: an account now publishes a
+            profile, and somebody deciding whether to create one has to know
+            that before they do, not once it is already on the site. */}
+        <p className="auth-card__notice">
+          <strong>Your profile is public.</strong> Your name, photo and country appear on the{' '}
+          <Link to="/members">AYN Members page</Link> as soon as your account exists. Your email
+          address and password never do.
+        </p>
 
         {/* The free tier, stated as the free tier. The link is the one
             general AYN community that already exists; this records the
