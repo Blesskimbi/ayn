@@ -203,7 +203,10 @@ img, svg, video { max-width: 100%; }
   .vol-chip { width: 100%; justify-content: center; }
   .vol-filters__clear { width: 100%; padding: 12px; }
   .vol-grid { grid-template-columns: 1fr; gap: 18px; }
-  .vol__photo { aspect-ratio: 16 / 10; }
+  /* 16/10 was readable while the photo was letterboxed inside it. Now that
+     it fills the frame, that slit crops a standing portrait to a chin, so
+     the card keeps the same 4/3 it uses on desktop. */
+  .vol__photo { aspect-ratio: 4 / 3; }
   .vol-profile__side { max-width: none; }
   .vol-profile__facts { padding: 18px; }
 

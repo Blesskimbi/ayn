@@ -125,7 +125,13 @@
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
-  object-fit: contain;
+  /* cover, not contain: member photos arrive in every shape, and contain
+     letterboxed a portrait into grey bars rather than filling the card.
+     Anchored to the top because these are nearly all head-and-shoulders
+     shots, and a centre crop takes the forehead off. Matches .member__img
+     and .amb-card__img, which already did this. */
+  object-fit: cover;
+  object-position: center top;
   background: #f2f3f7;
   border-bottom: 1px solid var(--line);
 }

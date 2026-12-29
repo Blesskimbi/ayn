@@ -49,4 +49,17 @@ grant execute on function public.my_volunteer_profile() to authenticated;
 -- The duplicate backup holds email addresses and review notes. RLS with no
 -- policy already denies every row, but the table should not carry Data API
 -- grants either.
-revoke all on public.volunteers_duplicate_backup from anon, authenticated;
+--
+-- Guarded because of the one ordering wrinkle in this history: the table is
+-- created by 20261211140000, which sorts AFTER this file even though it was
+-- applied BEFORE it on the hosted project. Replaying the directory in
+-- filename order therefore reaches this line first, and an unguarded revoke
+-- aborts the whole rebuild. The same revoke now also sits beside the CREATE
+-- TABLE in 20261211140000, so the end state is identical whichever order a
+-- database is built in.
+do $$
+begin
+  if to_regclass('public.volunteers_duplicate_backup') is not null then
+    revoke all on public.volunteers_duplicate_backup from anon, authenticated;
+  end if;
+end $$;

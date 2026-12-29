@@ -46,6 +46,12 @@ comment on table public.volunteers_duplicate_backup is
 alter table public.volunteers_duplicate_backup enable row level security;
 -- No policies: unreachable over the Data API. Staff read it through the SQL
 -- editor if they ever need it.
+--
+-- The grants go too, here rather than only in 20261211125822: that file sorts
+-- earlier but was applied later, so on a from-scratch replay it runs before
+-- this table exists. Revoking in both places costs nothing and means a
+-- rebuilt database matches the hosted one.
+revoke all on public.volunteers_duplicate_backup from anon, authenticated;
 
 with ranked as (
   select id,
